@@ -1,0 +1,155 @@
+# Harnessary Bench
+
+**Run, inspect, and verify full-stack AI benchmarks.**
+
+Harnessary Bench is the official open-source runner, SDK, benchmark registry,
+and verification core for [Harnessary](https://harnessary.com/), maintained by
+Mackanic Technologies. It records the model, engine, hardware declarations,
+recipe, workload, and evidence needed to interpret a result in context.
+
+Run locally without an account. Keep results on your machine, inspect them,
+or explicitly submit them to the hosted index. The hosted website and account
+service are maintained separately; this repository contains the measurement
+and deterministic verification code they use.
+
+[Run a test](#run-a-test) · [Verify a result](#verify-a-result-offline) ·
+[Methodology](docs/methodology.md) · [Contribute](CONTRIBUTING.md) ·
+[License](LICENSE)
+
+## What's included
+
+| Layer | Scope |
+| --- | --- |
+| Inference performance | 7 selectable protocols: input processing, output generation, context length, concurrency, prefix reuse, mixed load, and sustained serving |
+| Practical workloads | 8 diagnostic protocols: conversation, structured output, tool selection, agent episodes, code correctness, retrieval, batch extraction, and reasoning |
+| Upstream integrations | 18 selectable adapter entries, including lm-eval evaluations, IFBench, EvalPlus, BFCL, LiveCodeBench, Harbor task bundles, and tau2-bench |
+| Evidence and comparison | Normalized result formats, supported metric recomputation, protocol identities, comparison rules, and an offline verifier |
+| Local tools | Python runner and SDK, portable `.pyz` kit, frozen suite plans, estimates, receipts, and reports |
+
+The catalog has **33 selectable entries**, plus the original chat and tool
+smoke checks. An adapter entry is not a claim that its prerequisites are already
+installed or that its outputs qualify for an upstream leaderboard. Unprepared
+integrations report a blocked outcome with their requirements.
+
+See the [suite guide](docs/benchmark-suite.md),
+[upstream execution contracts](docs/benchmark-upstream.md), and
+[`registry/benchmark-suite-v1.json`](registry/benchmark-suite-v1.json).
+
+## Run a test
+
+The portable kit needs **Python 3.10+**. The base runner has no third-party
+runtime dependencies. You supply an already-running compatible model endpoint;
+the kit does not install model weights or start an inference server.
+
+Download the kit and its checksum from the
+[test page](https://harnessary.com/test), or build it from this checkout:
+
+```sh
+git clone https://github.com/MackanicTech/harnessary-bench.git
+cd harnessary-bench
+python3 scripts/build-test-kit.py
+python3 dist/release/public/test-kit/harnessary-test-kit.pyz --plan --suite both
+```
+
+The last command is offline: it prints the fixed smoke-test requests without
+calling a model. To run against your endpoint interactively:
+
+```sh
+python3 dist/release/public/test-kit/harnessary-test-kit.pyz start --suite chat
+```
+
+The wizard asks for your endpoint and exact API model ID, shows what it will do,
+and requires `RUN` before sending requests. It writes a new local result
+directory. It does not upload to Harnessary.
+
+On Windows use `py -3` in place of `python3`.
+For performance, workloads, recipe comparisons, or selected upstream evaluations,
+follow the [suite configuration walkthrough](docs/benchmark-suite.md#compile-and-execute).
+Each upstream evaluator has separate version, data, and environment requirements.
+
+For the installable SDK:
+
+```sh
+python3 -m pip install .
+harnessary --help
+```
+
+The SDK's hosted `validate` command contacts the configured service. Use the
+Node.js verifier below when you want independent offline verification.
+
+## Verify a result offline
+
+The verification core needs **Node.js 22.12+** and does not contact a server.
+Run the included example from this checkout:
+
+```sh
+node bin/harnessary-verify.mjs examples/verification/smoke-run.json
+```
+
+It prints a JSON report with schema/evidence findings, content and protocol
+identities, and the scope of the checks. A tampered example demonstrates rejection:
+
+```sh
+node bin/harnessary-verify.mjs examples/verification/smoke-run-tampered.json
+```
+
+That second command intentionally exits unsuccessfully. Supply your own
+normalized result JSON to the same command to check it locally. The input may
+be one run, an array, or an object containing `runs`.
+
+**Passing validation establishes internal consistency within the supported
+checks. It does not prove execution, hardware identity, model identity,
+independent authorship, or eligibility for hosted publication.** Imported
+aggregate evidence cannot become task-level verification merely because its
+format is valid. See [verification scope](docs/verification.md).
+
+## Versions and reproducibility
+
+| Component | Initial public version |
+| --- | --- |
+| Python SDK | `0.2.0` |
+| Portable test kit | `2.1.0` |
+| JavaScript package `@harnessary/bench-core` | `0.1.0` |
+
+These are separate release identities. Benchmark protocol versions and exact
+task selections also travel with results. Pin the source/release, evaluator,
+model and engine revisions, quantization, adapters, and request settings when
+reproducing a run. Estimates remain labeled estimates; they are not measured
+results. [Release and provenance policy](docs/releases.md).
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `runner/` | Python measurement and suite orchestration |
+| `sdk/harnessary/` | Local result preparation and explicit service client |
+| `registry/` | Versioned benchmark, identity, protocol, and adapter definitions |
+| `lib/`, `bin/` | Shared deterministic verification/comparison core and offline CLI |
+| `evals/`, `examples/`, `tests/` | Original reference fixtures, examples, and focused checks |
+| `scripts/` | Standalone release build and maintenance tools |
+| `docs/` | Methodology, execution boundaries, verification, and governance |
+
+The public core is the source of truth for the shared rules. The hosted
+application consumes a pinned package and kit release; its accounts, database
+adapters, private review records, and production operations stay outside this
+repository. [Architecture](docs/architecture.md).
+
+## Contributing and support
+
+Use [GitHub issues](https://github.com/MackanicTech/harnessary-bench/issues) for
+reproducible toolkit bugs, adapter requests, and methodology proposals.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains focused local checks and review.
+GitHub Actions remain manual-only; routine contributions do not require a model
+run, Docker qualification, or paid remote workflow.
+
+Report vulnerabilities through the private channel described in
+[SECURITY.md](SECURITY.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License and attribution
+
+Original code and documentation: **[Apache-2.0](LICENSE)**.
+The included ARC-derived answer metadata remains **CC-BY-SA-4.0**; see
+[NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+External datasets, model weights, evaluator packages, and submitted results have
+their own terms. The code license does not grant rights to the Harnessary brand
+or imply endorsement by upstream benchmark authors. [Brand policy](docs/brand.md).
