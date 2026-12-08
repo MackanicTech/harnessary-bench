@@ -1,0 +1,1 @@
+"""Pinned evaluation registry resources."""

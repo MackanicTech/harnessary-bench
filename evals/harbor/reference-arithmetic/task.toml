@@ -1,0 +1,20 @@
+version = "1.0"
+
+[metadata]
+author_name = "Harnessary"
+difficulty = "easy"
+category = "calibration"
+tags = ["qualification"]
+
+[verifier]
+timeout_sec = 30
+
+[agent]
+timeout_sec = 30
+
+[environment]
+build_timeout_sec = 120
+cpus = 1
+memory_mb = 256
+storage_mb = 1024
+network_mode = "no-network"

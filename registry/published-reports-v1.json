@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-04",
+  "provenance": "Reviewed extraction of selected factual aggregate values from public publisher reports; not a mirror, raw artifact, or automated crawl. Sources can change.",
+  "reports": [
+    {
+      "id": "bfcl-3b",
+      "benchmark": "bfcl",
+      "version": "3-B",
+      "publisher": "Inspect Evals",
+      "source": "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/bfcl/README.md",
+      "date": "2026-03-06",
+      "scope": "Historical Inspect BFCL evaluation report (3,981 reported samples)",
+      "method": "publisher reported Inspect accuracy",
+      "sampleSize": 3981,
+      "note": "Historical report, not current BFCL leaderboard or a raw task log. Exact task IDs, model settings, hardware and harness version undisclosed."
+    },
+    {
+      "id": "bfcl-4b-full",
+      "benchmark": "bfcl",
+      "version": "4-B",
+      "publisher": "Inspect Evals",
+      "source": "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/bfcl/README.md",
+      "date": "2026-03-24",
+      "scope": "Historical multi-turn report, 1,000 samples; selected categories rerun after a fix",
+      "method": "publisher reported Inspect multi-turn accuracy",
+      "sampleSize": 1000,
+      "note": "Mixed original and corrected runs as disclosed by publisher; not comparable to the limited 150-sample report."
+    },
+    {
+      "id": "bfcl-4b-limited",
+      "benchmark": "bfcl",
+      "version": "4-B",
+      "publisher": "Inspect Evals",
+      "source": "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/bfcl/README.md",
+      "date": "2026-03-24",
+      "scope": "Historical multi-turn report, limited 150-sample selection",
+      "method": "publisher reported Inspect multi-turn accuracy",
+      "sampleSize": 150,
+      "note": "Subset selected for cost; exact task IDs and harness configuration unknown."
+    },
+    {
+      "id": "bfcl-6b-web-base",
+      "benchmark": "bfcl",
+      "version": "6-B",
+      "publisher": "Inspect Evals",
+      "source": "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/bfcl/README.md",
+      "date": "2026-05-12",
+      "scope": "V4 web_search_base category",
+      "method": "publisher reported Inspect category accuracy",
+      "sampleSize": null,
+      "note": "Historical V4 report predates later loader and web-fetch changes. No exact sample selection or tool configuration retained."
+    },
+    {
+      "id": "bfcl-6b-memory-kv",
+      "benchmark": "bfcl",
+      "version": "6-B",
+      "publisher": "Inspect Evals",
+      "source": "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/bfcl/README.md",
+      "date": "2026-05-12",
+      "scope": "V4 memory_kv category",
+      "method": "publisher reported Inspect category accuracy",
+      "sampleSize": 155,
+      "note": "Publisher describes 155 task samples; memory snapshot state unavailable. Historical report."
+    },
+    {
+      "id": "browsecomp-no-browse",
+      "benchmark": "browsecomp",
+      "version": null,
+      "publisher": "Inspect Evals",
+      "source": "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/browse_comp/README.md",
+      "date": null,
+      "scope": "Historical Inspect port, no browsing; exact sample count not stated",
+      "method": "publisher reported Inspect accuracy",
+      "sampleSize": null,
+      "note": "The source does not identify the executed task version/date; not comparable to current BrowseComp or browsing subsets."
+    },
+    {
+      "id": "browsecomp-browse-276",
+      "benchmark": "browsecomp",
+      "version": null,
+      "publisher": "Inspect Evals",
+      "source": "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/browse_comp/README.md",
+      "date": null,
+      "scope": "First 276 samples, OpenAI built-in browsing",
+      "method": "publisher reported Inspect accuracy",
+      "sampleSize": 276,
+      "note": "Historical subset, execution version/date unknown; not comparable to full data."
+    },
+    {
+      "id": "browsecomp-o1-100",
+      "benchmark": "browsecomp",
+      "version": null,
+      "publisher": "Inspect Evals",
+      "source": "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/browse_comp/README.md",
+      "date": null,
+      "scope": "First 100 samples; tool use not specified",
+      "method": "publisher reported Inspect accuracy",
+      "sampleSize": 100,
+      "note": "Historical subset, execution version/date unknown."
+    },
+    {
+      "id": "terminal-bench-revision-2.0",
+      "benchmark": "terminal-bench",
+      "version": "2.0",
+      "publisher": "Terminal-Bench team",
+      "source": "https://www.tbench.ai/news/terminal-bench-2-1",
+      "date": null,
+      "scope": "Representative model-agent pairs in the Terminal-Bench 2.1 revision announcement, version 2.0",
+      "method": "publisher reported average accuracy",
+      "sampleSize": null,
+      "note": "89 task suite, 28 revised in 2.1. Number of trial observations, hardware, engine, permissions and exact agent revision are not specified in this article. Historical comparison, not current leaderboard."
+    },
+    {
+      "id": "terminal-bench-revision-2.1",
+      "benchmark": "terminal-bench",
+      "version": "2.1",
+      "publisher": "Terminal-Bench team",
+      "source": "https://www.tbench.ai/news/terminal-bench-2-1",
+      "date": null,
+      "scope": "Representative model-agent pairs in the Terminal-Bench 2.1 revision announcement, version 2.1",
+      "method": "publisher reported average accuracy",
+      "sampleSize": null,
+      "note": "89 task suite, 28 revised in 2.1. Number of trial observations, hardware, engine, permissions and exact agent revision are not specified in this article. Historical comparison, not current leaderboard."
+    }
+  ],
+  "records": [
+    {
+      "id": "bfcl-haiku",
+      "reportId": "bfcl-3b",
+      "model": "claude-haiku-4-5-20251001",
+      "harness": null,
+      "provider": "Anthropic",
+      "tool": null,
+      "accuracy": 80.6,
+      "stderr": 0.6
+    },
+    {
+      "id": "bfcl-mini",
+      "reportId": "bfcl-3b",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "harness": null,
+      "provider": "OpenAI",
+      "tool": null,
+      "accuracy": 78.8,
+      "stderr": 0.6
+    },
+    {
+      "id": "bfcl-multi-haiku",
+      "reportId": "bfcl-4b-full",
+      "model": "claude-haiku-4-5-20251001",
+      "harness": null,
+      "provider": "Anthropic",
+      "tool": null,
+      "accuracy": 41.9,
+      "stderr": 1.6
+    },
+    {
+      "id": "bfcl-multi-gpt51",
+      "reportId": "bfcl-4b-limited",
+      "model": "gpt-5.1-2025-11-13",
+      "harness": null,
+      "provider": "OpenAI",
+      "tool": null,
+      "accuracy": 27.3,
+      "stderr": 3.7
+    },
+    {
+      "id": "bfcl-web-haiku",
+      "reportId": "bfcl-6b-web-base",
+      "model": "claude-haiku-4-5-20251001",
+      "harness": null,
+      "provider": "Anthropic",
+      "tool": "Web search (BFCL category)",
+      "accuracy": 79,
+      "stderr": 4.1
+    },
+    {
+      "id": "bfcl-memory-haiku",
+      "reportId": "bfcl-6b-memory-kv",
+      "model": "claude-haiku-4-5-20251001",
+      "harness": null,
+      "provider": "Anthropic",
+      "tool": "KV memory (BFCL category)",
+      "accuracy": 45.2,
+      "stderr": 4
+    },
+    {
+      "id": "browsecomp-4o",
+      "reportId": "browsecomp-no-browse",
+      "model": "gpt-4o",
+      "harness": null,
+      "provider": "OpenAI",
+      "tool": null,
+      "accuracy": 0.9,
+      "stderr": null
+    },
+    {
+      "id": "browsecomp-4o-browse",
+      "reportId": "browsecomp-browse-276",
+      "model": "gpt-4o",
+      "harness": null,
+      "provider": "OpenAI",
+      "tool": "OpenAI built-in browsing",
+      "accuracy": 2.5,
+      "stderr": null
+    },
+    {
+      "id": "browsecomp-o1",
+      "reportId": "browsecomp-o1-100",
+      "model": "o1",
+      "harness": null,
+      "provider": "OpenAI",
+      "tool": null,
+      "accuracy": 10,
+      "stderr": null
+    },
+    {
+      "id": "tb20-codex53-cli",
+      "reportId": "terminal-bench-revision-2.0",
+      "model": "GPT-5.3-Codex",
+      "harness": "Codex CLI",
+      "provider": "OpenAI",
+      "tool": null,
+      "accuracy": 73.3,
+      "stderr": null
+    },
+    {
+      "id": "tb21-codex53-cli",
+      "reportId": "terminal-bench-revision-2.1",
+      "model": "GPT-5.3-Codex",
+      "harness": "Codex CLI",
+      "provider": "OpenAI",
+      "tool": null,
+      "accuracy": 79.1,
+      "stderr": null
+    },
+    {
+      "id": "tb20-codex53-terminus",
+      "reportId": "terminal-bench-revision-2.0",
+      "model": "GPT-5.3-Codex",
+      "harness": "Terminus 2",
+      "provider": "OpenAI",
+      "tool": null,
+      "accuracy": 64.7,
+      "stderr": null
+    },
+    {
+      "id": "tb21-codex53-terminus",
+      "reportId": "terminal-bench-revision-2.1",
+      "model": "GPT-5.3-Codex",
+      "harness": "Terminus 2",
+      "provider": "OpenAI",
+      "tool": null,
+      "accuracy": 68.5,
+      "stderr": null
+    },
+    {
+      "id": "tb20-opus46-claude",
+      "reportId": "terminal-bench-revision-2.0",
+      "model": "Opus 4.6",
+      "harness": "Claude Code",
+      "provider": "Anthropic",
+      "tool": null,
+      "accuracy": 58,
+      "stderr": null
+    },
+    {
+      "id": "tb21-opus46-claude",
+      "reportId": "terminal-bench-revision-2.1",
+      "model": "Opus 4.6",
+      "harness": "Claude Code",
+      "provider": "Anthropic",
+      "tool": null,
+      "accuracy": 70.1,
+      "stderr": null
+    },
+    {
+      "id": "tb20-opus46-terminus",
+      "reportId": "terminal-bench-revision-2.0",
+      "model": "Opus 4.6",
+      "harness": "Terminus 2",
+      "provider": "Anthropic",
+      "tool": null,
+      "accuracy": 62.9,
+      "stderr": null
+    },
+    {
+      "id": "tb21-opus46-terminus",
+      "reportId": "terminal-bench-revision-2.1",
+      "model": "Opus 4.6",
+      "harness": "Terminus 2",
+      "provider": "Anthropic",
+      "tool": null,
+      "accuracy": 63.8,
+      "stderr": null
+    }
+  ]
+}

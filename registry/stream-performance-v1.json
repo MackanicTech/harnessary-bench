@@ -1,0 +1,91 @@
+{
+  "id": "harnessary-stream-performance",
+  "version": "1",
+  "taskSet": "public-repeated-passage-v1",
+  "adapter": "openai-sse-v1",
+  "system": "You are a helpful assistant. Continue generating the requested text until the requested length or your output limit.",
+  "passage": "The observatory recorded wind speed, cloud cover, air temperature and pressure before sunrise. The team wrote its observations in a notebook and checked the instruments against yesterday's readings. ",
+  "instruction": "\nWrite a long, numbered sequence of concise, independent observations about the passage. Keep writing until the output limit; do not summarize or conclude.",
+  "metrics": [
+    [
+      "response_success",
+      "%",
+      "completed SSE stream with output and terminal marker; all measured requests"
+    ],
+    [
+      "warmup_success",
+      "%",
+      "completed SSE stream with output and terminal marker; warmup requests"
+    ],
+    [
+      "mean_attempt_time",
+      "s",
+      "client wall time; all measured requests"
+    ],
+    [
+      "p50_first_output_delta",
+      "ms",
+      "nearest-rank first nonempty reasoning or visible content delta; successful requests"
+    ],
+    [
+      "p95_first_output_delta",
+      "ms",
+      "nearest-rank first nonempty reasoning or visible content delta; successful requests"
+    ],
+    [
+      "p50_first_visible_delta",
+      "ms",
+      "nearest-rank first nonempty visible content delta; successful requests"
+    ],
+    [
+      "p95_request_latency",
+      "ms",
+      "nearest-rank completed request wall time; successful requests"
+    ],
+    [
+      "reported_prompt_tokens_median",
+      "tokens",
+      "median endpoint-reported prompt tokens; successful requests with usage"
+    ],
+    [
+      "reported_completion_tokens_median",
+      "tokens",
+      "median endpoint-reported completion tokens; successful requests with usage"
+    ],
+    [
+      "reported_reasoning_tokens_median",
+      "tokens",
+      "median endpoint-reported reasoning tokens; successful requests with explicit usage"
+    ],
+    [
+      "successful_request_goodput",
+      "requests/s",
+      "successful measured requests / batch wall time"
+    ],
+    [
+      "reported_successful_token_goodput",
+      "tokens/s",
+      "endpoint-reported completion tokens from successful requests / batch wall time; null if any successful request lacks usage"
+    ],
+    [
+      "peak_sampled_host_ram",
+      "MiB",
+      "maximum sampled system-wide MemTotal minus MemAvailable; not process RSS"
+    ],
+    [
+      "peak_sampled_gpu_memory_total",
+      "MiB",
+      "maximum sampled sum of NVIDIA device memory used; all sampled devices, not process VRAM"
+    ],
+    [
+      "peak_sampled_gpu_memory_per_device",
+      "MiB",
+      "maximum sampled memory used on any NVIDIA device; not process VRAM"
+    ],
+    [
+      "telemetry_samples",
+      "samples",
+      "completed in-window host telemetry samples"
+    ]
+  ]
+}

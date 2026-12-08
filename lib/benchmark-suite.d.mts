@@ -1,0 +1,7 @@
+export type SuiteBenchmark={id:string;name:string;layer:"performance"|"workload"|"upstream";description:string;runner:string;executionMode:string;defaultSelected:boolean;requirements:string[];estimate:{requests:number;inputTokens:number;outputTokens:number;otherSeconds:number;setupSeconds:number;fixedSeconds?:number;expectedCalls?:number;unknownEstimate?:boolean};settings:Record<string,unknown>};
+export const benchmarkCatalog:{schemaVersion:number;version:string;name:string;defaults:{prefillTps:number;decodeTps:number;source:string;repeats:number;cellTimeoutSeconds:number};benchmarks:SuiteBenchmark[];presets:{id:string;name:string;benchmarkIds:string[]}[]};
+export const DEFAULT_RATES:{prefillTps:number;decodeTps:number;source:string};
+export function resolveSelection(selection?:{all?:boolean;benchmarkIds?:string[];preset?:string}):string[];
+export type SuiteEstimate={totalSeconds:number;lowerSeconds:number;upperSeconds:number;prefillSeconds:number;decodeSeconds:number;otherSeconds:number;setupSeconds:number;calls:number;unknownIds:string[];rows:{id:string;totalSeconds:number|null;source:string}[];assumptionLabel:string};
+export function estimateSuite(options?:{benchmarkIds?:string[];prefillTps?:number;decodeTps?:number;repeats?:number;setupSeconds?:number;recipeCount?:number;prefillIncludesOverhead?:boolean;overrides?:Record<string,Record<string,number|boolean>>}):SuiteEstimate;
+export function formatSuiteDuration(seconds:number|null):string;

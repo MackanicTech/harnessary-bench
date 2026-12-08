@@ -1,0 +1,37 @@
+{
+  "benchmarkId": "harnessary-inspect-tool-reference",
+  "benchmarkVersion": "1",
+  "taskSet": "three-public-lookup-tasks",
+  "protocol": "controlled-stack",
+  "task": "lookup_reference",
+  "taskRevision": "1",
+  "scorer": "lookup_score",
+  "policy": {
+    "selection": "explicit ordered task IDs",
+    "harness": "retrieval-first (harness-selected allowlisted tool, not native function calling)",
+    "network": "loopback model only",
+    "temperature": 0,
+    "maxTokens": 64,
+    "maxConnections": 1,
+    "epochs": 1,
+    "maxRetries": 0,
+    "timeLimitSeconds": 30
+  },
+  "source": "https://inspect.aisi.org.uk/eval-logs.html",
+  "origin": "runner",
+  "frameworkVersion": "0.3.294",
+  "expected": [
+    {
+      "id": "lookup-a",
+      "epoch": 1
+    },
+    {
+      "id": "lookup-b",
+      "epoch": 1
+    },
+    {
+      "id": "lookup-c",
+      "epoch": 1
+    }
+  ]
+}

@@ -1,0 +1,1033 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "name": "Harnessary benchmark suite",
+  "defaults": {
+    "prefillTps": 1000,
+    "decodeTps": 50,
+    "source": "default",
+    "repeats": 1,
+    "cellTimeoutSeconds": 1800
+  },
+  "benchmarks": [
+    {
+      "id": "perf-prefill",
+      "name": "Input processing",
+      "layer": "performance",
+      "description": "Short-output requests across input lengths; client-effective input processing and first-output latency.",
+      "runner": "performance",
+      "executionMode": "generation",
+      "defaultSelected": true,
+      "requirements": [
+        "Streaming API with token usage"
+      ],
+      "estimate": {
+        "requests": 12,
+        "inputTokens": 3584,
+        "outputTokens": 1,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "contexts": [
+          512,
+          2048,
+          8192
+        ],
+        "outputTokens": 1,
+        "requests": 3,
+        "warmups": 1,
+        "concurrency": [
+          1
+        ],
+        "cachePolicy": "unique-prefix"
+      }
+    },
+    {
+      "id": "perf-decode",
+      "name": "Output generation",
+      "layer": "performance",
+      "description": "Accepted output tokens over the observed streaming interval, with reasoning and visible output distinguished.",
+      "runner": "performance",
+      "executionMode": "generation",
+      "defaultSelected": true,
+      "requirements": [
+        "Streaming API with token usage"
+      ],
+      "estimate": {
+        "requests": 9,
+        "inputTokens": 512,
+        "outputTokens": 256,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "contexts": [
+          512
+        ],
+        "outputTokens": 256,
+        "requests": 8,
+        "warmups": 1,
+        "concurrency": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "perf-context",
+      "name": "Context length sweep",
+      "layer": "performance",
+      "description": "Compare latency and generation as context grows; retain actual reported token lengths and failures.",
+      "runner": "performance",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Model context capacity"
+      ],
+      "estimate": {
+        "requests": 16,
+        "inputTokens": 10880,
+        "outputTokens": 128,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "contexts": [
+          512,
+          2048,
+          8192,
+          32768
+        ],
+        "outputTokens": 128,
+        "requests": 3,
+        "warmups": 1,
+        "concurrency": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "perf-concurrency",
+      "name": "Concurrent serving",
+      "layer": "performance",
+      "description": "Single-stream latency and aggregate throughput at concurrent request counts 1, 2, 4 and 8.",
+      "runner": "performance",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Concurrent requests supported"
+      ],
+      "estimate": {
+        "requests": 36,
+        "inputTokens": 2048,
+        "outputTokens": 256,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "contexts": [
+          2048
+        ],
+        "outputTokens": 256,
+        "requests": 8,
+        "warmups": 1,
+        "concurrency": [
+          1,
+          2,
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "id": "perf-cache",
+      "name": "Prefix reuse",
+      "layer": "performance",
+      "description": "Compare unique and shared prefixes. Cache hits are declared only when the endpoint supplies evidence.",
+      "runner": "performance",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Prefix caching optional"
+      ],
+      "estimate": {
+        "requests": 18,
+        "inputTokens": 4096,
+        "outputTokens": 128,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "contexts": [
+          4096
+        ],
+        "outputTokens": 128,
+        "requests": 8,
+        "warmups": 1,
+        "concurrency": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "perf-mixed",
+      "name": "Mixed request load",
+      "layer": "performance",
+      "description": "Interleave short and long requests and retain failures and tail latency under contention.",
+      "runner": "performance",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Concurrent requests supported"
+      ],
+      "estimate": {
+        "requests": 34,
+        "inputTokens": 2432,
+        "outputTokens": 256,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "contexts": [
+          512,
+          2048,
+          8192
+        ],
+        "outputTokens": 256,
+        "requests": 16,
+        "warmups": 1,
+        "concurrency": [
+          4
+        ]
+      }
+    },
+    {
+      "id": "perf-soak",
+      "name": "Sustained serving",
+      "layer": "performance",
+      "description": "Bounded sustained load with a fixed scheduling window, request cap and terminal cleanup.",
+      "runner": "performance",
+      "executionMode": "fixed-duration",
+      "defaultSelected": false,
+      "requirements": [
+        "Up to 10 minute launch window; request cap may finish earlier"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 60,
+        "setupSeconds": 0,
+        "fixedSeconds": 600,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "contexts": [
+          2048
+        ],
+        "outputTokens": 256,
+        "requests": 8,
+        "warmups": 1,
+        "concurrency": [
+          2
+        ],
+        "durationSeconds": 600,
+        "maxRequests": 128
+      }
+    },
+    {
+      "id": "conversation",
+      "name": "Conversation",
+      "layer": "workload",
+      "description": "Multi-turn context retention and instruction checks with deterministic answers.",
+      "runner": "workload",
+      "executionMode": "generation",
+      "defaultSelected": true,
+      "requirements": [],
+      "estimate": {
+        "requests": 32,
+        "inputTokens": 512,
+        "outputTokens": 96,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "maxTokens": 256
+      }
+    },
+    {
+      "id": "structured-output",
+      "name": "Structured output",
+      "layer": "workload",
+      "description": "Semantic extraction in prompt, JSON and strict-schema modes; first-pass and repaired success remain separate.",
+      "runner": "workload",
+      "executionMode": "generation",
+      "defaultSelected": true,
+      "requirements": [
+        "JSON/schema API modes vary by server"
+      ],
+      "estimate": {
+        "requests": 24,
+        "inputTokens": 768,
+        "outputTokens": 128,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "maxTokens": 512,
+        "structuredModes": [
+          "prompt",
+          "json",
+          "schema"
+        ],
+        "repairAttempts": 1
+      }
+    },
+    {
+      "id": "tool-use",
+      "name": "Tool selection",
+      "layer": "workload",
+      "description": "Correct tool and argument selection against a bounded in-memory tool environment.",
+      "runner": "workload",
+      "executionMode": "agent",
+      "defaultSelected": true,
+      "requirements": [
+        "Tool calling API"
+      ],
+      "estimate": {
+        "requests": 8,
+        "inputTokens": 1024,
+        "outputTokens": 96,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "expectedCalls": 4,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "maxTokens": 512,
+        "maxToolCalls": 8
+      }
+    },
+    {
+      "id": "agentic",
+      "name": "Agent episodes",
+      "layer": "workload",
+      "description": "Multi-step stateful tasks with actual tool execution and verifiable final state.",
+      "runner": "workload",
+      "executionMode": "agent",
+      "defaultSelected": true,
+      "requirements": [
+        "Tool calling API"
+      ],
+      "estimate": {
+        "requests": 8,
+        "inputTokens": 1536,
+        "outputTokens": 128,
+        "otherSeconds": 0.09999999999999998,
+        "setupSeconds": 0,
+        "expectedCalls": 5,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "maxTokens": 512,
+        "maxToolCalls": 8
+      }
+    },
+    {
+      "id": "coding",
+      "name": "Code correctness",
+      "layer": "workload",
+      "description": "Bounded program construction with deterministic verification and an explicitly restricted execution domain.",
+      "runner": "workload",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [],
+      "estimate": {
+        "requests": 8,
+        "inputTokens": 512,
+        "outputTokens": 256,
+        "otherSeconds": 0.3,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "maxTokens": 512
+      }
+    },
+    {
+      "id": "rag",
+      "name": "Documents and retrieval",
+      "layer": "workload",
+      "description": "Answers and source identifiers checked against supplied documents, including distractors.",
+      "runner": "workload",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [],
+      "estimate": {
+        "requests": 8,
+        "inputTokens": 4096,
+        "outputTokens": 128,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "maxTokens": 512
+      }
+    },
+    {
+      "id": "batch",
+      "name": "Batch extraction",
+      "layer": "workload",
+      "description": "Exact record extraction and classification; report correct records per minute alongside throughput.",
+      "runner": "workload",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [],
+      "estimate": {
+        "requests": 8,
+        "inputTokens": 1024,
+        "outputTokens": 256,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "maxTokens": 512
+      }
+    },
+    {
+      "id": "reasoning",
+      "name": "Reasoning",
+      "layer": "workload",
+      "description": "Verifiable arithmetic and planning tasks with explicit budgets and endpoint-reported reasoning usage.",
+      "runner": "workload",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [],
+      "estimate": {
+        "requests": 16,
+        "inputTokens": 768,
+        "outputTokens": 512,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "requestOverheadSeconds": 0.2
+      },
+      "settings": {
+        "maxTokens": 2048
+      }
+    },
+    {
+      "id": "upstream-ifeval",
+      "name": "IFEval · lm-eval",
+      "layer": "upstream",
+      "description": "Verifiable instruction following through the pinned upstream task.",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned lm-eval with api and ifeval dependencies",
+        "OpenAI-compatible chat endpoint"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "lm-eval",
+        "source": "https://huggingface.co/datasets/google/IFEval"
+      }
+    },
+    {
+      "id": "upstream-ifbench",
+      "name": "IFBench · official OOD verifier",
+      "layer": "upstream",
+      "description": "Held-out instruction constraints through an explicitly installed upstream task.",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Clean IFBench checkout at an explicit commit",
+        "Pinned JSONL dataset and verifier dependencies",
+        "OpenAI-compatible chat endpoint"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "ifbench",
+        "source": "https://github.com/allenai/IFBench"
+      }
+    },
+    {
+      "id": "upstream-arc",
+      "name": "ARC · likelihood-scored lm-eval",
+      "layer": "upstream",
+      "description": "ARC-Easy and ARC-Challenge multiple-choice likelihood scoring; separate from generated-letter checks.",
+      "runner": "upstream",
+      "executionMode": "likelihood",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned lm-eval with API dependencies",
+        "Completions API with echoed prompt logprobs and token-ID inputs",
+        "Matching locally usable tokenizer"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "lm-eval",
+        "source": "https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/arc"
+      }
+    },
+    {
+      "id": "upstream-mmlu-pro",
+      "name": "MMLU-Pro · lm-eval",
+      "layer": "upstream",
+      "description": "Broad knowledge and reasoning with the upstream answer extraction protocol.",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned lm-eval with API dependencies",
+        "OpenAI-compatible chat endpoint"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "lm-eval",
+        "source": "https://github.com/TIGER-AI-Lab/MMLU-Pro"
+      }
+    },
+    {
+      "id": "upstream-gpqa",
+      "name": "GPQA Diamond · zero-shot CoT lm-eval",
+      "layer": "upstream",
+      "description": "Gated graduate-level question answering; authorized dataset access required.",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned lm-eval with API dependencies",
+        "GPQA access terms accepted and authenticated or cached dataset",
+        "OpenAI-compatible chat endpoint"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "lm-eval",
+        "source": "https://huggingface.co/datasets/Idavidrein/gpqa"
+      }
+    },
+    {
+      "id": "upstream-math500",
+      "name": "MATH-500 · lm-eval",
+      "layer": "upstream",
+      "description": "Mathematical reasoning with official answer normalization.",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned lm-eval with api and math dependencies",
+        "Dataset use rights reviewed",
+        "OpenAI-compatible chat endpoint"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "lm-eval",
+        "source": "https://huggingface.co/datasets/HuggingFaceH4/MATH-500"
+      }
+    },
+    {
+      "id": "upstream-aime",
+      "name": "AIME · explicit year through lm-eval",
+      "layer": "upstream",
+      "description": "Explicit year-specific task; token budgets and sampling recorded.",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned lm-eval with api and math dependencies",
+        "Dataset use rights reviewed",
+        "OpenAI-compatible chat endpoint"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "lm-eval",
+        "source": "https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/aime"
+      }
+    },
+    {
+      "id": "upstream-jsonschema",
+      "name": "JSONSchemaBench · native JSON GitHub subsets",
+      "layer": "upstream",
+      "description": "lm-eval native JSON/schema compliance on GitHub easy/medium/hard test splits; not the full constrained-decoder engine benchmark",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned lm-eval with API dependencies and jsonschema[format]",
+        "OpenAI-compatible chat endpoint with sufficient context"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "lm-eval",
+        "source": "https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/jsonschema_bench",
+        "scopeNote": "lm-eval native JSON/schema compliance on GitHub easy/medium/hard test splits; not the full constrained-decoder engine benchmark"
+      }
+    },
+    {
+      "id": "upstream-bfcl",
+      "name": "BFCL V4 · official generation and evaluation",
+      "layer": "upstream",
+      "description": "Pinned function calling generation and evaluation with declared category coverage.",
+      "runner": "upstream",
+      "executionMode": "agent",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned bfcl-eval and registered model handler",
+        "Pre-existing compatible server",
+        "Explicit category selection"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "bfcl",
+        "source": "https://gorilla.cs.berkeley.edu/leaderboard"
+      }
+    },
+    {
+      "id": "upstream-evalplus",
+      "name": "HumanEval+ / MBPP+ · EvalPlus",
+      "layer": "upstream",
+      "description": "HumanEval+/MBPP+ generation and isolated official code evaluation.",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned EvalPlus with OpenAI backend",
+        "Pinned complete dataset JSONL",
+        "Locally available digest-pinned EvalPlus Docker image",
+        "OpenAI-compatible chat endpoint"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "evalplus",
+        "source": "https://github.com/evalplus/evalplus"
+      }
+    },
+    {
+      "id": "upstream-livecodebench",
+      "name": "LiveCodeBench · official grading of supplied generations",
+      "layer": "upstream",
+      "description": "Official evaluation of a declared custom-output file and frozen problem date window.",
+      "runner": "upstream",
+      "executionMode": "scoring",
+      "defaultSelected": false,
+      "requirements": [
+        "Supplied code generations with explicit question IDs",
+        "Explicit release and date window",
+        "Locally available digest-pinned LiveCodeBench image with dataset cached"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "livecodebench",
+        "stage": "scoring-only",
+        "source": "https://github.com/LiveCodeBench/LiveCodeBench"
+      }
+    },
+    {
+      "id": "upstream-ruler",
+      "name": "RULER · lm-eval length-qualified tasks",
+      "layer": "upstream",
+      "description": "Configured upstream long-context task with explicit sequence length.",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned lm-eval with api and ruler dependencies",
+        "Matching locally usable tokenizer",
+        "Declared context capacity and requested sequence length"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "lm-eval",
+        "source": "https://github.com/NVIDIA/RULER"
+      }
+    },
+    {
+      "id": "upstream-longbench",
+      "name": "LongBench v2 · lm-eval",
+      "layer": "upstream",
+      "description": "Versioned long-context task coverage and evaluator configuration.",
+      "runner": "upstream",
+      "executionMode": "generation",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned lm-eval with api and longbench dependencies",
+        "Explicit context capacity and truncation policy"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "lm-eval",
+        "source": "https://github.com/THUDM/LongBench"
+      }
+    },
+    {
+      "id": "upstream-swe-bench",
+      "name": "SWE-bench · configured Harbor task bundle",
+      "layer": "upstream",
+      "description": "Executes an explicitly pinned converted task bundle and its verifiers; not automatically an upstream-accepted SWE-bench score",
+      "runner": "upstream",
+      "executionMode": "agent",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned Harbor",
+        "Pinned local task bundle and explicit expected task IDs",
+        "Configured agent and Docker environment"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "harbor",
+        "source": "https://github.com/SWE-bench/SWE-bench",
+        "scopeNote": "Executes an explicitly pinned converted task bundle and its verifiers; not automatically an upstream-accepted SWE-bench score"
+      }
+    },
+    {
+      "id": "upstream-terminal-bench",
+      "name": "Terminal-Bench · pinned Harbor task bundle",
+      "layer": "upstream",
+      "description": "Harbor terminal environments with explicit dataset and agent recipe.",
+      "runner": "upstream",
+      "executionMode": "agent",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned Harbor",
+        "Pinned local task bundle and explicit expected task IDs",
+        "Configured agent and Docker environment"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "harbor",
+        "source": "https://github.com/harbor-framework/terminal-bench"
+      }
+    },
+    {
+      "id": "upstream-tau-bench",
+      "name": "τ-bench · pinned text task set",
+      "layer": "upstream",
+      "description": "Domain agent tasks with simulator model and repeated-trial settings recorded.",
+      "runner": "upstream",
+      "executionMode": "agent",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned tau2",
+        "Explicit domain and expected task IDs",
+        "Configured agent and user simulator models with credentials",
+        "Explicit trials and task-set revision"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "tau",
+        "source": "https://github.com/sierra-research/tau2-bench"
+      }
+    },
+    {
+      "id": "upstream-webarena",
+      "name": "WebArena · configured Harbor task bundle",
+      "layer": "upstream",
+      "description": "Configured converted tasks with isolated/reset website environment; no equivalence claim to the canonical leaderboard",
+      "runner": "upstream",
+      "executionMode": "agent",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned Harbor and task bundle",
+        "Prepared isolated browser/websites environment with reset policy",
+        "Configured agent and expected task IDs"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "harbor",
+        "source": "https://github.com/web-arena-x/webarena",
+        "scopeNote": "Configured converted tasks with isolated/reset website environment; no equivalence claim to the canonical leaderboard"
+      }
+    },
+    {
+      "id": "upstream-gaia",
+      "name": "GAIA · configured Harbor validation bundle",
+      "layer": "upstream",
+      "description": "Configured public-validation tasks; private-answer official test scores cannot be produced by this adapter",
+      "runner": "upstream",
+      "executionMode": "agent",
+      "defaultSelected": false,
+      "requirements": [
+        "Pinned Harbor and public-validation task bundle",
+        "GAIA access terms accepted",
+        "Configured agent/tools and expected task IDs"
+      ],
+      "estimate": {
+        "requests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "otherSeconds": 0,
+        "setupSeconds": 0,
+        "unknownEstimate": true,
+        "requestOverheadSeconds": 0
+      },
+      "settings": {},
+      "integration": {
+        "driver": "harbor",
+        "source": "https://huggingface.co/datasets/gaia-benchmark/GAIA",
+        "scopeNote": "Configured public-validation tasks; private-answer official test scores cannot be produced by this adapter"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "recommended",
+      "name": "Recommended",
+      "benchmarkIds": [
+        "perf-prefill",
+        "perf-decode",
+        "conversation",
+        "structured-output",
+        "tool-use",
+        "agentic"
+      ]
+    },
+    {
+      "id": "performance",
+      "name": "Performance",
+      "benchmarkIds": [
+        "perf-prefill",
+        "perf-decode",
+        "perf-context",
+        "perf-concurrency",
+        "perf-cache",
+        "perf-mixed",
+        "perf-soak"
+      ]
+    },
+    {
+      "id": "conversation",
+      "name": "Conversation",
+      "benchmarkIds": [
+        "perf-prefill",
+        "perf-decode",
+        "perf-context",
+        "conversation",
+        "rag"
+      ]
+    },
+    {
+      "id": "agents",
+      "name": "Agents",
+      "benchmarkIds": [
+        "perf-decode",
+        "perf-cache",
+        "tool-use",
+        "agentic",
+        "coding",
+        "reasoning"
+      ]
+    },
+    {
+      "id": "structured",
+      "name": "Structured data",
+      "benchmarkIds": [
+        "perf-concurrency",
+        "structured-output",
+        "batch"
+      ]
+    },
+    {
+      "id": "workloads",
+      "name": "All workloads",
+      "benchmarkIds": [
+        "conversation",
+        "structured-output",
+        "tool-use",
+        "agentic",
+        "coding",
+        "rag",
+        "batch",
+        "reasoning"
+      ]
+    },
+    {
+      "id": "upstream",
+      "name": "Common benchmarks",
+      "benchmarkIds": [
+        "upstream-ifeval",
+        "upstream-ifbench",
+        "upstream-arc",
+        "upstream-mmlu-pro",
+        "upstream-gpqa",
+        "upstream-math500",
+        "upstream-aime",
+        "upstream-jsonschema",
+        "upstream-bfcl",
+        "upstream-evalplus",
+        "upstream-livecodebench",
+        "upstream-ruler",
+        "upstream-longbench",
+        "upstream-swe-bench",
+        "upstream-terminal-bench",
+        "upstream-tau-bench",
+        "upstream-webarena",
+        "upstream-gaia"
+      ]
+    }
+  ]
+}

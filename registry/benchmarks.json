@@ -1,0 +1,293 @@
+[
+  {
+    "id": "harnessary-chat-smoke",
+    "name": "Harnessary Chat Smoke",
+    "category": "Pipeline smoke test",
+    "status": "built-in",
+    "version": "1",
+    "note": "Original public tasks; not a frontier benchmark"
+  },
+  {
+    "id": "harnessary-tool-smoke",
+    "name": "Harnessary Tool Smoke",
+    "category": "Pipeline smoke test",
+    "status": "built-in",
+    "version": "1",
+    "note": "Six original bounded tool-lookup tasks; exercises model, harness and allowlisted tool, not a frontier benchmark"
+  },
+  {
+    "id": "harnessary-stream-performance",
+    "name": "Harnessary Streaming Performance",
+    "category": "Inference performance",
+    "status": "built-in",
+    "version": "1",
+    "note": "Bounded streaming workload with first output/visible delta latency, reported token usage, goodput and optional sampled host/device memory; not native decode throughput"
+  },
+  {
+    "id": "ai2-arc",
+    "name": "AI2 ARC (Harnessary choice protocol)",
+    "category": "General knowledge / science reasoning",
+    "status": "upstream-runner",
+    "version": "harnessary-choice-v1",
+    "note": "Pinned ARC-Easy and ARC-Challenge test artifacts (CC BY-SA 4.0). Strict generated choice; full split and subsets distinguished. Not ARC-AGI or log-likelihood ARC.",
+    "source": "https://huggingface.co/datasets/allenai/ai2_arc"
+  },
+  {
+    "id": "mmlu-pro",
+    "name": "MMLU-Pro",
+    "category": "General knowledge",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "gpqa",
+    "name": "GPQA",
+    "category": "General knowledge",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "hle",
+    "name": "Humanity's Last Exam",
+    "category": "Frontier reasoning",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "arc-agi",
+    "name": "ARC-AGI",
+    "category": "Frontier reasoning",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "aime",
+    "name": "AIME",
+    "category": "Mathematics",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "frontiermath",
+    "name": "FrontierMath",
+    "category": "Mathematics",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "swe-bench",
+    "name": "SWE-bench",
+    "category": "Software engineering",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "swe-bench-pro",
+    "name": "SWE-bench Pro",
+    "category": "Software engineering",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "terminal-bench",
+    "name": "Terminal-Bench",
+    "category": "Terminal autonomy",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "livecodebench",
+    "name": "LiveCodeBench",
+    "category": "Code generation",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "aider",
+    "name": "Aider benchmark",
+    "category": "Code generation",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "gaia",
+    "name": "GAIA",
+    "category": "General agency",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "agentbench",
+    "name": "AgentBench",
+    "category": "General agency",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "osworld",
+    "name": "OSWorld",
+    "category": "Desktop computer use",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "osworld-2",
+    "name": "OSWorld 2.0",
+    "category": "Desktop computer use",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "webarena",
+    "name": "WebArena",
+    "category": "Browser use",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "webvoyager",
+    "name": "WebVoyager",
+    "category": "Browser use",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "mind2web",
+    "name": "Mind2Web",
+    "category": "Browser use",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "browsecomp",
+    "name": "BrowseComp",
+    "category": "Research",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "browsecomp-plus",
+    "name": "BrowseComp-Plus",
+    "category": "Research",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "bfcl",
+    "name": "BFCL",
+    "category": "Function calling",
+    "status": "upstream-runner",
+    "version": "7-B-inspect-evals-0.19.0",
+    "note": "Qualified pinned upstream Inspect Evals single-turn scorer on five predeclared simple_python samples. Full benchmark, multi-turn categories and actual external tool execution remain unqualified.",
+    "source": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/v0.19.0/src/inspect_evals/bfcl"
+  },
+  {
+    "id": "mcpmark",
+    "name": "MCPMark",
+    "category": "MCP and tool use",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "tau-bench",
+    "name": "τ-bench",
+    "category": "MCP and tool use",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "ruler",
+    "name": "RULER",
+    "category": "Long context",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "longbench",
+    "name": "LongBench",
+    "category": "Long context",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "mmmu",
+    "name": "MMMU",
+    "category": "Multimodal understanding",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "video-mme",
+    "name": "Video-MME",
+    "category": "Multimodal understanding",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "ifeval",
+    "name": "IFEval",
+    "category": "Instruction following",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "longmemeval",
+    "name": "LongMemEval",
+    "category": "Memory",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "mlperf",
+    "name": "MLPerf",
+    "category": "Inference performance",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  },
+  {
+    "id": "llama-bench",
+    "name": "llama-bench",
+    "category": "Inference performance",
+    "status": "adapter",
+    "version": "1",
+    "note": "Upstream JSON import adapter; native pp/tg/combined workload and build revision retained. MIT-licensed llama.cpp; user supplies licensed model and locally executed report.",
+    "source": "https://github.com/ggml-org/llama.cpp/tree/master/tools/llama-bench"
+  },
+  {
+    "id": "agent-safety",
+    "name": "Agent safety suites",
+    "category": "Security and reliability",
+    "status": "candidate",
+    "version": null,
+    "note": "Catalog candidate; exact upstream release, license, task split and adapter must be reviewed before execution."
+  }
+]

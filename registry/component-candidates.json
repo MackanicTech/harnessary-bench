@@ -1,0 +1,164 @@
+[
+  {
+    "kind": "gpu",
+    "name": "NVIDIA RTX 5090",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "gpu",
+    "name": "NVIDIA RTX 4090",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "gpu",
+    "name": "NVIDIA RTX 3090",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "gpu",
+    "name": "AMD Radeon",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "machine",
+    "name": "Apple Silicon",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "machine",
+    "name": "CPU-only",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "model",
+    "name": "Qwen",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "engine",
+    "name": "SGLang",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "engine",
+    "name": "vLLM",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "engine",
+    "name": "llama.cpp",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "engine",
+    "name": "NInfer",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "engine",
+    "name": "Strata",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "harness",
+    "name": "Inspect AI",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "harness",
+    "name": "Harbor",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "harness",
+    "name": "lm-evaluation-harness",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "tool",
+    "name": "Computer use",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "tool",
+    "name": "Web search",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "tool",
+    "name": "Code execution",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "mcp",
+    "name": "MCP server",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "plugin",
+    "name": "Plugin",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "quantization",
+    "name": "NVFP4",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "quantization",
+    "name": "FP8",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "quantization",
+    "name": "GGUF",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "environment",
+    "name": "WSL2",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "environment",
+    "name": "Linux",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "environment",
+    "name": "macOS",
+    "status": "discovery-candidate",
+    "version": null
+  },
+  {
+    "kind": "environment",
+    "name": "Windows",
+    "status": "discovery-candidate",
+    "version": null
+  }
+]

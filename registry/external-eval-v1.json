@@ -1,0 +1,16 @@
+{
+  "version": "external-eval-v1",
+  "frameworks": {
+    "inspect-ai": {
+      "adapter": "inspect-log-v1",
+      "version": "0.3.294",
+      "source": "https://inspect.aisi.org.uk/eval-logs.html"
+    },
+    "harbor": {
+      "adapter": "harbor-trials-v1",
+      "version": null,
+      "source": "https://github.com/harbor-framework/harbor"
+    }
+  },
+  "maxRows": 1024
+}

@@ -1,0 +1,33 @@
+{
+  "benchmark": "bfcl",
+  "port": "Inspect Evals",
+  "package": "inspect-evals",
+  "packageVersion": "0.19.0",
+  "frameworkVersion": "0.3.294",
+  "task": "bfcl",
+  "release": "7-B",
+  "dataRevision": "dac44e7ac9db5ff26a01ab0c1ec5de5a1e703b7a",
+  "dataRepository": "https://github.com/ShishirPatil/gorilla",
+  "source": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/v0.19.0/src/inspect_evals/bfcl",
+  "category": "simple_python",
+  "selection": "first five source-sorted task samples, explicit IDs fixed before execution",
+  "count": 5,
+  "scorer": "bfcl_scorer",
+  "model": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "revision": "6dd44a1fb35d11b5d1b28902876ce3cc9e882d0e",
+    "filename": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "license": "Apache-2.0"
+  },
+  "policy": {
+    "temperature": 0,
+    "maxTokens": 256,
+    "maxConnections": 1,
+    "timeLimitSeconds": 60,
+    "retries": 0,
+    "epochs": 1,
+    "externalServices": "none",
+    "scope": "single-turn function-call AST scoring, not actual external function execution"
+  }
+}

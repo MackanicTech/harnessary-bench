@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "hf-swe-verified",
+      "name": "SWE-bench Verified",
+      "benchmark": "swe-bench-verified",
+      "dataset": "SWE-bench/SWE-bench_Verified",
+      "direction": "higher",
+      "licenseReview": "required",
+      "sourceType": "hf-leaderboard-v1",
+      "url": "https://huggingface.co/api/datasets/SWE-bench/SWE-bench_Verified/leaderboard",
+      "reference": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+      "access": "anonymous public read; separate redistribution review required",
+      "metric": "publisher-reported native score",
+      "scope": "upstream leaderboard as retrieved; version, harness, selection and execution details may be undisclosed"
+    },
+    {
+      "id": "hf-gpqa",
+      "name": "GPQA",
+      "benchmark": "gpqa",
+      "dataset": "Idavidrein/gpqa",
+      "direction": "higher",
+      "licenseReview": "required",
+      "sourceType": "hf-leaderboard-v1",
+      "url": "https://huggingface.co/api/datasets/Idavidrein/gpqa/leaderboard",
+      "reference": "https://huggingface.co/datasets/Idavidrein/gpqa",
+      "access": "anonymous public read; separate redistribution review required",
+      "metric": "publisher-reported native score",
+      "scope": "upstream leaderboard as retrieved; version, harness, selection and execution details may be undisclosed"
+    },
+    {
+      "id": "hf-mmlu-pro",
+      "name": "MMLU-Pro",
+      "benchmark": "mmlu-pro",
+      "dataset": "TIGER-Lab/MMLU-Pro",
+      "direction": "higher",
+      "licenseReview": "required",
+      "sourceType": "hf-leaderboard-v1",
+      "url": "https://huggingface.co/api/datasets/TIGER-Lab/MMLU-Pro/leaderboard",
+      "reference": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+      "access": "anonymous public read; separate redistribution review required",
+      "metric": "publisher-reported native score",
+      "scope": "upstream leaderboard as retrieved; version, harness, selection and execution details may be undisclosed"
+    }
+  ],
+  "blocked": [
+    {
+      "name": "Artificial Analysis free API",
+      "reason": "Internal-use access does not establish redistribution rights; no ingestion until appropriate permission.",
+      "url": "https://artificialanalysis.ai/data-api"
+    },
+    {
+      "name": "Terminal-Bench raw leaderboard jobs",
+      "reason": "Use pinned, reviewed metadata/results only in future adapter; do not mirror raw trajectories.",
+      "url": "https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard"
+    },
+    {
+      "name": "OpenEvals aggregate dataset",
+      "reason": "MIT-labeled aggregate candidate; assess upstream metric provenance and redistribution before importing.",
+      "url": "https://huggingface.co/datasets/OpenEvals/leaderboard-data"
+    }
+  ]
+}

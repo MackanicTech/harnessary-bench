@@ -1,0 +1,22 @@
+Harnessary Bench
+Copyright 2026 Mackanic Technologies and Harnessary contributors.
+
+Original Harnessary code and documentation are licensed under the Apache
+License, Version 2.0. The license text is provided in LICENSE.
+
+This distribution includes normalized answer-index and choice-count data
+derived from the AI2 Reasoning Challenge (ARC), by Peter Clark and colleagues,
+"Think you have Solved Question Answering? Try ARC, the AI2 Reasoning Challenge"
+(2018), https://arxiv.org/abs/1803.05457.
+
+The derived data in registry/arc-ground-truth-v1.json, including packaged copies
+of that file, remains licensed under Creative Commons Attribution-ShareAlike
+4.0 International (CC-BY-SA-4.0), not Apache-2.0. Harnessary normalized answer
+indices and choice counts from the pinned source; it did not include question
+text. Source and revision are retained in the file. See THIRD_PARTY_NOTICES.md
+and LICENSES/CC-BY-SA-4.0.md for attribution, changes, and license links.
+
+Upstream benchmark, model, dataset, and evaluator names identify their sources.
+They do not imply endorsement of Harnessary or an official leaderboard result.
+The Harnessary name and branding are not licensed for misleading endorsement
+or impersonation. See docs/brand.md.

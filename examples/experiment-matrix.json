@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "cycles": 2,
+  "cellTimeoutSeconds": 900,
+  "variants": [
+    {
+      "id": "engine-a",
+      "stack": "stack-template.json",
+      "modelComponent": "model",
+      "apiModel": "REPLACE",
+      "endpoint": "http://127.0.0.1:8000/v1"
+    },
+    {
+      "id": "engine-b",
+      "stack": "stack-template.json",
+      "modelComponent": "model",
+      "apiModel": "REPLACE",
+      "endpoint": "http://127.0.0.1:8001/v1"
+    }
+  ],
+  "workloads": [
+    {
+      "id": "chat",
+      "kind": "chat",
+      "settings": {
+        "repeats": 1,
+        "maxTokens": 256,
+        "timeout": 60
+      }
+    },
+    {
+      "id": "tool",
+      "kind": "tool",
+      "settings": {
+        "repeats": 1,
+        "maxTokens": 256,
+        "timeout": 60
+      }
+    },
+    {
+      "id": "short-c1",
+      "kind": "perf",
+      "settings": {
+        "promptRepeat": 16,
+        "maxTokens": 256,
+        "requests": 8,
+        "warmups": 1,
+        "concurrency": 1,
+        "timeout": 60,
+        "sampleHost": true
+      }
+    },
+    {
+      "id": "short-c4",
+      "kind": "perf",
+      "settings": {
+        "promptRepeat": 16,
+        "maxTokens": 256,
+        "requests": 8,
+        "warmups": 1,
+        "concurrency": 4,
+        "timeout": 60,
+        "sampleHost": true
+      }
+    },
+    {
+      "id": "long-c1",
+      "kind": "perf",
+      "settings": {
+        "promptRepeat": 128,
+        "maxTokens": 256,
+        "requests": 8,
+        "warmups": 1,
+        "concurrency": 1,
+        "timeout": 60,
+        "sampleHost": true
+      }
+    }
+  ]
+}

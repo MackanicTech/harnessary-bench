@@ -1,0 +1,73 @@
+{
+  "id": "harnessary-tool-smoke",
+  "version": "1",
+  "taskSet": "harnessary-tool-smoke-v1-public-6",
+  "system": "Use the provided lookup_record tool to retrieve the requested record. Then return only its code, exactly as written.",
+  "tool": {
+    "type": "function",
+    "function": {
+      "name": "lookup_record",
+      "description": "Read the code for a known record identifier.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "enum": [
+              "alpha",
+              "bravo",
+              "charlie",
+              "delta",
+              "echo",
+              "foxtrot"
+            ]
+          }
+        },
+        "required": [
+          "record_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "records": {
+    "alpha": "K7-MOON",
+    "bravo": "P4-EMBER",
+    "charlie": "X2-RAIN",
+    "delta": "V9-LIME",
+    "echo": "R3-SNOW",
+    "foxtrot": "T6-WAVE"
+  },
+  "tasks": [
+    {
+      "id": "lookup-alpha",
+      "recordId": "alpha",
+      "prompt": "Look up record alpha and return only its code."
+    },
+    {
+      "id": "lookup-bravo",
+      "recordId": "bravo",
+      "prompt": "Look up record bravo and return only its code."
+    },
+    {
+      "id": "lookup-charlie",
+      "recordId": "charlie",
+      "prompt": "Look up record charlie and return only its code."
+    },
+    {
+      "id": "lookup-delta",
+      "recordId": "delta",
+      "prompt": "Look up record delta and return only its code."
+    },
+    {
+      "id": "lookup-echo",
+      "recordId": "echo",
+      "prompt": "Look up record echo and return only its code."
+    },
+    {
+      "id": "lookup-foxtrot",
+      "recordId": "foxtrot",
+      "prompt": "Look up record foxtrot and return only its code."
+    }
+  ]
+}

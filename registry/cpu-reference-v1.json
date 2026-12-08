@@ -1,0 +1,38 @@
+{
+  "id": "smollm2-135m-native-cpu-reference-v1",
+  "purpose": "Real-weight CPU pipeline qualification; not GPU or frontier capability evidence",
+  "engine": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "release": "b5163",
+    "revision": "84a9bf2fc2875205f0806fbbfbb66dc67204094c",
+    "license": "MIT",
+    "build": {
+      "GGML_NATIVE": "OFF",
+      "GGML_CUDA": "OFF",
+      "LLAMA_BUILD_TESTS": "OFF",
+      "LLAMA_BUILD_SERVER": "OFF",
+      "CMAKE_BUILD_TYPE": "Release",
+      "LLAMA_CURL": "OFF",
+      "GGML_CCACHE": "OFF"
+    }
+  },
+  "model": {
+    "base": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "repository": "mradermacher/SmolLM2-135M-Instruct-GGUF",
+    "revision": "927592f52d50079efb59b4849b301f54da02aa0a",
+    "filename": "SmolLM2-135M-Instruct.Q4_K_M.gguf",
+    "sha256": "ee1bbe2dd452b84feaf94a02150c04f10ba13f6840c389bab0f70f99c21ed02a",
+    "license": "Apache-2.0",
+    "quantization": "Q4_K_M"
+  },
+  "workload": {
+    "promptTokens": 256,
+    "generationTokens": 64,
+    "threads": [
+      1,
+      2
+    ],
+    "gpuLayers": 0,
+    "repetitions": 3
+  }
+}

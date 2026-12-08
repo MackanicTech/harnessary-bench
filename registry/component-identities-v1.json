@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "note": "Curated exact label identities for navigation, not evidence of matched weights, hardware or execution. Source repository labels share navigation only.",
+  "entries": [
+    {
+      "id": "qwen25-05b-instruct-gguf",
+      "kind": "model",
+      "name": "Qwen2.5-0.5B-Instruct (official GGUF)",
+      "labels": [
+        "Qwen/Qwen2.5-0.5B-Instruct-GGUF"
+      ],
+      "group": "qwen25-05b-instruct",
+      "reference": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "note": "Repository identity, not identical weights across quantizations or revisions."
+    },
+    {
+      "id": "qwen25-05b-instruct",
+      "kind": "model",
+      "name": "Qwen2.5-0.5B-Instruct",
+      "labels": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ],
+      "group": "qwen25-05b-instruct",
+      "reference": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+      "note": "Base repository, distinct from the GGUF repository."
+    },
+    {
+      "id": "smollm2-135m-instruct-gguf",
+      "kind": "model",
+      "name": "SmolLM2-135M-Instruct (mradermacher GGUF)",
+      "labels": [
+        "mradermacher/SmolLM2-135M-Instruct-GGUF"
+      ],
+      "group": "smollm2-135m-instruct",
+      "reference": "https://huggingface.co/mradermacher/SmolLM2-135M-Instruct-GGUF",
+      "note": "Named third-party conversion repository; not identical to original weights."
+    },
+    {
+      "id": "smollm2-135m-instruct",
+      "kind": "model",
+      "name": "SmolLM2-135M-Instruct",
+      "labels": [
+        "HuggingFaceTB/SmolLM2-135M-Instruct"
+      ],
+      "group": "smollm2-135m-instruct",
+      "reference": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+      "note": "Original named repository; conversion remains separate."
+    },
+    {
+      "id": "haiku-45-20251001",
+      "kind": "model",
+      "name": "claude-haiku-4-5-20251001",
+      "labels": [
+        "claude-haiku-4-5-20251001"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact publisher model label; underlying revision and serving placement may be undisclosed."
+    },
+    {
+      "id": "gpt41-mini-20250414",
+      "kind": "model",
+      "name": "gpt-4.1-mini-2025-04-14",
+      "labels": [
+        "gpt-4.1-mini-2025-04-14"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact publisher model label; underlying revision and serving placement may be undisclosed."
+    },
+    {
+      "id": "gpt51-20251113",
+      "kind": "model",
+      "name": "gpt-5.1-2025-11-13",
+      "labels": [
+        "gpt-5.1-2025-11-13"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact publisher model label; underlying revision and serving placement may be undisclosed."
+    },
+    {
+      "id": "gpt4o-label",
+      "kind": "model",
+      "name": "gpt-4o",
+      "labels": [
+        "gpt-4o"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact publisher model label; underlying revision and serving placement may be undisclosed."
+    },
+    {
+      "id": "o1-label",
+      "kind": "model",
+      "name": "o1",
+      "labels": [
+        "o1"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact publisher model label; underlying revision and serving placement may be undisclosed."
+    },
+    {
+      "id": "gpt53-codex-label",
+      "kind": "model",
+      "name": "GPT-5.3-Codex",
+      "labels": [
+        "GPT-5.3-Codex"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact publisher model label; underlying revision and serving placement may be undisclosed."
+    },
+    {
+      "id": "opus46-label",
+      "kind": "model",
+      "name": "Opus 4.6",
+      "labels": [
+        "Opus 4.6"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact publisher model label; underlying revision and serving placement may be undisclosed."
+    },
+    {
+      "id": "gpu-rtx-5090",
+      "kind": "gpu",
+      "name": "NVIDIA GeForce RTX 5090",
+      "labels": [
+        "NVIDIA RTX 5090",
+        "NVIDIA GeForce RTX 5090",
+        "GeForce RTX 5090"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Desktop product label only; VRAM, device count, power, vendor board and clocks are independent. Laptop names do not match."
+    },
+    {
+      "id": "gpu-rtx-4090",
+      "kind": "gpu",
+      "name": "NVIDIA GeForce RTX 4090",
+      "labels": [
+        "NVIDIA RTX 4090",
+        "NVIDIA GeForce RTX 4090",
+        "GeForce RTX 4090"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Desktop product label only; VRAM, device count, power, vendor board and clocks are independent. Laptop names do not match."
+    },
+    {
+      "id": "gpu-rtx-3090",
+      "kind": "gpu",
+      "name": "NVIDIA GeForce RTX 3090",
+      "labels": [
+        "NVIDIA RTX 3090",
+        "NVIDIA GeForce RTX 3090",
+        "GeForce RTX 3090"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Desktop product label only; VRAM, device count, power, vendor board and clocks are independent. Laptop names do not match."
+    },
+    {
+      "id": "llama-cpp",
+      "kind": "engine",
+      "name": "llama.cpp",
+      "labels": [
+        "llama.cpp",
+        "llama-cpp"
+      ],
+      "group": null,
+      "reference": "https://github.com/ggml-org/llama.cpp",
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "sglang",
+      "kind": "engine",
+      "name": "SGLang",
+      "labels": [
+        "SGLang",
+        "sglang"
+      ],
+      "group": null,
+      "reference": "https://github.com/sgl-project/sglang",
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "vllm",
+      "kind": "engine",
+      "name": "vLLM",
+      "labels": [
+        "vLLM",
+        "vllm"
+      ],
+      "group": null,
+      "reference": "https://github.com/vllm-project/vllm",
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "ninfer",
+      "kind": "engine",
+      "name": "NInfer",
+      "labels": [
+        "NInfer",
+        "ninfer"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "strata",
+      "kind": "engine",
+      "name": "Strata",
+      "labels": [
+        "Strata"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "codex-cli",
+      "kind": "harness",
+      "name": "Codex CLI",
+      "labels": [
+        "Codex CLI"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "claude-code",
+      "kind": "harness",
+      "name": "Claude Code",
+      "labels": [
+        "Claude Code"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "terminus-2",
+      "kind": "harness",
+      "name": "Terminus 2",
+      "labels": [
+        "Terminus 2"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "inspect-bfcl-solver",
+      "kind": "harness",
+      "name": "Inspect Evals BFCL single-turn solver",
+      "labels": [
+        "Inspect Evals BFCL single-turn solver"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "inspect-retrieval-solver",
+      "kind": "harness",
+      "name": "Harnessary Inspect retrieval-first solver",
+      "labels": [
+        "Harnessary Inspect retrieval-first solver"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "harbor-oracle",
+      "kind": "harness",
+      "name": "Harbor Oracle (reference solution)",
+      "labels": [
+        "Harbor Oracle (reference solution)"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "inspect-ai",
+      "kind": "environment",
+      "name": "Inspect AI",
+      "labels": [
+        "Inspect AI",
+        "inspect-ai"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Evaluation framework/runtime identity. Not automatically equivalent to the actual agent harness."
+    },
+    {
+      "id": "harbor-framework",
+      "kind": "environment",
+      "name": "Harbor",
+      "labels": [
+        "Harbor",
+        "harbor"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Evaluation framework/runtime identity. Not automatically equivalent to the actual agent harness."
+    },
+    {
+      "id": "lm-eval",
+      "kind": "environment",
+      "name": "lm-evaluation-harness",
+      "labels": [
+        "lm-evaluation-harness"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Evaluation framework/runtime identity. Not automatically equivalent to the actual agent harness."
+    },
+    {
+      "id": "docker",
+      "kind": "environment",
+      "name": "Docker",
+      "labels": [
+        "Docker",
+        "docker"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Evaluation framework/runtime identity. Not automatically equivalent to the actual agent harness."
+    },
+    {
+      "id": "nvfp4",
+      "kind": "quantization",
+      "name": "NVFP4",
+      "labels": [
+        "NVFP4"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact declared quantization label only; implementation and artifacts differ."
+    },
+    {
+      "id": "fp8",
+      "kind": "quantization",
+      "name": "FP8",
+      "labels": [
+        "FP8"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact declared quantization label only; implementation and artifacts differ."
+    },
+    {
+      "id": "q4-k-m",
+      "kind": "quantization",
+      "name": "Q4_K_M",
+      "labels": [
+        "Q4_K_M"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact declared quantization label only; implementation and artifacts differ."
+    },
+    {
+      "id": "gguf-label",
+      "kind": "quantization",
+      "name": "GGUF",
+      "labels": [
+        "GGUF"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Reported format label only: GGUF is a container format, not a specific quantization."
+    },
+    {
+      "id": "cpu-epyc-7763",
+      "kind": "cpu",
+      "name": "AMD EPYC 7763",
+      "labels": [
+        "AMD EPYC 7763",
+        "AMD EPYC 7763 64-Core Processor"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "cpu-epyc-9v74",
+      "kind": "cpu",
+      "name": "AMD EPYC 9V74",
+      "labels": [
+        "AMD EPYC 9V74",
+        "AMD EPYC 9V74 80-Core Processor"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "tool-record-lookup",
+      "kind": "tool",
+      "name": "Allowlisted record lookup",
+      "labels": [
+        "Allowlisted record lookup"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "tool-openai-browsing",
+      "kind": "tool",
+      "name": "OpenAI built-in browsing",
+      "labels": [
+        "OpenAI built-in browsing"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    },
+    {
+      "id": "tool-bfcl-web",
+      "kind": "tool",
+      "name": "Web search (BFCL category)",
+      "labels": [
+        "Web search (BFCL category)"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Publisher category label, not an identified search provider."
+    },
+    {
+      "id": "memory-bfcl-kv",
+      "kind": "memory",
+      "name": "KV memory (BFCL category)",
+      "labels": [
+        "KV memory (BFCL category)"
+      ],
+      "group": null,
+      "reference": null,
+      "note": "Exact label grouping for discovery only; revision and compatibility remain separate."
+    }
+  ]
+}

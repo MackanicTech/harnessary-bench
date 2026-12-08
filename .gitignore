@@ -1,0 +1,26 @@
+# Local environments and build output
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+coverage/
+
+# Credentials and private local inputs/outputs
+.env
+.env.*
+!.env.example
+harnessary-results-*/
+suite-results*/
+private-artifacts/
+*.log
+
+# Editor and OS metadata
+.DS_Store
+.idea/
+.vscode/

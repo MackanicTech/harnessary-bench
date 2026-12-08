@@ -1,0 +1,68 @@
+{
+  "id": "harnessary-chat-smoke",
+  "version": "1",
+  "taskSet": "harnessary-chat-smoke-v1-public-12",
+  "system": "Follow the user's instructions exactly. Return only the requested answer.",
+  "tasks": [
+    {
+      "id": "arithmetic-01",
+      "prompt": "What is 17 + 26? Return only the integer.",
+      "answer": "43"
+    },
+    {
+      "id": "arithmetic-02",
+      "prompt": "What is 9 multiplied by 7? Return only the integer.",
+      "answer": "63"
+    },
+    {
+      "id": "extract-01",
+      "prompt": "From the string 'blue, orange, teal', return only the second word.",
+      "answer": "orange"
+    },
+    {
+      "id": "extract-02",
+      "prompt": "In this record: {\"city\":\"Oslo\",\"code\":\"AX17\"}, return only the value of code, with no quotes.",
+      "answer": "AX17"
+    },
+    {
+      "id": "logic-01",
+      "prompt": "All tulips are plants. N is a tulip. Is N a plant? Answer only yes or no, lowercase.",
+      "answer": "yes"
+    },
+    {
+      "id": "logic-02",
+      "prompt": "If A is before B and B is before C, which of A, B, C is last? Return only the letter.",
+      "answer": "C"
+    },
+    {
+      "id": "format-01",
+      "prompt": "Return only the word READY in uppercase.",
+      "answer": "READY"
+    },
+    {
+      "id": "format-02",
+      "prompt": "Return only the string abc-123 exactly as written, without quotes.",
+      "answer": "abc-123"
+    },
+    {
+      "id": "sort-01",
+      "prompt": "Sort these integers in ascending order: 8, 2, 5. Return them separated by commas with no spaces.",
+      "answer": "2,5,8"
+    },
+    {
+      "id": "count-01",
+      "prompt": "How many letters are in the word 'harness'? Return only the integer.",
+      "answer": "7"
+    },
+    {
+      "id": "reason-01",
+      "prompt": "A box contains 3 red and 4 green balls. Two green balls are removed. How many balls remain? Return only the integer.",
+      "answer": "5"
+    },
+    {
+      "id": "reason-02",
+      "prompt": "If today is Monday, what day is two days later? Return only the English weekday with its first letter capitalized.",
+      "answer": "Wednesday"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "harnessary-application-workloads",
+  "protocolVersion": "1",
+  "source": "runner/suite_workloads.py",
+  "description": "Original bounded deterministic workloads. These are not official third-party benchmark scores.",
+  "workloads": [
+    {"id":"conversation","cases":8,"turnsPerCase":4,"grader":"exact stateful responses with full prior model turns retained"},
+    {"id":"structured-output","cases":8,"modes":["prompt","json","schema"],"grader":"JSON parsing, pinned schema and exact semantics; first pass and bounded repair separate"},
+    {"id":"tool-use","cases":8,"grader":"exact answer and required fixture tool use"},
+    {"id":"agentic","cases":8,"grader":"exact final answer, actual fixture reservation and required tool use"},
+    {"id":"coding","cases":8,"assertionsPerCase":6,"grader":"bounded arithmetic AST interpreter; model output is never passed to eval, exec or shell"},
+    {"id":"rag","cases":8,"grader":"exact answer and supporting citation identifiers on pinned supplied documents"},
+    {"id":"batch","cases":8,"sourceRowsPerCase":8,"grader":"active-row extraction and exact computed values in source order"},
+    {"id":"reasoning","cases":16,"grader":"exact integer result for multi-step arithmetic word problems"}
+  ],
+  "evidence":"Append-only local JSONL containing requests, model responses and fixture tool events; SHA-256 referenced by bounded summary",
+  "failures":"Every selected task remains in the score denominator. Transport failures are not retried. Semantic repairs are separately labeled.",
+  "toolBoundary":"Allowlisted per-task in-memory fixtures; no model-directed shell, filesystem or network actions"
+}

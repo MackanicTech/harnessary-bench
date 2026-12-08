@@ -1,0 +1,32 @@
+name: Toolkit bug
+description: Report a reproducible runner, verifier, SDK, or comparison problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use SECURITY.md for vulnerabilities. Do not include credentials, private prompts, account data, or unredacted artifacts."
+  - type: input
+    id: version
+    attributes:
+      label: Release or commit
+      description: Include kit/SDK/core and protocol versions relevant to the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Share a small permitted fixture and exact commands; use placeholders for credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Relevant environment and limits
+      description: OS, Python/Node version, engine/evaluator pins, and which checks you ran.

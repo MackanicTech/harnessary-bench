@@ -1,0 +1,31 @@
+name: Benchmark or adapter proposal
+description: Propose a protocol, adapter, or methodology change.
+title: "[Benchmark] "
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use case and current gap
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Exact benchmark contract
+      description: Link the authoritative source/version; define task selection, score units, timing boundaries, and failure handling.
+    validations:
+      required: true
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: Dependencies, data rights, and execution requirements
+      description: Note gated data, optional packages, environments, external services, and resource requirements.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and comparison scope
+      description: Explain what can be independently checked, whether this is full or diagnostic coverage, and how it should compare with existing results.
+    validations:
+      required: true

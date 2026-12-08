@@ -1,0 +1,10 @@
+import type {Stack} from "./types.js";
+export type Identity={id:string|null;kind:string;name:string;labels:string[];group:string|null;reference:string|null;note:string};
+export const identityKinds:string[];
+export const identityCatalog:Identity[];
+export const identityAliases:{kind:string;id:string|null;name:string;label:string}[];
+export function buildRegistry(registry:unknown):unknown;
+export function identityById(id:string):Identity|null;
+export function resolveIdentity(kind:string,label:string):Identity;
+export function stackLabels(stack:Stack):{kind:string;name:string;version:string|null}[];
+export function matchesIdentity(stack:Stack,identity:Identity):boolean;

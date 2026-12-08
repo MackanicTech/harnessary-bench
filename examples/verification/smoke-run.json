@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-04T00:00:00Z",
+  "stack": {
+    "name": "Illustrative verification fixture — no model was executed",
+    "execution": "fully-local",
+    "hosts": [
+      {
+        "id": "workstation",
+        "os": "Linux",
+        "cpu": null,
+        "ramMiB": 65536,
+        "gpus": [
+          {
+            "name": "Example fictional GPU",
+            "vramMiB": 32768,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "model",
+        "kind": "model",
+        "name": "Example model",
+        "version": "example-v1",
+        "hostId": "workstation",
+        "config": {}
+      },
+      {
+        "id": "engine",
+        "kind": "engine",
+        "name": "Example engine",
+        "version": "example-v1",
+        "hostId": "workstation",
+        "config": {}
+      },
+      {
+        "id": "harness",
+        "kind": "harness",
+        "name": "Example harness",
+        "version": "example-v1",
+        "hostId": "workstation",
+        "config": {}
+      },
+      {
+        "id": "search",
+        "kind": "mcp",
+        "name": "Example search MCP",
+        "version": "example-v1",
+        "hostId": "workstation",
+        "config": {}
+      }
+    ],
+    "edges": [
+      {
+        "from": "harness",
+        "to": "model",
+        "relation": "invokes"
+      },
+      {
+        "from": "model",
+        "to": "engine",
+        "relation": "served-by"
+      },
+      {
+        "from": "harness",
+        "to": "search",
+        "relation": "uses"
+      }
+    ]
+  },
+  "benchmark": {
+    "id": "harnessary-chat-smoke",
+    "version": "1",
+    "taskSet": "harnessary-chat-smoke-v1-public-12",
+    "protocol": "model",
+    "constraints": {
+      "repeats": 1,
+      "temperature": 0,
+      "maxTokens": 128,
+      "timeoutSeconds": 30,
+      "stream": false,
+      "concurrency": 1,
+      "retries": 0,
+      "suiteSha256": "11696784e2a255c40a62416a3b9707f34577303587e4c4bd0d75b50d1dcde559",
+      "adapter": "openai-chat-v1"
+    }
+  },
+  "metrics": [
+    {
+      "id": "task_success",
+      "value": 91.667,
+      "unit": "%",
+      "method": "exact ASCII-trimmed answer; all attempts including failures",
+      "sampleSize": 12
+    },
+    {
+      "id": "response_success",
+      "value": 91.667,
+      "unit": "%",
+      "method": "valid response; all attempts",
+      "sampleSize": 12
+    },
+    {
+      "id": "mean_attempt_time",
+      "value": 0.1,
+      "unit": "s",
+      "method": "client wall time; all attempts",
+      "sampleSize": 12
+    },
+    {
+      "id": "total_attempt_time",
+      "value": 1.2,
+      "unit": "s",
+      "method": "sum of client wall times; sequential requests",
+      "sampleSize": 12
+    },
+    {
+      "id": "reported_completion_tokens",
+      "value": null,
+      "unit": "tokens",
+      "method": "endpoint usage; null unless all attempts report usage",
+      "sampleSize": null
+    },
+    {
+      "id": "reported_end_to_end_token_rate",
+      "value": null,
+      "unit": "tokens/s",
+      "method": "endpoint completion tokens / client wall time; not decode throughput",
+      "sampleSize": null
+    }
+  ],
+  "source": {
+    "kind": "runner",
+    "reference": "Illustrative test fixture; no model was executed. Values are not performance measurements."
+  },
+  "evidence": {
+    "format": "chat-smoke-v1",
+    "suiteSha256": "11696784e2a255c40a62416a3b9707f34577303587e4c4bd0d75b50d1dcde559",
+    "attempts": [
+      {
+        "taskId": "arithmetic-01",
+        "repeat": 1,
+        "status": "timeout",
+        "elapsedMs": 100,
+        "answer": null,
+        "promptTokens": null,
+        "completionTokens": null
+      },
+      {
+        "taskId": "arithmetic-02",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "63",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "extract-01",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "orange",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "extract-02",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "AX17",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "logic-01",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "yes",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "logic-02",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "C",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "format-01",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "READY",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "format-02",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "abc-123",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "sort-01",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "2,5,8",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "count-01",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "7",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "reason-01",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "5",
+        "promptTokens": 10,
+        "completionTokens": 2
+      },
+      {
+        "taskId": "reason-02",
+        "repeat": 1,
+        "status": "ok",
+        "elapsedMs": 100,
+        "answer": "Wednesday",
+        "promptTokens": 10,
+        "completionTokens": 2
+      }
+    ]
+  }
+}

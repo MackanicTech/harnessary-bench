@@ -1,0 +1,38 @@
+{
+  "name": "REPLACE with actual stack label",
+  "execution": "local-inference",
+  "hosts": [
+    {
+      "id": "local",
+      "os": "REPLACE with actual OS",
+      "cpu": null,
+      "ramMiB": null,
+      "gpus": []
+    }
+  ],
+  "components": [
+    {
+      "id": "model",
+      "kind": "model",
+      "name": "REPLACE with exact model",
+      "version": null,
+      "hostId": "local",
+      "config": {}
+    },
+    {
+      "id": "engine",
+      "kind": "engine",
+      "name": "REPLACE with actual engine",
+      "version": null,
+      "hostId": "local",
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "model",
+      "to": "engine",
+      "relation": "served-by"
+    }
+  ]
+}

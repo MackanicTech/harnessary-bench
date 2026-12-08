@@ -1,0 +1,47 @@
+{
+  "name": "@harnessary/bench-core",
+  "version": "0.1.0",
+  "description": "Offline validation, evidence calculations and comparison rules used by Harnessary",
+  "type": "module",
+  "license": "Apache-2.0 AND CC-BY-SA-4.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MackanicTech/harnessary-bench.git"
+  },
+  "homepage": "https://harnessary.com/test/audit",
+  "bugs": {
+    "url": "https://github.com/MackanicTech/harnessary-bench/issues"
+  },
+  "bin": {
+    "harnessary-verify": "bin/harnessary-verify.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.mts",
+      "import": "./lib/index.mjs"
+    },
+    "./package.json": "./package.json",
+    "./registry/*": "./registry/*",
+    "./*": {
+      "types": "./lib/*.d.mts",
+      "import": "./lib/*.mjs"
+    }
+  },
+  "files": [
+    "lib/",
+    "bin/",
+    "registry/*.json",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSES/"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node bin/harnessary-verify.mjs"
+  }
+}

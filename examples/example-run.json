@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-04T00:00:00Z",
+  "stack": {
+    "name": "Example local stack A",
+    "execution": "fully-local",
+    "hosts": [
+      {
+        "id": "workstation",
+        "os": "Linux",
+        "cpu": null,
+        "ramMiB": 65536,
+        "gpus": [
+          {
+            "name": "NVIDIA RTX 5090",
+            "vramMiB": 32768,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "model",
+        "kind": "model",
+        "name": "Example model",
+        "version": "example-v1",
+        "hostId": "workstation",
+        "config": {}
+      },
+      {
+        "id": "engine",
+        "kind": "engine",
+        "name": "Example engine",
+        "version": "example-v1",
+        "hostId": "workstation",
+        "config": {}
+      },
+      {
+        "id": "harness",
+        "kind": "harness",
+        "name": "Example harness",
+        "version": "example-v1",
+        "hostId": "workstation",
+        "config": {}
+      },
+      {
+        "id": "search",
+        "kind": "mcp",
+        "name": "Example search MCP",
+        "version": "example-v1",
+        "hostId": "workstation",
+        "config": {}
+      }
+    ],
+    "edges": [
+      {
+        "from": "harness",
+        "to": "model",
+        "relation": "invokes"
+      },
+      {
+        "from": "model",
+        "to": "engine",
+        "relation": "served-by"
+      },
+      {
+        "from": "harness",
+        "to": "search",
+        "relation": "uses"
+      }
+    ]
+  },
+  "benchmark": {
+    "id": "example-agent-tasks",
+    "version": "demo-1",
+    "protocol": "controlled-stack",
+    "taskSet": "fictional-20",
+    "constraints": {
+      "maxSeconds": 300
+    }
+  },
+  "metrics": [
+    {
+      "id": "task_success",
+      "value": 55,
+      "unit": "%",
+      "method": "fictional demo",
+      "sampleSize": 20
+    },
+    {
+      "id": "completion_time",
+      "value": 96,
+      "unit": "s",
+      "method": "fictional demo",
+      "sampleSize": 20
+    },
+    {
+      "id": "peak_vram",
+      "value": null,
+      "unit": "MiB",
+      "method": "not recorded",
+      "sampleSize": null
+    }
+  ],
+  "source": {
+    "kind": "synthetic",
+    "reference": null
+  }
+}

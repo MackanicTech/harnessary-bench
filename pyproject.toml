@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harnessary"
+version = "0.2.0"
+description = "Open benchmarking, local evaluation and optional contribution tools for Harnessary"
+license = "Apache-2.0 AND CC-BY-SA-4.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "LICENSES/*"]
+readme = "README.md"
+authors = [{name = "Mackanic Technologies"}]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.10"
+dependencies = []
+[project.optional-dependencies]
+login = ["keyring>=25,<27"]
+inspect = ["inspect-ai==0.3.294"]
+arc = ["pyarrow==22.0.0"]
+[project.scripts]
+harnessary = "harnessary.cli:main"
+[project.urls]
+Homepage = "https://harnessary.com"
+Documentation = "https://github.com/MackanicTech/harnessary-bench/tree/main/docs"
+Issues = "https://github.com/MackanicTech/harnessary-bench/issues"
+Repository = "https://github.com/MackanicTech/harnessary-bench"
+[tool.setuptools]
+packages = ["harnessary", "harnessary._runner", "harnessary._registry"]
+[tool.setuptools.package-dir]
+harnessary = "sdk/harnessary"
+"harnessary._runner" = "runner"
+"harnessary._registry" = "registry"
+[tool.setuptools.package-data]
+"harnessary._registry" = ["*.json"]

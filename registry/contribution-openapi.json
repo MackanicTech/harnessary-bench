@@ -1,0 +1,2465 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Harnessary Contribution API",
+    "version": "1.0.0",
+    "description": "Versioned contribution API. GET /status reports intake, available sign-in methods, email account availability, operator-approved access requests and limits. New results are private until review and remain Reported after publication; benchmark-specific evidence validators remain authoritative."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/auth/device": {
+      "post": {
+        "summary": "Start pairing",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/device/approve": {
+      "post": {
+        "summary": "Approve your CLI pairing using an invitation or signed-in email account",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userCode": {
+                    "type": "string"
+                  },
+                  "consent": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "userCode",
+                  "consent"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "description": "A connected email account may approve using its secure browser cookie and exact Origin. An original hsub_ invitation is supported only before an email account is linked. A contribution-only API token cannot approve another client."
+      }
+    },
+    "/auth/device/token": {
+      "post": {
+        "summary": "Poll one-time scoped credential",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "deviceCode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "deviceCode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account": {
+      "get": {
+        "summary": "Own account and clients",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/clients/{id}": {
+      "delete": {
+        "summary": "Revoke client",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/validate": {
+      "post": {
+        "summary": "Preflight without staging",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "runs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "items": {
+                      "$ref": "#/components/schemas/Run"
+                    }
+                  }
+                },
+                "required": [
+                  "runs"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submissions": {
+      "get": {
+        "summary": "List own receipts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Atomically stage one or up to ten runs for review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "run": {
+                        "$ref": "#/components/schemas/Run"
+                      },
+                      "publishConsent": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "run",
+                      "publishConsent"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "runs": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 10,
+                        "items": {
+                          "$ref": "#/components/schemas/Run"
+                        }
+                      },
+                      "publishConsent": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "runs",
+                      "publishConsent"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submissions/{id}": {
+      "get": {
+        "summary": "Own receipt",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/profiles": {
+      "get": {
+        "summary": "Private profiles",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/profiles/{name}": {
+      "get": {
+        "summary": "Read private profile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "summary": "Save private profile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stack": {
+                    "$ref": "#/components/schemas/Stack"
+                  }
+                },
+                "required": [
+                  "stack"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete private profile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/runs/{id}": {
+      "get": {
+        "summary": "Public observation",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/benchmarks": {
+      "get": {
+        "summary": "benchmarks",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/protocols": {
+      "get": {
+        "summary": "protocols",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "openapi.json",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "summary": "search",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "benchmark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "protocolId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "execution",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "component",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "gpu",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cpu",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minRamMiB",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxRamMiB",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minVramMiB",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxVramMiB",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "gpuCount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "metricId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "metricUnit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "machine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/frontiers": {
+      "get": {
+        "summary": "frontiers",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "protocolId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resource",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "qualityDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "execution",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "gpu",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "gpuCount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ramMiB",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vramMiB",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "machineMode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/leaderboards": {
+      "get": {
+        "summary": "leaderboards",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "protocolId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "execution",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/imports": {
+      "post": {
+        "summary": "Stage locally normalized imported artifacts; never accept raw executable content",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "410": {
+            "description": "Expired"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Invalid run or evidence"
+          },
+          "429": {
+            "description": "Quota reached"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "run": {
+                        "$ref": "#/components/schemas/Run"
+                      },
+                      "publishConsent": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "run",
+                      "publishConsent"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "runs": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 10,
+                        "items": {
+                          "$ref": "#/components/schemas/Run"
+                        }
+                      },
+                      "publishConsent": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "runs",
+                      "publishConsent"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submissions/{id}/artifacts": {
+      "get": {
+        "summary": "List private, unexpired artifact metadata",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Submission or evidence mismatch"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Checksum mismatch"
+          },
+          "429": {
+            "description": "Quota reached"
+          }
+        }
+      }
+    },
+    "/submissions/{id}/artifacts/{sha256}": {
+      "put": {
+        "summary": "Attach exact raw artifact bytes privately, at most 16 MiB",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sha256",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "name": "X-Harnessary-Artifact-Consent",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "private-review"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Submission or evidence mismatch"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Checksum mismatch"
+          },
+          "429": {
+            "description": "Quota reached"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete own private attachment",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sha256",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Submission or evidence mismatch"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Checksum mismatch"
+          },
+          "429": {
+            "description": "Quota reached"
+          }
+        }
+      }
+    },
+    "/submissions/{id}/artifacts/{sha256}/download": {
+      "get": {
+        "summary": "Download own unexpired private attachment",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sha256",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Raw attachment",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/components": {
+      "get": {
+        "summary": "Full public component directory",
+        "security": [],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid filters"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        }
+      }
+    },
+    "/components/identity": {
+      "get": {
+        "summary": "Component profile and separate evidence classes",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid filters"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        }
+      }
+    },
+    "/stack-lab": {
+      "get": {
+        "summary": "Exact declared one-component comparison scope",
+        "security": [],
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "metricId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reported variant statistics"
+          },
+          "400": {
+            "description": "Invalid or unavailable comparison scope"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "Check contribution availability and limits without authentication",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current runtime contribution status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "available",
+                    "mode",
+                    "githubSignIn",
+                    "browserSignIn",
+                    "accessRequests",
+                    "emailAccounts",
+                    "reason",
+                    "limits"
+                  ],
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "mode": {
+                      "enum": [
+                        "open",
+                        "invitation",
+                        "unavailable"
+                      ]
+                    },
+                    "githubSignIn": {
+                      "type": "boolean"
+                    },
+                    "browserSignIn": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "limits": {
+                      "type": "object",
+                      "properties": {
+                        "maxRuns": {
+                          "const": 10
+                        },
+                        "maxRunBytes": {
+                          "const": 262144
+                        },
+                        "maxRequestBytes": {
+                          "const": 2764800
+                        },
+                        "pendingPerAccount": {
+                          "const": 20
+                        },
+                        "dailyPerAccount": {
+                          "const": 50
+                        },
+                        "newEmailAccountPending": {
+                          "const": 5
+                        },
+                        "newEmailAccountDaily": {
+                          "const": 5
+                        },
+                        "newEmailAccountDays": {
+                          "const": 7
+                        },
+                        "pendingGlobal": {
+                          "const": 1000
+                        },
+                        "dailyGlobal": {
+                          "const": 500
+                        }
+                      }
+                    },
+                    "accessRequests": {
+                      "type": "boolean",
+                      "description": "Visitors can request operator-approved contributor access in this browser. This is not open signup or result submission."
+                    },
+                    "emailAccounts": {
+                      "type": "boolean",
+                      "description": "Email code verification, initial password setup and returning password sign-in are operational. Email verification establishes mailbox control, not result verification."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/invitation": {
+      "post": {
+        "summary": "Exchange an invitation for a secure browser session",
+        "description": "Requires an hsub_ invitation bearer, explicit consent and an Origin header exactly matching the configured HTTPS public origin. Sets an eight-hour Secure HttpOnly SameSite=Lax __Host-harnessary-session cookie, bounded by invitation expiry. The credential is never returned in JSON. GitHub OAuth is not required.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "consent"
+                ],
+                "properties": {
+                  "consent": {
+                    "const": true
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Browser session established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "signedIn": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "signedIn"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Consent missing"
+          },
+          "401": {
+            "description": "Invalid or expired invitation"
+          },
+          "403": {
+            "description": "Invalid origin or non-invitation credential"
+          },
+          "503": {
+            "description": "Contributions unavailable"
+          }
+        }
+      }
+    },
+    "/templates/stack": {
+      "get": {
+        "summary": "Download stack template",
+        "description": "An incomplete stack preparation template. Replace placeholders with the actual configuration; this is not a complete run.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "An incomplete stack preparation template. Replace placeholders with the actual configuration; this is not a complete run.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates/run": {
+      "get": {
+        "summary": "Download illustrative record",
+        "description": "An illustrative synthetic record, not a measured result. Synthetic records are rejected by live submission intake.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "An illustrative synthetic record, not a measured result. Synthetic records are rejected by live submission intake.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/download": {
+      "get": {
+        "summary": "Download a normalized public result without the metadata envelope",
+        "description": "Returns the run JSON itself as an attachment, suitable for inspection and import. Published observation metadata remains available from /runs/{id}.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Normalized result JSON; Content-Disposition attachment with filename harnessary-result.json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Result not found"
+          }
+        }
+      }
+    },
+    "/access-requests": {
+      "get": {
+        "summary": "Check this browser’s access request",
+        "description": "Returns only the request associated with the secure browser cookie, or null. A public request ID is not a lookup credential. Does not approve or claim access. No-store response.",
+        "security": [
+          {},
+          {
+            "accessRequestCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request status for this browser",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request"
+                  ],
+                  "properties": {
+                    "request": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/AccessRequest"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "expired": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Access requests are unavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Request operator-approved contributor access",
+        "description": "Requires an Origin exactly matching the configured HTTPS public origin. Maximum JSON body: 4096 bytes. Name and note are self-declared labels, not verified identity. Sets a seven-day secure browser request cookie. Resumes an existing live pending or approved request without consuming a new quota. Bounded to three new requests per connection per 24 hours and 1000 unexpired requests globally. Does not submit a result or sign the browser in.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "note",
+                  "consent"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "consent": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Private request created; secure request cookie set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request"
+                  ],
+                  "properties": {
+                    "request": {
+                      "$ref": "#/components/schemas/AccessRequest"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing request resumed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request"
+                  ],
+                  "properties": {
+                    "request": {
+                      "$ref": "#/components/schemas/AccessRequest"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or missing consent"
+          },
+          "403": {
+            "description": "Invalid Origin or revoked contributor"
+          },
+          "413": {
+            "description": "Request too large"
+          },
+          "415": {
+            "description": "JSON content type required"
+          },
+          "429": {
+            "description": "Request quota reached"
+          },
+          "503": {
+            "description": "Access requests are unavailable"
+          }
+        }
+      }
+    },
+    "/access-requests/claim": {
+      "post": {
+        "summary": "Continue with this browser after access approval",
+        "description": "Requires the secure request cookie, an Origin exactly matching the configured HTTPS public origin, and explicit consent. Approved, unexpired requests issue a Secure HttpOnly SameSite=Lax browser session for at most eight hours, bounded by account and request expiry. Response contains no token. Does not validate or submit a result. Retrying a lost response after five seconds rotates only this request’s prior browser session; at most 32 claims per request. Revoked accounts cannot be reclaimed.",
+        "security": [
+          {
+            "accessRequestCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "consent"
+                ],
+                "properties": {
+                  "consent": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Browser session set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "signedIn"
+                  ],
+                  "properties": {
+                    "signedIn": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or missing consent"
+          },
+          "403": {
+            "description": "Invalid Origin, declined request, or inactive contributor"
+          },
+          "404": {
+            "description": "Request cookie is missing or unknown"
+          },
+          "409": {
+            "description": "Operator approval is pending"
+          },
+          "410": {
+            "description": "Request has expired"
+          },
+          "413": {
+            "description": "Request too large"
+          },
+          "429": {
+            "description": "Claim interval or attempt limit reached"
+          },
+          "503": {
+            "description": "Access requests are unavailable"
+          }
+        }
+      }
+    },
+    "/benchmark-release": {
+      "get": {
+        "operationId": "getBenchmarkRelease",
+        "summary": "Inspect the public benchmark release used by Harnessary",
+        "description": "Returns source and artifact identities for the exact benchmark core and portable kit consumed by the hosted service. No account is required; this endpoint does not upload or execute a benchmark. Hashes identify source and artifact bytes and do not attest that an individual benchmark was honestly executed.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current deployed benchmark release identity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BenchmarkRelease"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Release metadata unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "accessRequestCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-harnessary-access",
+        "description": "Seven-day Secure HttpOnly SameSite=Lax browser capability set by the access request endpoint. Never send it in JSON or a URL."
+      },
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-harnessary-session",
+        "description": "Secure HttpOnly SameSite=Lax browser credential. Cookie-authenticated mutations require the exact configured Origin."
+      }
+    },
+    "schemas": {
+      "Stack": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "execution": {
+            "type": "string"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "execution",
+          "hosts",
+          "components",
+          "edges"
+        ],
+        "additionalProperties": false
+      },
+      "Run": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "recordedAt",
+          "stack",
+          "benchmark",
+          "metrics",
+          "source"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stack": {
+            "$ref": "#/components/schemas/Stack"
+          },
+          "benchmark": {
+            "type": "object"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "source": {
+            "type": "object"
+          },
+          "evidence": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccessRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "note",
+          "state",
+          "createdAt",
+          "expiresAt",
+          "claimedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "approved",
+              "declined",
+              "expired",
+              "revoked"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "claimedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "BenchmarkRelease": {
+        "type": "object",
+        "required": [
+          "repository",
+          "releaseTag",
+          "sourceCommit",
+          "coreVersion",
+          "kitVersion",
+          "kitSha256",
+          "sourceSetId",
+          "codeLicense",
+          "dataLicenseNotes"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "format": "uri",
+            "description": "Canonical public benchmark repository."
+          },
+          "releaseTag": {
+            "type": "string",
+            "description": "Published source release tag, for example v0.2.0."
+          },
+          "sourceCommit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "Exact public source commit consumed by the hosted service; null only for an unpublished draft."
+          },
+          "coreVersion": {
+            "type": "string"
+          },
+          "kitVersion": {
+            "type": "string"
+          },
+          "kitSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sourceSetId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Portable kit source-set identity."
+          },
+          "codeLicense": {
+            "type": "string",
+            "description": "License of original Harnessary code."
+          },
+          "dataLicenseNotes": {
+            "type": "string",
+            "description": "Separate terms retained for bundled upstream-derived material."
+          }
+        }
+      }
+    }
+  }
+}
