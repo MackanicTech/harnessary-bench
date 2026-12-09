@@ -98,6 +98,10 @@ def init_stack(args):
     print("Saved "+str(dest)+". Review hardware, revisions, actual execution location and settings; no upload occurred.")
 
 def main():
+    local_commands={"init","doctor","prepare","plan","monitor","status","pause","resume","stop","score","diagnose","dashboard","calibrate","history","_worker"}
+    if len(sys.argv)>1 and (sys.argv[1] in local_commands or sys.argv[1]=="run" and "--preset" in sys.argv):
+        from bench_cli import main as bench_main
+        return bench_main(sys.argv[1:])
     p = argparse.ArgumentParser(description=__doc__)
     s = p.add_subparsers(dest="command", required=True)
     s.add_parser("detect",help="Print local inventory; no upload")

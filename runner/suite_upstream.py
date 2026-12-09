@@ -28,6 +28,11 @@ import urllib.request
 import uuid
 
 try:
+    from .bench_checkpoint import Checkpoint, ResponseGateway, previous_active_seconds, reject_symlinks
+except ImportError:
+    from bench_checkpoint import Checkpoint, ResponseGateway, previous_active_seconds, reject_symlinks
+
+try:
     from .resource_paths import registry_text
 except ImportError:
     try:
@@ -53,6 +58,75 @@ _HEX = re.compile(r"[0-9a-f]{64}\Z")
 _GIT = re.compile(r"[0-9a-f]{40}\Z")
 _IMAGE = re.compile(r"(?:[a-zA-Z0-9][a-zA-Z0-9._:/\-]*@)?sha256:[0-9a-f]{64}\Z")
 
+# lm-eval 0.4.13 hashes original Instance args before filtering its SQLite cache.
+# Keep its request ordering, kwargs grouping and cache hooks unchanged. A
+# context-local stable native sample identity is added only after construction
+# of an HTTP payload, and removed by the loopback gateway before forwarding.
+_LM_CHECKPOINT_HOOK = """import os
+if package=='lm-eval' and os.environ.get('HARNESSARY_LM_CHECKPOINT_GATEWAY')=='1':
+ import contextvars,hashlib,json
+ from collections import deque
+ from lm_eval.models.api_models import TemplateAPI
+ from lm_eval.models.openai_completions import LocalCompletionsAPI,LocalChatCompletion
+ from lm_eval.api.model import hash_args
+ _original_generate=TemplateAPI.generate_until
+ _original_sync=TemplateAPI.model_call
+ _original_async=TemplateAPI.amodel_call
+ _request_context=contextvars.ContextVar('harnessary_native_request',default=None)
+ _marker='__harnessary_request_id'
+ def _identity(value):
+  return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+ def _indexed_generate(self,requests,*args,**kwargs):
+  index={};ordinals={}
+  for request in requests:
+   original=request.args
+   if len(original)!=2 or not isinstance(original[1],dict) or _marker in original[1]:
+    raise ValueError('Unexpected pinned lm-eval text request contract')
+   native=hash_args('generate_until',original)
+   sample=_identity([native,request.task_name,request.doc_id,request.idx])
+   ordinal=ordinals.get(sample,0);ordinals[sample]=ordinal+1
+   index.setdefault(native,deque()).append(_identity([sample,ordinal]))
+  self._harnessary_request_index=index
+  try:
+   return _original_generate(self,requests,*args,**kwargs)
+  finally:
+   self._harnessary_request_index={}
+ def _take_identity(self,request):
+  native=hash_args('generate_until',request)
+  pending=getattr(self,'_harnessary_request_index',{}).get(native)
+  if not pending:raise ValueError('Native request identity is unavailable; refusing ambiguous checkpoint replay')
+  return pending.popleft()
+ def _identified_sync(self,messages,*args,**kwargs):
+  identity=None
+  if kwargs.get('generate',True):
+   if len(messages)!=1:raise ValueError('Checkpoint gateway requires the configured batch_size=1')
+   identity=_take_identity(self,(messages[0],kwargs.get('gen_kwargs') or {}))
+  token=_request_context.set(identity)
+  try:return _original_sync(self,messages,*args,**kwargs)
+  finally:_request_context.reset(token)
+ async def _identified_async(self,*args,**kwargs):
+  identity=None
+  if kwargs.get('generate',True):
+   keys=kwargs.get('cache_keys')
+   if not keys or len(keys)!=1:raise ValueError('Checkpoint gateway requires one stable native cache key')
+   identity=_take_identity(self,keys[0])
+  token=_request_context.set(identity)
+  try:return await _original_async(self,*args,**kwargs)
+  finally:_request_context.reset(token)
+ def _payload_wrapper(original):
+  def wrapped(self,*args,**kwargs):
+   result=original(self,*args,**kwargs)
+   identity=_request_context.get()
+   if identity is not None:result={**result,_marker:identity}
+   return result
+  return wrapped
+ TemplateAPI.generate_until=_indexed_generate
+ TemplateAPI.model_call=_identified_sync
+ TemplateAPI.amodel_call=_identified_async
+ for cls in (LocalCompletionsAPI,LocalChatCompletion):
+  cls._create_payload=_payload_wrapper(cls._create_payload)
+"""
+
 # Resolve the console entry point from the exact installed distribution. This
 # works in a selected virtualenv without trusting an unrelated PATH executable.
 _ENTRY_SCRIPT = """import importlib.metadata as m,sys
@@ -61,6 +135,14 @@ d=m.distribution(package)
 if d.version != version: raise SystemExit('Installed evaluator version changed')
 e=[x for x in d.entry_points if x.group=='console_scripts' and x.name==name]
 if len(e)!=1: raise SystemExit('Expected upstream console entry point')
+import os
+if package=='lm-eval' and any(os.environ.get(k)=='1' for k in ('HF_HUB_OFFLINE','HF_DATASETS_OFFLINE','TRANSFORMERS_OFFLINE')):
+ tasks=sys.argv[sys.argv.index('--tasks')+1].split(',') if '--tasks' in sys.argv else []
+ if 'ifeval' in tasks:
+  import nltk
+  try:nltk.data.find('tokenizers/punkt_tab/english/')
+  except LookupError:raise SystemExit('Offline IFEval requires prepared NLTK punkt_tab data; run harnessary prepare with network access before retrying')
+""" + _LM_CHECKPOINT_HOOK + """
 sys.argv=[name]+sys.argv[4:]
 e[0].load()()
 """
@@ -72,6 +154,9 @@ package=sys.argv[1]
 try:
  d=m.distribution(package)
  r={'version':d.version,'entryPoints':[e.name for e in d.entry_points if e.group=='console_scripts']}
+ inventory=sorted([(str(x.metadata.get('Name','')).lower().replace('_','-'),x.version) for x in m.distributions()])
+ r['environmentSha256']=hashlib.sha256(json.dumps(inventory,separators=(',',':')).encode()).hexdigest()
+ r['environmentDistributionCount']=len(inventory)
  if package=='lm-eval':
   h=hashlib.sha256();size=0
   for f in sorted(d.files or [],key=str):
@@ -450,6 +535,8 @@ def preflight(benchmark_id, config):
             observed = _probe_install(python, driver)
             resolved["frameworkVersion"] = observed["version"]
             resolved["pythonExecutable"] = python
+            resolved["environmentSha256"] = observed.get("environmentSha256")
+            resolved["environmentDistributionCount"] = observed.get("environmentDistributionCount")
         if driver == "lm-eval":
             tasks = s.get("tasks", spec["defaultTasks"])
             if not isinstance(tasks, list) or not tasks or len(tasks) > 32 or len(tasks) != len(set(tasks)):
@@ -603,7 +690,8 @@ def preflight(benchmark_id, config):
             if s.get("simulatorCostsAccepted") is not True:
                 raise ValueError("Configure simulatorCostsAccepted after reviewing user-simulator/judge calls in the plan")
             resolved.update(expectedCount=len(expected), scope="declared-task-ids", checkoutRevision=s["checkoutRevision"],
-                            taskBundleSha256=bundle_hash, pythonExecutable=python, supportsBenchmarkSelection="--benchmark" in help_text)
+                            taskBundleSha256=bundle_hash, pythonExecutable=python, supportsBenchmarkSelection="--benchmark" in help_text,
+                            supportsAutoResume="--auto-resume" in help_text)
         return {"ready": True, "requirements": list(spec["requirements"]), "issues": [], "resolved": resolved}
     except (ValueError, OSError, TypeError, KeyError, json.JSONDecodeError) as e:
         issues.append(str(e))
@@ -616,7 +704,8 @@ def _environment(config):
     env = os.environ.copy()
     s = _settings(config)
     key_name = s.get("apiKeyEnv", "OPENAI_API_KEY")
-    env["OPENAI_API_KEY"] = os.environ.get(key_name, "EMPTY")
+    env["OPENAI_API_KEY"] = (os.environ.get(key_name, "EMPTY") if "apiKeyEnv" in s else
+                             os.environ.get("HARNESSARY_MODEL_API_KEY") or os.environ.get("OPENAI_API_KEY") or "EMPTY")
     env["PYTHONUNBUFFERED"] = "1"
     env["TOKENIZERS_PARALLELISM"] = "false"
     env["HF_HUB_DISABLE_TELEMETRY"] = "1"
@@ -683,17 +772,31 @@ def _run_command(argv, cwd, env, log_path, timeout_seconds, max_log_bytes):
                 except OSError:
                     pass
                 written = 0
+                private_values = [value.encode() for name, value in env.items()
+                                  if value and value != "EMPTY" and (name.endswith("API_KEY") or name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"))]
+                pending = b""
+                keep = max((len(value) for value in private_values), default=1) - 1
                 while True:
                     block = process.stdout.read(16384)
                     if not block:
                         break
-                    room = max(0, max_log_bytes - written)
-                    out.write(block[:room])
                     written += len(block)
+                    pending += block
+                    for value in private_values:
+                        pending = pending.replace(value, b"[REDACTED]")
+                    if len(pending) > keep:
+                        safe, pending = (pending[:-keep], pending[-keep:]) if keep else (pending, b"")
+                        room = max(0, max_log_bytes - out.tell())
+                        out.write(safe[:room])
                     if written > max_log_bytes:
                         overflow.set()
                         _terminate_tree(process)
                         break
+                for value in private_values:
+                    pending = pending.replace(value, b"[REDACTED]")
+                out.write(pending[:max(0, max_log_bytes - out.tell())])
+                out.flush()
+                os.fsync(out.fileno())
         except (OSError, ValueError) as e:
             io_error.append(type(e).__name__)
             _terminate_tree(process)
@@ -728,7 +831,7 @@ def _lm_command(spec, config, root):
     backend = "local-completions" if likelihood else "local-chat-completions"
     args = {"model": config["apiModel"], "base_url": _endpoint(config) + ("/completions" if likelihood else "/chat/completions"),
             "num_concurrent": s.get("concurrency", 1), "max_retries": 0,
-            "tokenized_requests": likelihood}
+            "timeout": s.get("requestTimeoutSeconds", 300), "tokenized_requests": likelihood}
     if s.get("tokenizer"):
         args["tokenizer"] = _tokenizer_info(s["tokenizer"])[0]
     if s.get("contextTokens"):
@@ -736,7 +839,8 @@ def _lm_command(spec, config, root):
     model_args = ",".join(key + "=" + (str(value) if type(value) is not bool else str(value)) for key, value in args.items())
     command = ["run", "--model", backend, "--model_args", model_args, "--tasks", ",".join(tasks),
                "--batch_size", "1", "--seed", str(_integer(s.get("seed", 0), "seed", 0, 2147483647)),
-               "--output_path", str(root / "results"), "--log_samples"]
+               "--output_path", str(root / "results"), "--log_samples",
+               "--use_cache", str(Path(os.environ.get("HARNESSARY_CHECKPOINT_DIR", root)) / "lm-eval-responses")]
     if not likelihood:
         command += ["--apply_chat_template"]
     if s.get("variant", "full") == "diagnostic":
@@ -1131,12 +1235,13 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _ifbench_generate(config, rows, root, deadline):
+def _ifbench_generate(config, rows, root, deadline, checkpoint=None):
     s = _settings(config)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
     responses, attempts = [], []
     headers = {"Content-Type": "application/json"}
-    key = os.environ.get(s.get("apiKeyEnv", "OPENAI_API_KEY"))
+    key = (os.environ.get(s["apiKeyEnv"]) if "apiKeyEnv" in s else
+           os.environ.get("HARNESSARY_MODEL_API_KEY") or os.environ.get("OPENAI_API_KEY"))
     if key:
         headers["Authorization"] = "Bearer " + key
     cap = _integer(s.get("maxOutputTokens", 4096), "maxOutputTokens", 1, 131072)
@@ -1145,6 +1250,15 @@ def _ifbench_generate(config, rows, root, deadline):
     if delimiter is not None and (not isinstance(delimiter, str) or not 1 <= len(delimiter) <= 100):
         raise ValueError("Invalid explicitly configured thinkEndToken")
     for i, row in enumerate(rows):
+        cache_key = ["ifbench-response-v1", i, row]
+        retained = checkpoint.get(cache_key) if checkpoint else None
+        if retained is not None:
+            responses.append(retained["response"])
+            attempts.append(retained["attempt"])
+            checkpoint.progress("generation", len(responses), len(rows), requestCount=len(responses))
+            continue
+        if checkpoint:
+            checkpoint.require_inference()
         if time.monotonic() >= deadline:
             raise _StageFailure("IFBench generation", "timed-out")
         payload = {"model": config["apiModel"], "messages": [{"role": "user", "content": row["prompt"]}],
@@ -1158,6 +1272,8 @@ def _ifbench_generate(config, rows, root, deadline):
                 raw = incoming.read(16 * 1024 * 1024 + 1)
             if len(raw) > 16 * 1024 * 1024:
                 raise ValueError("Response exceeds byte limit")
+            if key and key.encode() in raw:
+                raise ValueError("Endpoint response contains a credential")
             data = json.loads(raw)
             response = data["choices"][0]["message"]["content"]
             if not isinstance(response, str):
@@ -1171,9 +1287,15 @@ def _ifbench_generate(config, rows, root, deadline):
         attempts.append({"taskId": str(row.get("key", i)), "status": status, "elapsedSeconds": round(time.monotonic() - start, 6),
                          "inputTokens": usage.get("prompt_tokens") if type(usage.get("prompt_tokens")) is int else None,
                          "outputTokens": usage.get("completion_tokens") if type(usage.get("completion_tokens")) is int else None})
-        # Incremental local checkpoint: no public upload of benchmark prompts.
+        # Commit before progressing. A failed response remains a failed scheduled
+        # attempt, never silently replaced with a new sample on resume.
+        if checkpoint:
+            checkpoint.put(cache_key, {"response": responses[-1], "attempt": attempts[-1]})
+            checkpoint.progress("generation", len(responses), len(rows), requestCount=len(responses))
         with (root / "generation.jsonl").open("ab") as out:
             out.write(_canonical({**responses[-1], "measurement": attempts[-1]}) + b"\n")
+            out.flush()
+            os.fsync(out.fileno())
     _private_write(root / "responses.jsonl", b"".join(_canonical(r) + b"\n" for r in responses))
     if any(attempt["status"] != "completed" for attempt in attempts):
         raise _StageFailure("IFBench generation", "failed")
@@ -1188,7 +1310,7 @@ def _public_settings(spec, config, resolved):
             "dataset", "datasetSha256", "containerImage", "containerCpus", "containerMemoryMiB",
             "checkoutRevision", "taskSetRevision", "taskBundleSha256", "trials",
             "domain", "userModel", "language", "benchmarkRelease", "releaseVersion", "startDate", "endDate",
-            "fullTestCases", "testCategories", "scorer", "split")
+            "fullTestCases", "testCategories", "scorer", "split", "depthSelection")
     result = {key: copy.deepcopy(s[key]) for key in keys if key in s}
     stable_resolved = {key: copy.deepcopy(value) for key, value in resolved.items()
                        if key not in ("pythonExecutable", "bfclModel", "apiModel", "modelHandler", "tokenizerResolvedPath", "tokenizerIdentity")}
@@ -1202,7 +1324,8 @@ def _public_settings(spec, config, resolved):
                    "concurrency": s.get("concurrency", 1),
                    "scope": "diagnostic" if s.get("variant") == "diagnostic" else "requested-full",
                    "source": spec["source"], "resolved": stable_resolved, "officialLeaderboardSubmission": False,
-                   "measurementBoundary": "upstream process wall time, including preparation/grading performed by upstream; not inference decode speed"})
+                   "measurementBoundary": "cumulative active adapter wall time across attempts; includes replay/preparation/grading, excludes pauses; not inference decode speed",
+                   "executionTimingPolicy": "cumulative-active-attempts-v1"})
     if spec["driver"] in ("harbor", "tau"):
         result["scope"] = "diagnostic-configured-task-set" if s.get("variant") == "diagnostic" else "full-configured-task-set"
     if spec["driver"] == "evalplus":
@@ -1240,6 +1363,7 @@ def execute_upstream(benchmark_id, config, output_dir):
     except OSError:
         pass
     s = _settings(config)
+    checkpoint = Checkpoint(benchmark_id, config)
     started_at = _now()
     start = time.monotonic()
     deadline = start + s.get("timeoutSeconds", 3600)
@@ -1253,20 +1377,95 @@ def execute_upstream(benchmark_id, config, output_dir):
                              "resolved": copy.deepcopy(check["resolved"])}}
     stages, containers = [], []
     env = _environment(config)
+    generation_stages = {"generate", "agent-and-verifier", "agent-and-simulator"}
+    native_work = checkpoint.directory / "native-work" if checkpoint.enabled and spec["driver"] in ("harbor", "tau", "bfcl") else None
+    native_poll = None
+    if native_work:
+        reject_symlinks(native_work, checkpoint.directory)
+        native_work.mkdir(mode=0o700, exist_ok=True)
+
+    def retain_native_work():
+        if native_work and native_work.exists():
+            target = root / "native-task-evidence"
+            if target.exists():
+                return
+            total_bytes = 0
+            for path in native_work.rglob("*"):
+                if path.is_symlink():
+                    raise ValueError("Symlink native checkpoint evidence refused")
+                if path.is_file():
+                    total_bytes += path.stat().st_size
+            if total_bytes > MAX_TOTAL_ARTIFACT_BYTES:
+                raise ValueError("Native checkpoint artifacts exceed evidence budget")
+            shutil.copytree(native_work, target)
 
     def stage(name, argv, cwd=root, custom_env=None):
+        # The snapshot is bound to the original cell/configuration, not its
+        # temporary loopback gateway or attempt directory. Scorers can consume
+        # completed generation without contacting a model.
+        if name in generation_stages and checkpoint.restore_files(["stage", name], root):
+            saved = checkpoint.get(["files", ["stage", name]])["metadata"]
+            if saved is None:
+                raise ValueError("Generation snapshot has no execution receipt")
+            stages.append({**saved, "reusedFromCheckpoint": True})
+            checkpoint.progress("scoring", cachedGenerationStages=sum(bool(r.get("reusedFromCheckpoint")) for r in stages))
+            return
+        if checkpoint.score_only and name in generation_stages:
+            raise ValueError("Scoring-only mode requires a completed generation-stage checkpoint")
+        checkpoint.progress("scoring" if name not in generation_stages and name != "evaluate" else "generation", stage=name)
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise _StageFailure(name, "timed-out")
         log = root / ("stage-" + str(len(stages) + 1) + ".log")
-        receipt = _run_command(argv, cwd, custom_env or env, log, remaining, s.get("maxLogBytes", 16 * 1024 * 1024))
+        polling_done = threading.Event()
+        def observe():
+            while not polling_done.is_set():
+                try:
+                    native_poll()
+                except (ValueError, OSError, KeyError, TypeError):
+                    # Native files may be between writes. Final parsers and
+                    # checkpoint hash validation remain the authority.
+                    pass
+                polling_done.wait(.5)
+        observer = threading.Thread(target=observe, daemon=True) if native_poll else None
+        if observer:
+            observer.start()
+        try:
+            receipt = _run_command(argv, cwd, custom_env or env, log, remaining, s.get("maxLogBytes", 16 * 1024 * 1024))
+        finally:
+            polling_done.set()
+            if observer:
+                observer.join(timeout=2)
         receipt.update(name=name, argv=argv, log=log.relative_to(root).as_posix())
         stages.append(receipt)
         if receipt["status"] != "completed":
             raise _StageFailure(name, receipt["status"])
+        if name in generation_stages:
+            retain_native_work()
+            checkpoint.save_files(["stage", name], root, receipt)
 
+    gateway = None
     try:
         driver = spec["driver"]
+        if checkpoint.enabled and driver in ("lm-eval", "evalplus"):
+            total = spec.get("taskCount")
+            if s.get("variant") == "diagnostic":
+                total = min(total, s["limit"]) if type(total) is int and benchmark_id != "upstream-mmlu-pro" and s.get("limit") else None
+            gateway = ResponseGateway(checkpoint, _endpoint(config), api_key=env["OPENAI_API_KEY"],
+                                      timeout=s.get("requestTimeoutSeconds", 300), total=total,
+                                      require_stable_identity=driver == "lm-eval" and spec["executionMode"] == "generation")
+            if driver == "lm-eval":
+                env["HARNESSARY_LM_CHECKPOINT_GATEWAY"] = "1"
+            gateway.__enter__()
+            config = {**config, "endpoint": gateway.url}
+        elif checkpoint.score_only and driver not in ("ifbench", "livecodebench") and not checkpoint.enabled:
+            raise ValueError("Scoring-only mode requires a retained checkpoint")
+        result["provenance"]["checkpoint"] = {"enabled": checkpoint.enabled,
+            "responseReplay": bool(gateway), "nativeResponseCache": driver == "lm-eval",
+            "generationScoringSeparated": driver in ("ifbench", "evalplus", "bfcl", "livecodebench"),
+            "resumeGranularity": "response" if driver in ("lm-eval", "ifbench", "evalplus") else "completed-native-trial" if driver in ("harbor", "tau", "bfcl") and native_work else "completed-generation-stage",
+            "inFlightAgentTaskResume": False if driver in ("harbor", "tau", "bfcl") else None,
+            "agentResumeNote": "Completed native trials survive; an unfinished trial may restart its environment" if driver in ("harbor", "tau", "bfcl") else None}
         if driver == "lm-eval":
             stage("evaluate", _lm_command(spec, config, root))
             path = _only_file(root / "results", "results*.json")
@@ -1276,7 +1475,7 @@ def execute_upstream(benchmark_id, config, output_dir):
             if s.get("variant") == "diagnostic":
                 rows = rows[:s["limit"]]
             _private_write(root / "selected-data.jsonl", b"".join(_canonical(r) + b"\n" for r in rows))
-            generation = _ifbench_generate(config, rows, root, deadline)
+            generation = _ifbench_generate(config, rows, root, deadline, checkpoint)
             stage("official-verifier", [_python(s), "-m", "run_eval", "--input_data", str(root / "selected-data.jsonl"),
                                         "--input_response_data", str(root / "responses.jsonl"), "--output_dir", str(root / "scores")],
                   _git_checkout(s, "run_eval.py"))
@@ -1328,11 +1527,31 @@ def execute_upstream(benchmark_id, config, output_dir):
             score = _read_json(_only_file(root, "*_eval.json"))
             metrics, attempts, details = parse_livecodebench(score, s["expectedTaskIds"])
         elif driver == "bfcl":
+            # BFCL's pinned generator skips IDs already in its result files
+            # unless --allow-overwrite is passed. Keep those native task files
+            # across attempts; concurrent identical prompts must not be matched
+            # to independent trials by HTTP arrival order.
+            bfcl_results = (native_work if native_work else root) / "result"
+            def bfcl_progress():
+                completed = set()
+                for path in sorted(bfcl_results.rglob("*.json")):
+                    if "memory_snapshot" in path.parts:
+                        continue
+                    try:
+                        rows = _read_jsonl(path)
+                        completed.update(str(row["id"]) for row in rows if isinstance(row, dict) and "id" in row)
+                        with path.open("rb") as stream:
+                            os.fsync(stream.fileno())
+                    except (OSError, ValueError, KeyError, TypeError):
+                        pass
+                checkpoint.progress("generation", len(completed), taskCount=len(completed),
+                                    resumeGranularity="completed native BFCL task; in-flight task may restart")
+            native_poll = bfcl_progress if native_work else None
             bfcl_env = dict(env, BFCL_PROJECT_ROOT=str(root), REMOTE_OPENAI_BASE_URL=_endpoint(config),
                             REMOTE_OPENAI_API_KEY=env["OPENAI_API_KEY"])
             common = ["--model", s["bfclModel"], "--test-category", ",".join(s.get("testCategories", ["all"]))]
-            stage("generate", _entry(_python(s), "bfcl", ["generate", *common, "--skip-server-setup", "--num-threads", str(s.get("concurrency", 1)), "--result-dir", str(root / "result")]), custom_env=bfcl_env)
-            stage("evaluate", _entry(_python(s), "bfcl", ["evaluate", *common, "--result-dir", str(root / "result"), "--score-dir", str(root / "score")]), custom_env=bfcl_env)
+            stage("generate", _entry(_python(s), "bfcl", ["generate", *common, "--skip-server-setup", "--num-threads", str(s.get("concurrency", 1)), "--result-dir", str(bfcl_results)]), custom_env=bfcl_env)
+            stage("evaluate", _entry(_python(s), "bfcl", ["evaluate", *common, "--result-dir", str(bfcl_results), "--score-dir", str(root / "score")]), custom_env=bfcl_env)
             metrics, attempts, details = _parse_bfcl(root / "score" / "data_overall.csv")
         elif driver == "harbor":
             ids = _task_ids(s["expectedTaskIds"])
@@ -1340,18 +1559,55 @@ def execute_upstream(benchmark_id, config, output_dir):
                 ids = ids[:s["limit"]]
             # Harbor --path is scalar. Its repeatable include-name filter is
             # used for the explicit frozen task IDs (glob characters refused).
+            jobs_root = native_work / "jobs" if native_work else root / "jobs"
+            job_path = jobs_root / "harnessary"
             command = ["run", "--agent", s["agent"], "--model", config["apiModel"], "--env", "docker",
                        "--n-concurrent", str(s.get("concurrency", 1)), "--n-samples", str(s.get("trials", 1)),
-                       "--max-retries", "0", "--job-name", "harnessary", "--jobs-dir", str(root / "jobs"),
+                       "--max-retries", "0", "--job-name", "harnessary", "--jobs-dir", str(jobs_root),
                        "--path", str(Path(s["taskPath"]).expanduser().resolve())]
             for task in ids:
                 command += ["--include-task-name", task]
+            def harbor_progress():
+                job_config = job_path / "config.json"
+                if job_config.is_file():
+                    observed = _sha(_canonical(_read_json(job_config)))
+                    pinned = checkpoint.get(["harbor-native-config-v1"])
+                    if pinned is None:
+                        checkpoint.put(["harbor-native-config-v1"], observed)
+                    elif pinned != observed:
+                        raise ValueError("Native Harbor job configuration changed after checkpointing")
+                completed = 0
+                for result_path in job_path.glob("*/result.json"):
+                    try:
+                        trial = _read_json(result_path)
+                        if trial.get("task_name") in ids and trial.get("finished_at"):
+                            completed += 1
+                    except (ValueError, OSError):
+                        pass
+                checkpoint.progress("agent-execution", completed, len(ids) * s.get("trials", 1), taskCount=completed,
+                                    resumeGranularity="completed native trial")
+            native_poll = harbor_progress if native_work else None
+            if native_work and (job_path / "config.json").is_file():
+                harbor_progress()  # Refuse configuration drift before executing.
+                # Preserve prior interrupted trial artifacts before native resume
+                # removes only its CancelledError records. Model failures stay.
+                retained_path = root / "prior-native-interruption"
+                retained_bytes = 0
+                for native_path in job_path.rglob("*"):
+                    if native_path.is_symlink():
+                        raise ValueError("Symlink native trial artifacts refused")
+                    if native_path.is_file():
+                        retained_bytes += native_path.stat().st_size
+                if retained_bytes > MAX_TOTAL_ARTIFACT_BYTES:
+                    raise ValueError("Native interrupted trial artifacts exceed evidence budget")
+                shutil.copytree(job_path, retained_path)
+                command = ["jobs", "resume", "--job-path", str(job_path), "--filter-error-type", "CancelledError"]
             harbor_env = dict(env)
             if config.get("endpoint"):
                 harbor_env["OPENAI_BASE_URL"] = _endpoint(config)
             stage("agent-and-verifier", _entry(_python(s), "harbor", command), custom_env=harbor_env)
             reports = []
-            for path in sorted((root / "jobs").rglob("result.json")):
+            for path in sorted(jobs_root.rglob("result.json")):
                 row = _read_json(path)
                 if isinstance(row, dict) and "task_name" in row:
                     reports.append(row)
@@ -1360,9 +1616,24 @@ def execute_upstream(benchmark_id, config, output_dir):
             ids = _task_ids(s["expectedTaskIds"])
             if s.get("variant") == "diagnostic":
                 ids = ids[:s["limit"]]
+            tau_output = (native_work if native_work else root) / "tau-results"
             command = ["run", "--domain", s["domain"], "--agent-llm", config["apiModel"], "--user-llm", s["userModel"],
                        "--num-trials", str(s.get("trials", 1)), "--max-concurrency", str(s.get("concurrency", 1)),
-                       "--seed", str(s.get("seed", 0)), "--save-to", str(root / "tau-results"), "--task-ids", *ids]
+                       "--seed", str(s.get("seed", 0)), "--save-to", str(tau_output), "--task-ids", *ids]
+            if native_work:
+                if check["resolved"].get("supportsAutoResume"):
+                    command += ["--auto-resume"]
+                elif tau_output.exists() or tau_output.with_suffix(".json").exists():
+                    raise ValueError("This pinned Sierra checkout lacks --auto-resume; retain its artifacts and prepare a supported checkout in a new plan")
+                def tau_progress():
+                    for path in (tau_output, tau_output.with_suffix(".json"), tau_output / "results.json"):
+                        if path.is_file():
+                            report = _read_json(path)
+                            simulations = report.get("simulations", []) if isinstance(report, dict) else report
+                            completed = len(simulations) if isinstance(simulations, list) else 0
+                            checkpoint.progress("agent-execution", completed, len(ids) * s.get("trials", 1), taskCount=completed,
+                                                resumeGranularity="completed native simulation")
+                native_poll = tau_progress
             if check["resolved"].get("supportsBenchmarkSelection"):
                 command += ["--benchmark", "none"]
             tau_env = dict(env)
@@ -1371,7 +1642,7 @@ def execute_upstream(benchmark_id, config, output_dir):
                 tau_env["OPENAI_API_BASE"] = _endpoint(config)
             checkout = Path(s["checkoutPath"]).expanduser().resolve()
             stage("agent-and-simulator", [_python(s), "-c", _TAU_ENTRY_SCRIPT, str(checkout), *command], cwd=checkout, custom_env=tau_env)
-            candidates = [p for p in (root / "tau-results", root / "tau-results.json", root / "tau-results" / "results.json") if p.is_file()]
+            candidates = [p for p in (tau_output, tau_output.with_suffix(".json"), tau_output / "results.json") if p.is_file()]
             if len(candidates) != 1:
                 raise ValueError("Expected one monolithic Sierra text simulation artifact under the local output directory")
             metrics, attempts, details = parse_tau(_read_json(candidates[0]), ids, s.get("trials", 1))
@@ -1390,6 +1661,12 @@ def execute_upstream(benchmark_id, config, output_dir):
         result["status"] = "failed"
         result["error"] = "Upstream artifact or execution contract failed: " + str(e)[:500]
     finally:
+        if gateway is not None:
+            gateway.__exit__()
+        try:
+            retain_native_work()
+        except (ValueError, OSError):
+            result["provenance"].setdefault("cleanupIssues", []).append("Native trial evidence remains in the cell checkpoint; artifact copy was unavailable")
         for name in containers:
             try:
                 subprocess.run(["docker", "rm", "--force", name], stdin=subprocess.DEVNULL,
@@ -1398,7 +1675,7 @@ def execute_upstream(benchmark_id, config, output_dir):
                 result["provenance"].setdefault("cleanupIssues", []).append("Named evaluation container cleanup could not be confirmed")
         result["finishedAt"] = _now()
         result["stages"] = stages
-        result["metrics"].append(_metric("upstream_execution_time", round(time.monotonic() - start, 6), "s", "observed total local adapter wall time; includes preparation and grading; excludes earlier setup/install", None))
+        result["metrics"].append(_metric("upstream_execution_time", round(checkpoint.previous_active_seconds + time.monotonic() - start, 6), "s", "cumulative active adapter wall time across attempts; includes preparation, replay and grading; excludes pauses and earlier setup/install", None))
         try:
             result["artifacts"] = _artifact_refs(root)
             _compact_public_evidence(result, root)
@@ -1406,4 +1683,6 @@ def execute_upstream(benchmark_id, config, output_dir):
             result["status"] = "failed"
             result["error"] = str(e) if isinstance(e, ValueError) else "Private evidence index could not be saved"
             result["metrics"] = [m for m in result["metrics"] if m["id"] == "upstream_execution_time"]
+    checkpoint.progress("complete" if result["status"] == "completed" else result["status"],
+                        status=result["status"], stage="result-processing")
     return result

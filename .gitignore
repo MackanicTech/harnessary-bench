@@ -18,6 +18,9 @@ coverage/
 harnessary-results-*/
 suite-results*/
 private-artifacts/
+.harnessary/
+harnessary.json
+stack.json
 *.log
 
 # Editor and OS metadata

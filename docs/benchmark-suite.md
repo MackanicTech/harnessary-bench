@@ -1,5 +1,11 @@
 # Benchmark suites
 
+For new long-running experiments, use the [standalone Bench workflow](standalone-bench.md).
+`harnessary run --preset standard` provides detached supervision, durable task
+checkpoints, pause-aware active deadlines and a local monitor. The `suite-*`
+commands documented below remain compatibility interfaces; their older
+benchmark-level continuation behavior is not the new supervisor's recovery model.
+
 Harnessary kit 2 adds one catalog for inference performance, practical workloads
 and explicit upstream runner integrations. The original response and tool smoke
 commands remain available unchanged. The full suite is configured at

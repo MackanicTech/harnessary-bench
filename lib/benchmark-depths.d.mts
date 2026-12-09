@@ -1,0 +1,6 @@
+export type BenchmarkDepth = "quick" | "standard" | "extended" | "full";
+export type DepthPolicy = {targetMinutes: [number, number] | null; benchmarkIds?: string[]; all?: boolean; nativeCaseLimit?: number; upstreamLimit?: number; upstreamLimits?: Record<string, number>; upstreamTimeoutSeconds: number; performanceRequests?: number; performanceContexts?: number[]; performanceConcurrency?: number[]; performanceOutputTokens?: number; soakSeconds: number};
+export const depthCatalog: {schemaVersion: number; version: string; selectionMethod: string; presets: Record<BenchmarkDepth, DepthPolicy>; notes: string[]};
+export function depthSelection(preset: BenchmarkDepth): string[];
+export type PreparedPlanSummary = {format: "harnessary-imported-plan-summary-v1"; selectedCells: number; readyCells: number; blockedCells: number; selection: string[]; recipeCount: number; repeats: number; readyEstimate: {knownSeconds: number; totalSeconds: number | null; lowerSeconds: number; upperSeconds: number | null; unknownIds: string[]}; successfulSuiteCompletionSeconds: number | null; stopLimitSeconds: number; deadlineLimitedCells: string[]; blocked: {cellId: string; benchmarkId: string; issues: string[]}[]; note: string};
+export function summarizePreparedPlan(plan: unknown): PreparedPlanSummary;

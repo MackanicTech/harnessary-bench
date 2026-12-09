@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "version": "1",
+  "selectionMethod": "Pinned catalog order and task-prefix selection; upstream limits apply per leaf task. This is a diagnostic selection, not a representative random sample or a full upstream score.",
+  "presets": {
+    "quick": {
+      "targetMinutes": [5, 15],
+      "benchmarkIds": ["perf-prefill", "perf-decode", "perf-concurrency", "conversation", "structured-output", "tool-use", "agentic", "coding", "rag", "batch", "reasoning"],
+      "nativeCaseLimit": 2,
+      "upstreamLimit": 8,
+      "upstreamTimeoutSeconds": 3600,
+      "performanceRequests": 2,
+      "performanceConcurrency": [1, 2],
+      "performanceContexts": [512],
+      "performanceOutputTokens": 64,
+      "soakSeconds": 30
+    },
+    "standard": {
+      "targetMinutes": [30, 90],
+      "benchmarkIds": ["perf-prefill", "perf-decode", "perf-context", "perf-concurrency", "perf-cache", "perf-mixed", "perf-soak", "conversation", "structured-output", "tool-use", "agentic", "coding", "rag", "batch", "reasoning", "upstream-ifeval", "upstream-mmlu-pro", "upstream-gpqa", "upstream-math500", "upstream-aime"],
+      "nativeCaseLimit": 8,
+      "upstreamLimit": 32,
+      "upstreamLimits": {"upstream-ifeval": 64, "upstream-mmlu-pro": 16, "upstream-gpqa": 32, "upstream-math500": 50, "upstream-aime": 10},
+      "upstreamTimeoutSeconds": 21600,
+      "performanceRequests": 4,
+      "performanceConcurrency": [1, 2, 4],
+      "performanceContexts": [512, 2048, 8192],
+      "performanceOutputTokens": 128,
+      "soakSeconds": 120
+    },
+    "extended": {
+      "targetMinutes": [120, 360],
+      "all": true,
+      "upstreamLimit": 256,
+      "upstreamLimits": {"upstream-mmlu-pro": 64, "upstream-evalplus": 64, "upstream-ifbench": 128, "upstream-swe-bench": 8, "upstream-terminal-bench": 8, "upstream-tau-bench": 8, "upstream-webarena": 8, "upstream-gaia": 8},
+      "upstreamTimeoutSeconds": 86400,
+      "soakSeconds": 900
+    },
+    "full": {
+      "targetMinutes": null,
+      "all": true,
+      "upstreamTimeoutSeconds": 604785,
+      "soakSeconds": 1800
+    }
+  },
+  "notes": [
+    "Time bands are product targets, never completion estimates. Use the compiled plan and measured progress for timing.",
+    "All 33 catalog entries remain selectable at any depth. Dataset access, source checkout and environment requirements are never waived.",
+    "LiveCodeBench is scoring-only and retains its complete declared release/date window at every depth. BFCL requires an explicit configured category selection for diagnostic runs.",
+    "Full means complete selected upstream datasets or explicitly declared external task bundles. It does not certify a converted task bundle as an official leaderboard run."
+  ]
+}

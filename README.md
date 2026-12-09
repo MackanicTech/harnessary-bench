@@ -12,7 +12,7 @@ or explicitly submit them to the hosted index. The hosted website and account
 service are maintained separately; this repository contains the measurement
 and deterministic verification code they use.
 
-[Run a test](#run-a-test) · [Verify a result](#verify-a-result-offline) ·
+[Standalone runner](docs/standalone-bench.md) · [Run a test](#run-a-test) · [Verify a result](#verify-a-result-offline) ·
 [Methodology](docs/methodology.md) · [Contribute](CONTRIBUTING.md) ·
 [License](LICENSE)
 
@@ -24,7 +24,7 @@ and deterministic verification code they use.
 | Practical workloads | 8 diagnostic protocols: conversation, structured output, tool selection, agent episodes, code correctness, retrieval, batch extraction, and reasoning |
 | Upstream integrations | 18 selectable adapter entries, including lm-eval evaluations, IFBench, EvalPlus, BFCL, LiveCodeBench, Harbor task bundles, and tau2-bench |
 | Evidence and comparison | Normalized result formats, supported metric recomputation, protocol identities, comparison rules, and an offline verifier |
-| Local tools | Python runner and SDK, portable `.pyz` kit, frozen suite plans, estimates, receipts, and reports |
+| Local tools | Detached execution, terminal/local browser monitoring, task checkpoints, active-time pause/resume, isolated preparation, depth planning, and evidence-backed diagnostics |
 
 The catalog has **33 selectable entries**, plus the original chat and tool
 smoke checks. An adapter entry is not a claim that its prerequisites are already
@@ -36,6 +36,33 @@ See the [suite guide](docs/benchmark-suite.md),
 [`registry/benchmark-suite-v1.json`](registry/benchmark-suite-v1.json).
 
 ## Run a test
+
+For the standalone workflow, install the reviewed wheel or this source checkout,
+then let an agent configure the existing server and exact recipe once:
+
+```sh
+harnessary init --endpoint http://127.0.0.1:8000/v1 --api-model MODEL_ID --preset standard
+harnessary prepare                 # review pinned environment operations
+harnessary prepare --execute       # install selected evaluator dependencies/data
+harnessary doctor
+harnessary plan
+harnessary run --preset standard
+```
+
+Execution continues independently. Attach with `harnessary monitor`, inspect
+`harnessary status --json`, use `harnessary pause` / `harnessary resume`, or
+`harnessary stop` to save and exit before shutting down. `harnessary dashboard`
+opens an optional loopback-only status server. Read the complete
+[standalone guide](docs/standalone-bench.md) for installation, deterministic
+Quick/Standard/Extended/Full depths, calibration, blocked-work handling,
+recovery boundaries, offline use and explicit contribution.
+
+Unmet prerequisites prevent a run unless `--ready-only` is explicitly selected.
+Time targets are not promises. The monitor distinguishes known ready work from
+successful completion of the whole selection. Response replay does not become
+a new throughput measurement.
+
+### Portable smoke checks and compatibility commands
 
 The portable kit needs **Python 3.10+**. The base runner has no third-party
 runtime dependencies. You supply an already-running compatible model endpoint;
@@ -105,11 +132,11 @@ format is valid. See [verification scope](docs/verification.md).
 
 ## Versions and reproducibility
 
-| Component | Initial public version |
+| Component | Current version |
 | --- | --- |
-| Python SDK | `0.2.0` |
-| Portable test kit | `2.1.0` |
-| JavaScript package `@harnessary/bench-core` | `0.1.0` |
+| Python SDK and Bench CLI | `0.3.0` |
+| Portable test kit | `3.0.0` |
+| JavaScript package `@harnessary/bench-core` | `0.2.0` |
 
 These are separate release identities. Benchmark protocol versions and exact
 task selections also travel with results. Pin the source/release, evaluator,

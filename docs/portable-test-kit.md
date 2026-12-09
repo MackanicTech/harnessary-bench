@@ -12,8 +12,12 @@ the standard library. Optional upstream integrations require their declared
 pinned packages, data and environments and can run subprocesses or configured
 containers. Their network, process and artifact behavior is described separately
 in the suite guide and [upstream integration reference](benchmark-upstream.md).
-The smoke-command instructions and limits below apply to `start`, `run` and
-`--plan`; they do not describe the separate `suite-*` execution adapters.
+Version 3 adds the [standalone supervised workflow](standalone-bench.md),
+including depth presets, preparation, durable recovery, live monitoring and a
+local dashboard. Use `run --preset standard` for that workflow. The smoke-command
+instructions and limits below apply only to `start --suite`, `run --suite` and
+`--plan --suite`; standalone and legacy `suite-*` adapters have separate execution
+disclosures and can start evaluator subprocesses.
 
 ## Start here
 
