@@ -25,6 +25,13 @@ SOURCES = [
     ("runner/tool_smoke.py", "runner/tool_smoke.py"),
     ("runner/resource_paths.py", "runner/resource_paths.py"),
     ("runner/benchmark_suite.py", "runner/benchmark_suite.py"),
+    ("runner/bench_cli.py", "runner/bench_cli.py"),
+    ("runner/bench_runtime.py", "runner/bench_runtime.py"),
+    ("runner/bench_config.py", "runner/bench_config.py"),
+    ("runner/bench_doctor.py", "runner/bench_doctor.py"),
+    ("runner/bench_checkpoint.py", "runner/bench_checkpoint.py"),
+    ("runner/bench_monitor.py", "runner/bench_monitor.py"),
+    ("runner/bench_dashboard.py", "runner/bench_dashboard.py"),
     ("runner/suite_json.py", "runner/suite_json.py"),
     ("runner/suite_estimates.py", "runner/suite_estimates.py"),
     ("runner/suite_workloads.py", "runner/suite_workloads.py"),
@@ -34,11 +41,13 @@ SOURCES = [
     ("registry/chat-smoke-v1.json", "registry/chat-smoke-v1.json"),
     ("registry/tool-smoke-v1.json", "registry/tool-smoke-v1.json"),
     ("registry/benchmark-suite-v1.json", "registry/benchmark-suite-v1.json"),
+    ("registry/benchmark-depths-v1.json", "registry/benchmark-depths-v1.json"),
     ("registry/suite-workloads-v1.json", "registry/suite-workloads-v1.json"),
     ("registry/suite-upstream-v1.json", "registry/suite-upstream-v1.json"),
     ("scripts/build-test-kit.py", "scripts/build-test-kit.py"),
     ("docs/portable-test-kit.md", "docs/portable-test-kit.md"),
     ("docs/benchmark-suite.md", "docs/benchmark-suite.md"),
+    ("docs/standalone-bench.md", "docs/standalone-bench.md"),
     ("docs/benchmark-upstream.md", "docs/benchmark-upstream.md"),
 ]
 
@@ -88,9 +97,22 @@ def instructions(manifest):
             "   python3 harnessary-test-kit.pyz --print-json \"PATH/TO/result.json\"\n"
             "   Windows uses py -3 instead of python3. An invitation is needed only to send for review.\n\n"
             "Only loopback endpoints are accepted; they may themselves forward requests remotely.\n"
-            "The kit does not infer hardware or revisions. Request counts are bounded; socket timeout is\n"
+            "The legacy starter does not infer hardware or revisions. Request counts are bounded; socket timeout is\n"
             "not a hard total-duration limit, and a server may ignore max_tokens. Ctrl+C stops this client.\n"
-            "The start/run/plan commands above are small public smoke checks.\n\n"
+            "The start --suite / run --suite / --plan --suite commands above are small public smoke checks.\n\n"
+            "STANDALONE BENCH (new supervised local workflow)\n"
+            "  python3 harnessary-test-kit.pyz init --endpoint http://127.0.0.1:8000/v1 --api-model MODEL_ID --preset standard\n"
+            "  Review harnessary.json and exact recipe revisions. Keep credentials in environment variables.\n"
+            "  python3 harnessary-test-kit.pyz prepare\n"
+            "  python3 harnessary-test-kit.pyz prepare --execute\n"
+            "  python3 harnessary-test-kit.pyz doctor\n"
+            "  python3 harnessary-test-kit.pyz plan\n"
+            "  python3 harnessary-test-kit.pyz run --preset standard\n"
+            "  python3 harnessary-test-kit.pyz monitor\n"
+            "Use pause/resume, stop to save and exit, status --json, diagnose, or dashboard.\n"
+            "The background supervisor continues without an agent. Active deadlines exclude paused time.\n"
+            "Missing prerequisites block the run unless --ready-only is explicit. Full-suite ETA remains unknown for blocked work.\n"
+            "Full guide: https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md\n\n"
             "FULL SUITE (explicit commands; no automatic upload)\n"
             "Use https://harnessary.com/test#benchmark-suite to choose tests, recipes and estimate rates.\n"
             "Download suite-config.json, fill reviewed stack files and model IDs, then:\n"
@@ -158,6 +180,15 @@ def build():
         "instructionsUrl": release_path + "/GETTING_STARTED.txt",
         "download": {"url": "/test-kit/harnessary-test-kit-" + sha + ".pyz", "filename": "harnessary-test-kit.pyz", "sha256": sha, "bytes": len(bundle)},
         "stableDownloadUrl": "/test-kit/harnessary-test-kit.pyz", "suites": suites,
+        "bench": {"version": "0.3.0", "guide": "https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md",
+                  "commands": ["init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "diagnose", "calibrate", "dashboard", "history"],
+                  "depths": json.loads((ROOT / "registry/benchmark-depths-v1.json").read_text()),
+                  "defaultDetached": True, "deadlineBasis": "cumulative-active-execution", "uploads": "explicit-only",
+                  "scope": "init/doctor/prepare/plan/run (without --suite), monitoring and lifecycle commands use the standalone supervisor. Legacy starter bounds and disclosures below do not apply to these commands.",
+                  "reads": ["Reviewed configuration, local hardware inventory and optional NVIDIA telemetry", "Pinned evaluator/data environments and explicitly selected input artifacts", "Optional endpoint/data credentials from environment"],
+                  "writes": ["Configuration, prepared isolated environments when --execute is explicit", "Frozen plan, durable state/events, private checkpoints/responses, attempt logs and normalized results"],
+                  "processes": "Detached supervisor and managed evaluator process groups. Explicit preparation installs pinned Python evaluators; configured agent benchmarks can use installed tools and containers.",
+                  "network": "Doctor/calibration and execution contact the configured endpoint. Explicit preparation may retrieve dependencies and datasets. Prepared offline mode disables known downloader/telemetry paths but is not an operating-system network sandbox."},
         "defaults": {"suite": "chat", "endpoint": "http://127.0.0.1:8000/v1", "repeats": 1, "maxTokens": 128,
                      "timeoutSeconds": 30, "temperature": 0, "stream": False, "concurrency": 1, "retries": 0},
         "bounds": {"repeats": {"min": 1, "max": 5}, "maxTokens": {"min": 1, "max": 4096},
@@ -178,7 +209,7 @@ def build():
             "sensitiveData": "Answers and declared identities are retained. The configured request credential is never intentionally printed or serialized; exact credential echoes abort saving. Review all content before sharing.",
             "scoring": "Exact expected answer after ASCII space/tab/CR/LF trim; all attempts including failures. Tools also require the expected record ID. Usage is endpoint-reported; missing usage stays null.",
             "provenance": "source.reference records actual running archive SHA256 and sourceSetId. Hashes identify bytes; they do not prove execution or independent verification.",
-            "scope": "These starter disclosures apply to start/run/plan. Explicit suite-* commands have the separate execution disclosures below."}}
+            "scope": "These starter disclosures apply only to start --suite, run --suite and --plan --suite. Standalone commands have the bench disclosures above; legacy suite-* commands have the benchmarkSuite disclosures below."}}
     suite_catalog = json.loads((ROOT / "registry/benchmark-suite-v1.json").read_bytes())
     manifest["benchmarkSuite"] = {
         "version": suite_catalog["version"], "catalogSha256": digest(encoded(suite_catalog)),

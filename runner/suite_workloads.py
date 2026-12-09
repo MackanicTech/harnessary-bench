@@ -22,6 +22,7 @@ import urllib.error
 import urllib.request
 
 from chat_smoke import NoRedirect, endpoint_url, usage_token
+from bench_checkpoint import Checkpoint, EvidenceSegment, previous_active_seconds
 
 SUPPORTED_WORKLOAD_IDS = (
     "conversation", "structured-output", "tool-use", "agentic", "coding", "rag", "batch", "reasoning"
@@ -125,6 +126,7 @@ class EvidenceWriter:
         raw = value.encode("utf-8")
         self.file.write(value)
         self.file.flush()
+        os.fsync(self.file.fileno())
         self.hash.update(raw)
         self.bytes += len(raw)
         self.count += 1
@@ -187,6 +189,16 @@ def usage_fields(usage):
 
 
 def post_chat(url, payload, timeout, evidence, tag):
+    checkpoint = getattr(evidence, "checkpoint", None)
+    cache_key = ["native-request-v1", tag, payload]
+    saved = checkpoint.get(cache_key) if checkpoint else None
+    if saved is not None:
+        record = saved["record"]
+        record["evidenceOrdinal"] = evidence.write(saved["evidence"])
+        record["_replayedElapsedMs"] = record["elapsedMs"]
+        return record
+    if checkpoint:
+        checkpoint.require_inference()
     start = time.monotonic()
     record = {"status": "invalid-response", "elapsedMs": 0, "httpStatus": None, "message": None,
               "promptTokens": None, "completionTokens": None, "reasoningTokens": None, "cachedPromptTokens": None}
@@ -239,8 +251,14 @@ def post_chat(url, payload, timeout, evidence, tag):
     if record["status"] != "ok":
         record["message"] = None
     safe_record = {k: v for k, v in record.items() if k != "message"}
-    record["evidenceOrdinal"] = evidence.write({"type": "model-call", "tag": tag, "request": payload,
-                                               "responseText": raw_text, "observation": safe_record})
+    raw_evidence = {"type": "model-call", "tag": tag, "request": payload,
+                    "responseText": raw_text, "observation": safe_record}
+    # Commit before exposing a response to a task, so interruption after the
+    # request cannot discard completed inference. Failed attempts remain in the
+    # denominator and are retained too; a retry requires a new plan.
+    if checkpoint:
+        checkpoint.put(cache_key, {"record": dict(record), "evidence": raw_evidence})
+    record["evidenceOrdinal"] = evidence.write(raw_evidence)
     return record
 
 
@@ -489,7 +507,7 @@ def attempt_base(case, repeat, mode="default"):
 
 
 def complete_attempt(row, start, calls):
-    row["elapsedMs"] = round((time.monotonic() - start) * 1000, 3)
+    row["elapsedMs"] = round((time.monotonic() - start) * 1000 + sum(call.get("_replayedElapsedMs", 0) for call in calls), 3)
     row["requestCount"] = len(calls)
     row["evidenceOrdinals"] = [call["evidenceOrdinal"] for call in calls]
     row["responseSuccessCount"] = sum(call["status"] == "ok" for call in calls)
@@ -793,24 +811,44 @@ def execute_workload(benchmark_id, config, output_dir):
     start, started_at = time.monotonic(), utc_now()
     writer = EvidenceWriter(output_dir, benchmark_id + "-evidence.jsonl")
     rows = []
+    checkpoint = Checkpoint(benchmark_id, config)
+    total = plan["counts"]["scheduledAttempts"]
+    reused = 0
     try:
         writer.write({"type": "manifest", "benchmarkId": benchmark_id, "protocolVersion": PROTOCOL_VERSION,
                       "settings": settings, "cases": selected, "recipeId": config.get("recipeId"), "startedAt": started_at})
-        request = lambda payload, tag: post_chat(url, {**payload, **sampling}, timeout, writer, tag)
         for repeat in range(1, repeats + 1):
             for case in selected:
-                if benchmark_id == "conversation":
-                    rows.append(execute_conversation(case, repeat, request, max_tokens, model))
-                elif benchmark_id == "structured-output":
-                    for mode in modes:
-                        rows.append(execute_structured(case, repeat, mode, request, max_tokens, model, repairs))
-                elif benchmark_id in ("tool-use", "agentic"):
-                    rows.append(execute_tools(case, repeat, request, max_tokens, model, max_tools, benchmark_id == "agentic", writer))
-                else:
-                    rows.append(execute_single(case, repeat, benchmark_id, request, max_tokens, model))
+                for mode in (modes if benchmark_id == "structured-output" else ["default"]):
+                    key = ["native-task-v1", case["id"], repeat, mode]
+                    retained = EvidenceSegment.restore(checkpoint, writer, key)
+                    if retained is not None:
+                        rows.append(retained)
+                        reused += 1
+                    else:
+                        segment = EvidenceSegment(checkpoint, writer, key)
+                        request = lambda payload, tag: post_chat(url, {**payload, **sampling}, timeout, segment, tag)
+                        try:
+                            if benchmark_id == "conversation":
+                                row = execute_conversation(case, repeat, request, max_tokens, model)
+                            elif benchmark_id == "structured-output":
+                                row = execute_structured(case, repeat, mode, request, max_tokens, model, repairs)
+                            elif benchmark_id in ("tool-use", "agentic"):
+                                row = execute_tools(case, repeat, request, max_tokens, model, max_tools, benchmark_id == "agentic", segment)
+                            else:
+                                row = execute_single(case, repeat, benchmark_id, request, max_tokens, model)
+                            segment.commit(row)
+                            rows.append(row)
+                        finally:
+                            segment.close()
+                    checkpoint.progress("generation", len(rows), total, taskCount=len(rows), cachedTasks=reused,
+                                        requestCount=sum(r["requestCount"] for r in rows),
+                                        **{field: sum(r[field] for r in rows) if all(r[field] is not None for r in rows) else None
+                                           for field in ("promptTokens", "completionTokens", "reasoningTokens")})
     finally:
         writer.close()
-    wall_seconds = time.monotonic() - start
+    wall_seconds = max(checkpoint.previous_active_seconds + time.monotonic() - start, sum(row["elapsedMs"] for row in rows) / 1000)
+    checkpoint.progress("complete", len(rows), total)
     return {"schemaVersion": 1, "kind": "workload", "benchmarkId": benchmark_id, "protocolVersion": PROTOCOL_VERSION,
             "startedAt": started_at, "finishedAt": utc_now(), "settings": settings,
             "metrics": workload_metrics(rows, wall_seconds), "attempts": rows, "artifacts": [writer.artifact()]}

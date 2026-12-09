@@ -444,6 +444,9 @@ def normalized_run(plan, cell, result):
 
 
 def execute_cell(plan_path, cell_id, output_dir):
+    if os.environ.get("HARNESSARY_MANAGED_CHILD") == "1":
+        from bench_runtime import guard_child
+        guard_child()
     plan = check_plan(read_json(plan_path))
     cell = next((c for c in plan["cells"] if c["id"] == cell_id), None)
     if cell is None:
@@ -479,18 +482,38 @@ def child_command(snapshot, cell_id, dest):
 
 
 def terminate_tree(process):
-    if process.poll() is not None:
-        return
+    """Stop an owned cell process group, including children after leader exit.
+
+    Cell launchers create a new POSIX session. A leader exiting on SIGTERM does
+    not establish that its descendants stopped: an evaluator, shell, or worker
+    may still hold an inference connection or write to the checkpoint. Always
+    finish group cleanup before reporting pause/stop acknowledgement.
+    """
     if os.name == "posix":
         try:
-            os.killpg(process.pid, signal.SIGTERM)
-            process.wait(timeout=3)
-        except (ProcessLookupError, subprocess.TimeoutExpired):
+            # Python evaluators can flush journals and run named-container
+            # cleanup in finally on SIGINT. A second bounded phase handles
+            # evaluators that ignore it, before unconditional group cleanup.
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                try:
+                    os.killpg(process.pid, sig)
+                except ProcessLookupError:
+                    break
+                try:
+                    process.wait(timeout=1.5)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+        finally:
+            # This is necessary even when wait() returned immediately or the
+            # leader had already exited before terminate_tree was called.
             try:
                 os.killpg(process.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
     else:
+        if process.poll() is not None:
+            return
         subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False)
     process.wait(timeout=10)
 

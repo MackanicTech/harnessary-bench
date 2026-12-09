@@ -17,6 +17,7 @@ import urllib.error
 import urllib.request
 
 from chat_smoke import NoRedirect
+from bench_checkpoint import Checkpoint, EvidenceSegment
 from suite_workloads import (EvidenceWriter, canonical, finite_number, integer, metric, parse_json, percentile,
                              request_headers, sampling_settings, set_remaining_timeout, sha256,
                              usage_fields, utc_now, validate_config)
@@ -400,16 +401,38 @@ def execute_performance(benchmark_id, config, output_dir):
     started = utc_now()
     writer = EvidenceWriter(output_dir, benchmark_id + "-evidence.jsonl")
     rows, warmups, results = [], [], []
-    nonce = os.urandom(12).hex()
+    checkpoint = Checkpoint(benchmark_id, config)
+    nonce = checkpoint.get(["performance-nonce-v1"])
+    if nonce is None:
+        nonce = os.urandom(12).hex()
+        checkpoint.put(["performance-nonce-v1"], nonce)
+    reused = 0
     try:
         writer.write({"type": "manifest", "benchmarkId": benchmark_id, "protocolVersion": PROTOCOL_VERSION,
                       "settings": settings, "cells": cells, "recipeId": config.get("recipeId"), "startedAt": started,
                       "runNonce": nonce, "nonceMeaning": "fresh leading user-text marker; avoids intentional shared prefixes, not proof of cold server cache"})
         for cell in cells:
-            measured, warmed, summary = run_cell(url, model, settings, cell, writer, nonce)
+            key = ["performance-cell-v1", cell["id"]]
+            retained = EvidenceSegment.restore(checkpoint, writer, key)
+            if retained is not None:
+                measured, warmed, summary = retained
+                reused += 1
+            else:
+                checkpoint.require_inference()
+                segment = EvidenceSegment(checkpoint, writer, key)
+                try:
+                    measured, warmed, summary = run_cell(url, model, settings, cell, segment, nonce)
+                    segment.commit([measured, warmed, summary])
+                finally:
+                    segment.close()
             rows.extend(measured)
             warmups.extend(warmed)
             results.append(summary)
+            checkpoint.progress("measurement", len(results), len(cells), completedMeasurementCells=len(results),
+                                cachedMeasurementCells=reused, requestCount=len(rows),
+                                resumeGranularity="complete measurement cell; an interrupted batch restarts, never replays latency",
+                                promptTokens=sum(r["promptTokens"] for r in rows) if all(r["promptTokens"] is not None for r in rows) else None,
+                                completionTokens=sum(r["completionTokens"] for r in rows) if all(r["completionTokens"] is not None for r in rows) else None)
         writer.write({"type": "cell-summaries", "cells": results})
     finally:
         writer.close()
@@ -424,4 +447,5 @@ def execute_performance(benchmark_id, config, output_dir):
               "attempts": rows + warmups, "cellResults": results, "artifacts": [writer.artifact()]}
     if len(canonical(report).encode()) > 240 * 1024:
         raise ValueError("Performance summary exceeds bounded result budget; select fewer requests/cells")
+    checkpoint.progress("complete", len(results), len(cells))
     return report

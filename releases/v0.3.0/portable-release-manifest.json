@@ -1,0 +1,791 @@
+{
+  "bench": {
+    "commands": [
+      "init",
+      "doctor",
+      "prepare",
+      "plan",
+      "run",
+      "monitor",
+      "status",
+      "pause",
+      "resume",
+      "stop",
+      "score",
+      "diagnose",
+      "calibrate",
+      "dashboard",
+      "history"
+    ],
+    "deadlineBasis": "cumulative-active-execution",
+    "defaultDetached": true,
+    "depths": {
+      "notes": [
+        "Time bands are product targets, never completion estimates. Use the compiled plan and measured progress for timing.",
+        "All 33 catalog entries remain selectable at any depth. Dataset access, source checkout and environment requirements are never waived.",
+        "LiveCodeBench is scoring-only and retains its complete declared release/date window at every depth. BFCL requires an explicit configured category selection for diagnostic runs.",
+        "Full means complete selected upstream datasets or explicitly declared external task bundles. It does not certify a converted task bundle as an official leaderboard run."
+      ],
+      "presets": {
+        "extended": {
+          "all": true,
+          "soakSeconds": 900,
+          "targetMinutes": [
+            120,
+            360
+          ],
+          "upstreamLimit": 256,
+          "upstreamLimits": {
+            "upstream-evalplus": 64,
+            "upstream-gaia": 8,
+            "upstream-ifbench": 128,
+            "upstream-mmlu-pro": 64,
+            "upstream-swe-bench": 8,
+            "upstream-tau-bench": 8,
+            "upstream-terminal-bench": 8,
+            "upstream-webarena": 8
+          },
+          "upstreamTimeoutSeconds": 86400
+        },
+        "full": {
+          "all": true,
+          "soakSeconds": 1800,
+          "targetMinutes": null,
+          "upstreamTimeoutSeconds": 604785
+        },
+        "quick": {
+          "benchmarkIds": [
+            "perf-prefill",
+            "perf-decode",
+            "perf-concurrency",
+            "conversation",
+            "structured-output",
+            "tool-use",
+            "agentic",
+            "coding",
+            "rag",
+            "batch",
+            "reasoning"
+          ],
+          "nativeCaseLimit": 2,
+          "performanceConcurrency": [
+            1,
+            2
+          ],
+          "performanceContexts": [
+            512
+          ],
+          "performanceOutputTokens": 64,
+          "performanceRequests": 2,
+          "soakSeconds": 30,
+          "targetMinutes": [
+            5,
+            15
+          ],
+          "upstreamLimit": 8,
+          "upstreamTimeoutSeconds": 3600
+        },
+        "standard": {
+          "benchmarkIds": [
+            "perf-prefill",
+            "perf-decode",
+            "perf-context",
+            "perf-concurrency",
+            "perf-cache",
+            "perf-mixed",
+            "perf-soak",
+            "conversation",
+            "structured-output",
+            "tool-use",
+            "agentic",
+            "coding",
+            "rag",
+            "batch",
+            "reasoning",
+            "upstream-ifeval",
+            "upstream-mmlu-pro",
+            "upstream-gpqa",
+            "upstream-math500",
+            "upstream-aime"
+          ],
+          "nativeCaseLimit": 8,
+          "performanceConcurrency": [
+            1,
+            2,
+            4
+          ],
+          "performanceContexts": [
+            512,
+            2048,
+            8192
+          ],
+          "performanceOutputTokens": 128,
+          "performanceRequests": 4,
+          "soakSeconds": 120,
+          "targetMinutes": [
+            30,
+            90
+          ],
+          "upstreamLimit": 32,
+          "upstreamLimits": {
+            "upstream-aime": 10,
+            "upstream-gpqa": 32,
+            "upstream-ifeval": 64,
+            "upstream-math500": 50,
+            "upstream-mmlu-pro": 16
+          },
+          "upstreamTimeoutSeconds": 21600
+        }
+      },
+      "schemaVersion": 1,
+      "selectionMethod": "Pinned catalog order and task-prefix selection; upstream limits apply per leaf task. This is a diagnostic selection, not a representative random sample or a full upstream score.",
+      "version": "1"
+    },
+    "guide": "https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md",
+    "network": "Doctor/calibration and execution contact the configured endpoint. Explicit preparation may retrieve dependencies and datasets. Prepared offline mode disables known downloader/telemetry paths but is not an operating-system network sandbox.",
+    "processes": "Detached supervisor and managed evaluator process groups. Explicit preparation installs pinned Python evaluators; configured agent benchmarks can use installed tools and containers.",
+    "reads": [
+      "Reviewed configuration, local hardware inventory and optional NVIDIA telemetry",
+      "Pinned evaluator/data environments and explicitly selected input artifacts",
+      "Optional endpoint/data credentials from environment"
+    ],
+    "scope": "init/doctor/prepare/plan/run (without --suite), monitoring and lifecycle commands use the standalone supervisor. Legacy starter bounds and disclosures below do not apply to these commands.",
+    "uploads": "explicit-only",
+    "version": "0.3.0",
+    "writes": [
+      "Configuration, prepared isolated environments when --execute is explicit",
+      "Frozen plan, durable state/events, private checkpoints/responses, attempt logs and normalized results"
+    ]
+  },
+  "benchmarkSuite": {
+    "benchmarkIds": [
+      "perf-prefill",
+      "perf-decode",
+      "perf-context",
+      "perf-concurrency",
+      "perf-cache",
+      "perf-mixed",
+      "perf-soak",
+      "conversation",
+      "structured-output",
+      "tool-use",
+      "agentic",
+      "coding",
+      "rag",
+      "batch",
+      "reasoning",
+      "upstream-ifeval",
+      "upstream-ifbench",
+      "upstream-arc",
+      "upstream-mmlu-pro",
+      "upstream-gpqa",
+      "upstream-math500",
+      "upstream-aime",
+      "upstream-jsonschema",
+      "upstream-bfcl",
+      "upstream-evalplus",
+      "upstream-livecodebench",
+      "upstream-ruler",
+      "upstream-longbench",
+      "upstream-swe-bench",
+      "upstream-terminal-bench",
+      "upstream-tau-bench",
+      "upstream-webarena",
+      "upstream-gaia"
+    ],
+    "catalogSha256": "cacd6ef0baefaed78cad771b0a4e253fde19a43c4851b2bccf342eac772b73ae",
+    "commands": [
+      "suite-init",
+      "suite-catalog",
+      "suite-plan",
+      "suite-run",
+      "suite-status",
+      "suite-calibrate"
+    ],
+    "defaults": {
+      "cellTimeoutSeconds": 1800,
+      "decodeTps": 50,
+      "prefillTps": 1000,
+      "repeats": 1,
+      "source": "default"
+    },
+    "estimates": "1,000 prefill and 50 decode tokens/sec are editable defaults, never measurements. Similar-result suggestions come only from eligible published evidence. Unknown upstream work is excluded explicitly.",
+    "maximumCells": 256,
+    "network": "Native probes use loopback endpoints with redirects and proxies disabled. Optional upstream runners may contact configured model, dataset, simulator or environment services.",
+    "processes": "suite-run uses isolated child process groups and hard cell deadlines. Optional upstream commands execute installed evaluators or configured containers; full instructions and source are bundled.",
+    "publication": "No suite command uploads. Review child results and use the existing contributor workflow or installed SDK with explicit publication consent.",
+    "reads": [
+      "Explicit config and reviewed stack manifests",
+      "Pinned upstream packages, task/data files and configured artifact inputs",
+      "Optional model/provider credentials from environment; never included in plans"
+    ],
+    "scope": "Native workloads are original public diagnostic fixtures. Upstream integrations declare the exact stage, task set, version and coverage; configured conversions are not automatically canonical scores.",
+    "version": "1.0.0",
+    "writes": [
+      "Frozen plan, per-cell receipts and normalized run.json files",
+      "Private raw request/response evidence files",
+      "suite-report.json and report.md"
+    ]
+  },
+  "bounds": {
+    "answerCharacters": 512,
+    "hardWallClockDeadline": false,
+    "maxTokens": {
+      "max": 4096,
+      "min": 1
+    },
+    "repeats": {
+      "max": 5,
+      "min": 1
+    },
+    "responseBytes": 262144,
+    "resultBytesPerRecord": 262144,
+    "timeoutMeaning": "Per blocking socket operation; not a hard total-duration bound. Server may continue computing after client timeout.",
+    "timeoutSeconds": {
+      "max": 300,
+      "min": 1
+    },
+    "tokenLimitMeaning": "Requested max_tokens per response; the endpoint controls whether it honors the request."
+  },
+  "codeLicense": "Apache-2.0",
+  "defaults": {
+    "concurrency": 1,
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "maxTokens": 128,
+    "repeats": 1,
+    "retries": 0,
+    "stream": false,
+    "suite": "chat",
+    "temperature": 0,
+    "timeoutSeconds": 30
+  },
+  "disclosures": {
+    "doesNot": [
+      "Install/start/download a model",
+      "Run shell commands, subprocesses, arbitrary Python, or user-supplied tools",
+      "Probe hardware, scan directories, or read credential files",
+      "Contact Harnessary, upload a result, log in, or publish"
+    ],
+    "provenance": "source.reference records actual running archive SHA256 and sourceSetId. Hashes identify bytes; they do not prove execution or independent verification.",
+    "reads": [
+      "Its own archive and bundled Python/task resources",
+      "Python standard-library runtime and operating-system name",
+      "Optional HARNESSARY_MODEL_API_KEY environment value",
+      "With --print-json only: the explicitly selected result file (at most 512 KiB)"
+    ],
+    "scope": "These starter disclosures apply only to start --suite, run --suite and --plan --suite. Standalone commands have the bench disclosures above; legacy suite-* commands have the benchmarkSuite disclosures below.",
+    "scoring": "Exact expected answer after ASCII space/tab/CR/LF trim; all attempts including failures. Tools also require the expected record ID. Usage is endpoint-reported; missing usage stays null.",
+    "sensitiveData": "Answers and declared identities are retained. The configured request credential is never intentionally printed or serialized; exact credential echoes abort saving. Review all content before sharing.",
+    "writes": [
+      "After explicit run confirmation: a new harnessary-results-<UTC timestamp>-<random>/ directory",
+      "result.json: normalized record or two-record array",
+      "report.md: readable plan, declarations, scores and answers"
+    ]
+  },
+  "download": {
+    "bytes": 637098,
+    "filename": "harnessary-test-kit.pyz",
+    "sha256": "9d9dddec2fb2947cee5c495e4f8815703758493bc7760afa459acabb99c06b2f",
+    "url": "/test-kit/harnessary-test-kit-9d9dddec2fb2947cee5c495e4f8815703758493bc7760afa459acabb99c06b2f.pyz"
+  },
+  "files": [
+    {
+      "archivePath": "LICENSE",
+      "bytes": 11358,
+      "language": "text",
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "url": "/test-kit/source/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30/LICENSE.txt"
+    },
+    {
+      "archivePath": "LICENSES/CC-BY-SA-4.0.md",
+      "bytes": 662,
+      "language": "markdown",
+      "path": "LICENSES/CC-BY-SA-4.0.md",
+      "sha256": "a089479f3c0554c166b4df1242d6f5342a13fa73e0317aac95b3ea66c1c91af6",
+      "url": "/test-kit/source/a089479f3c0554c166b4df1242d6f5342a13fa73e0317aac95b3ea66c1c91af6/CC-BY-SA-4.0.md.txt"
+    },
+    {
+      "archivePath": "NOTICE",
+      "bytes": 1239,
+      "language": "text",
+      "path": "NOTICE",
+      "sha256": "42812e7137be766b650bfb0e7fc9f10626aafd76b4ced31afced751cff194cff",
+      "url": "/test-kit/source/42812e7137be766b650bfb0e7fc9f10626aafd76b4ced31afced751cff194cff/NOTICE.txt"
+    },
+    {
+      "archivePath": "THIRD_PARTY_NOTICES.md",
+      "bytes": 4078,
+      "language": "markdown",
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha256": "24a988ec8b4962c7bfc5448ab348ca9b13dfa434fafd5c9bf1e26a5b5a87c62f",
+      "url": "/test-kit/source/24a988ec8b4962c7bfc5448ab348ca9b13dfa434fafd5c9bf1e26a5b5a87c62f/THIRD_PARTY_NOTICES.md.txt"
+    },
+    {
+      "archivePath": "docs/benchmark-suite.md",
+      "bytes": 11071,
+      "language": "markdown",
+      "path": "docs/benchmark-suite.md",
+      "sha256": "dd89f2d115e6a1625e4c494c20f9666c9fa6606b84797493575f29f89ae57909",
+      "url": "/test-kit/source/dd89f2d115e6a1625e4c494c20f9666c9fa6606b84797493575f29f89ae57909/benchmark-suite.md.txt"
+    },
+    {
+      "archivePath": "docs/benchmark-upstream.md",
+      "bytes": 22872,
+      "language": "markdown",
+      "path": "docs/benchmark-upstream.md",
+      "sha256": "58a52ca3453f9efb617adccd51e0fd18ae8d4485525ac39bfba2bb65f2cafdc2",
+      "url": "/test-kit/source/58a52ca3453f9efb617adccd51e0fd18ae8d4485525ac39bfba2bb65f2cafdc2/benchmark-upstream.md.txt"
+    },
+    {
+      "archivePath": "docs/portable-test-kit.md",
+      "bytes": 8803,
+      "language": "markdown",
+      "path": "docs/portable-test-kit.md",
+      "sha256": "3d068fe0803150658e38ccac43b0a5a2d58665b6fc767d7f77d565c609ca86a0",
+      "url": "/test-kit/source/3d068fe0803150658e38ccac43b0a5a2d58665b6fc767d7f77d565c609ca86a0/portable-test-kit.md.txt"
+    },
+    {
+      "archivePath": "docs/standalone-bench.md",
+      "bytes": 14376,
+      "language": "markdown",
+      "path": "docs/standalone-bench.md",
+      "sha256": "c3556180b87c9cb9419189b3072af6e9bf6ef8c2fb57c973b3c32f035076515d",
+      "url": "/test-kit/source/c3556180b87c9cb9419189b3072af6e9bf6ef8c2fb57c973b3c32f035076515d/standalone-bench.md.txt"
+    },
+    {
+      "archivePath": "registry/__init__.py",
+      "bytes": 44,
+      "language": "python",
+      "path": "registry/__init__.py",
+      "sha256": "0251f4fdb941b7c8e3f6e8c1191a4f71bb298cc0dcca87f45d8c34d2128844fd",
+      "url": "/test-kit/source/0251f4fdb941b7c8e3f6e8c1191a4f71bb298cc0dcca87f45d8c34d2128844fd/__init__.py.txt"
+    },
+    {
+      "archivePath": "registry/benchmark-depths-v1.json",
+      "bytes": 2728,
+      "language": "json",
+      "path": "registry/benchmark-depths-v1.json",
+      "sha256": "9aea4b2ace65ac80860c86d1af5f9fce9050b322687413029e72017e2e8b15a4",
+      "url": "/test-kit/source/9aea4b2ace65ac80860c86d1af5f9fce9050b322687413029e72017e2e8b15a4/benchmark-depths-v1.json.txt"
+    },
+    {
+      "archivePath": "registry/benchmark-suite-v1.json",
+      "bytes": 29915,
+      "language": "json",
+      "path": "registry/benchmark-suite-v1.json",
+      "sha256": "574f10ec0585c5178c4c05d9bd82dc1876a4d70ec1d33ac882fc493e8f8b9b19",
+      "url": "/test-kit/source/574f10ec0585c5178c4c05d9bd82dc1876a4d70ec1d33ac882fc493e8f8b9b19/benchmark-suite-v1.json.txt"
+    },
+    {
+      "archivePath": "registry/chat-smoke-v1.json",
+      "bytes": 2114,
+      "language": "json",
+      "path": "registry/chat-smoke-v1.json",
+      "sha256": "ff9a593ca528eda20daa7c1e913ca8a61bcd46a5c60be36ec47792b6cf2cce13",
+      "url": "/test-kit/source/ff9a593ca528eda20daa7c1e913ca8a61bcd46a5c60be36ec47792b6cf2cce13/chat-smoke-v1.json.txt"
+    },
+    {
+      "archivePath": "registry/suite-upstream-v1.json",
+      "bytes": 9722,
+      "language": "json",
+      "path": "registry/suite-upstream-v1.json",
+      "sha256": "cabdc4eb76254262b7077767167cf46e9c166bcf8a2f16d9c10920e68fbde83b",
+      "url": "/test-kit/source/cabdc4eb76254262b7077767167cf46e9c166bcf8a2f16d9c10920e68fbde83b/suite-upstream-v1.json.txt"
+    },
+    {
+      "archivePath": "registry/suite-workloads-v1.json",
+      "bytes": 1658,
+      "language": "json",
+      "path": "registry/suite-workloads-v1.json",
+      "sha256": "f2947457b41261ec4184295b7bcabe4a2b49914723947b8bdf916f26bb3cf596",
+      "url": "/test-kit/source/f2947457b41261ec4184295b7bcabe4a2b49914723947b8bdf916f26bb3cf596/suite-workloads-v1.json.txt"
+    },
+    {
+      "archivePath": "registry/tool-smoke-v1.json",
+      "bytes": 1819,
+      "language": "json",
+      "path": "registry/tool-smoke-v1.json",
+      "sha256": "2c88aace5de232df970b83a3b763d70b519c8b099fb773519740225354881881",
+      "url": "/test-kit/source/2c88aace5de232df970b83a3b763d70b519c8b099fb773519740225354881881/tool-smoke-v1.json.txt"
+    },
+    {
+      "archivePath": "runner/bench_checkpoint.py",
+      "bytes": 27754,
+      "language": "python",
+      "path": "runner/bench_checkpoint.py",
+      "sha256": "d4e7d8b2cb0270b3ad7170adc98d93a5b66a884594397950b7b62f207b9a36c6",
+      "url": "/test-kit/source/d4e7d8b2cb0270b3ad7170adc98d93a5b66a884594397950b7b62f207b9a36c6/bench_checkpoint.py.txt"
+    },
+    {
+      "archivePath": "runner/bench_cli.py",
+      "bytes": 12776,
+      "language": "python",
+      "path": "runner/bench_cli.py",
+      "sha256": "39f33f8edbb8cfbc604d3cdd9297204cb38be95e7c2398aab6c285eb8530cc36",
+      "url": "/test-kit/source/39f33f8edbb8cfbc604d3cdd9297204cb38be95e7c2398aab6c285eb8530cc36/bench_cli.py.txt"
+    },
+    {
+      "archivePath": "runner/bench_config.py",
+      "bytes": 16109,
+      "language": "python",
+      "path": "runner/bench_config.py",
+      "sha256": "000506dfc81d55b9831963a6baf76b50f625f8f0537646de689d4dd837d8df88",
+      "url": "/test-kit/source/000506dfc81d55b9831963a6baf76b50f625f8f0537646de689d4dd837d8df88/bench_config.py.txt"
+    },
+    {
+      "archivePath": "runner/bench_dashboard.py",
+      "bytes": 28236,
+      "language": "python",
+      "path": "runner/bench_dashboard.py",
+      "sha256": "f4559c9ab5bf3e1c1d70c2f8f3d7efe2d4ebfa83b3dc8040daf54955c2c65ecd",
+      "url": "/test-kit/source/f4559c9ab5bf3e1c1d70c2f8f3d7efe2d4ebfa83b3dc8040daf54955c2c65ecd/bench_dashboard.py.txt"
+    },
+    {
+      "archivePath": "runner/bench_doctor.py",
+      "bytes": 35302,
+      "language": "python",
+      "path": "runner/bench_doctor.py",
+      "sha256": "9897358af508c1f41f8bebc18582edc37c0553f18e7bb98f7968eaf26cbd217c",
+      "url": "/test-kit/source/9897358af508c1f41f8bebc18582edc37c0553f18e7bb98f7968eaf26cbd217c/bench_doctor.py.txt"
+    },
+    {
+      "archivePath": "runner/bench_monitor.py",
+      "bytes": 21766,
+      "language": "python",
+      "path": "runner/bench_monitor.py",
+      "sha256": "146168656e94f36f83cdc2de143d45cba04e2b14540b4fc0a5a27e4aed48b984",
+      "url": "/test-kit/source/146168656e94f36f83cdc2de143d45cba04e2b14540b4fc0a5a27e4aed48b984/bench_monitor.py.txt"
+    },
+    {
+      "archivePath": "runner/bench_runtime.py",
+      "bytes": 40597,
+      "language": "python",
+      "path": "runner/bench_runtime.py",
+      "sha256": "57b0753f404792b6c3c7c4c7af7128466bdb0319bf62d165cd4a53c58f6fe10b",
+      "url": "/test-kit/source/57b0753f404792b6c3c7c4c7af7128466bdb0319bf62d165cd4a53c58f6fe10b/bench_runtime.py.txt"
+    },
+    {
+      "archivePath": "runner/benchmark_suite.py",
+      "bytes": 47722,
+      "language": "python",
+      "path": "runner/benchmark_suite.py",
+      "sha256": "921b716af0b3a79238ac4318181ce5dda7d93a9f3577b99a0bc34f5d3946f031",
+      "url": "/test-kit/source/921b716af0b3a79238ac4318181ce5dda7d93a9f3577b99a0bc34f5d3946f031/benchmark_suite.py.txt"
+    },
+    {
+      "archivePath": "runner/chat_smoke.py",
+      "bytes": 8871,
+      "language": "python",
+      "path": "runner/chat_smoke.py",
+      "sha256": "806223be8d55c2ac2c7c00194ac8122141de3aa4d4356c6cee553f84472537d1",
+      "url": "/test-kit/source/806223be8d55c2ac2c7c00194ac8122141de3aa4d4356c6cee553f84472537d1/chat_smoke.py.txt"
+    },
+    {
+      "archivePath": "__main__.py",
+      "bytes": 861,
+      "language": "python",
+      "path": "runner/kit_main.py",
+      "sha256": "efcb045dc96389e47915d74a56ea26545455034ccb44994a99dfef3ecddda039",
+      "url": "/test-kit/source/efcb045dc96389e47915d74a56ea26545455034ccb44994a99dfef3ecddda039/kit_main.py.txt"
+    },
+    {
+      "archivePath": "runner/portable_kit.py",
+      "bytes": 26585,
+      "language": "python",
+      "path": "runner/portable_kit.py",
+      "sha256": "f11f0d49d82d2b7c7c0f6b729d7924b67f963fed1ec273464b523e66d68e86d5",
+      "url": "/test-kit/source/f11f0d49d82d2b7c7c0f6b729d7924b67f963fed1ec273464b523e66d68e86d5/portable_kit.py.txt"
+    },
+    {
+      "archivePath": "runner/resource_paths.py",
+      "bytes": 1044,
+      "language": "python",
+      "path": "runner/resource_paths.py",
+      "sha256": "26733c6863e48efaacf5127f8772bfcfd23d3d5d6a10e76bf6f8a7197b2bcb53",
+      "url": "/test-kit/source/26733c6863e48efaacf5127f8772bfcfd23d3d5d6a10e76bf6f8a7197b2bcb53/resource_paths.py.txt"
+    },
+    {
+      "archivePath": "runner/suite_estimates.py",
+      "bytes": 21291,
+      "language": "python",
+      "path": "runner/suite_estimates.py",
+      "sha256": "0f5d019a87a1e8a5ead02b510db50c131779c838ec191087bcb6e7ae77ecd088",
+      "url": "/test-kit/source/0f5d019a87a1e8a5ead02b510db50c131779c838ec191087bcb6e7ae77ecd088/suite_estimates.py.txt"
+    },
+    {
+      "archivePath": "runner/suite_json.py",
+      "bytes": 1816,
+      "language": "python",
+      "path": "runner/suite_json.py",
+      "sha256": "ed40b90fd8fb0240da71c5b8badaa1dd17b5af99485a4fb43e8f2242980bbd85",
+      "url": "/test-kit/source/ed40b90fd8fb0240da71c5b8badaa1dd17b5af99485a4fb43e8f2242980bbd85/suite_json.py.txt"
+    },
+    {
+      "archivePath": "runner/suite_performance.py",
+      "bytes": 29856,
+      "language": "python",
+      "path": "runner/suite_performance.py",
+      "sha256": "ed53d2044286ea68819048d6ac9201501611e868af6d938fbb28710c8b80d1d8",
+      "url": "/test-kit/source/ed53d2044286ea68819048d6ac9201501611e868af6d938fbb28710c8b80d1d8/suite_performance.py.txt"
+    },
+    {
+      "archivePath": "runner/suite_upstream.py",
+      "bytes": 95949,
+      "language": "python",
+      "path": "runner/suite_upstream.py",
+      "sha256": "817c86dea7d95a0786cdae1bbf1cdf78acac0eb88a88ea41684c0e00a43d286a",
+      "url": "/test-kit/source/817c86dea7d95a0786cdae1bbf1cdf78acac0eb88a88ea41684c0e00a43d286a/suite_upstream.py.txt"
+    },
+    {
+      "archivePath": "runner/suite_workloads.py",
+      "bytes": 51852,
+      "language": "python",
+      "path": "runner/suite_workloads.py",
+      "sha256": "c7973434b14d698e9de8fb66f685e6b345fa63da6caa14e34308a1b44ccef2b9",
+      "url": "/test-kit/source/c7973434b14d698e9de8fb66f685e6b345fa63da6caa14e34308a1b44ccef2b9/suite_workloads.py.txt"
+    },
+    {
+      "archivePath": "runner/tool_smoke.py",
+      "bytes": 10631,
+      "language": "python",
+      "path": "runner/tool_smoke.py",
+      "sha256": "4ba7e894759b9324f644f88a34901b0aba0249e66222e514d1da6d4b3959754e",
+      "url": "/test-kit/source/4ba7e894759b9324f644f88a34901b0aba0249e66222e514d1da6d4b3959754e/tool_smoke.py.txt"
+    },
+    {
+      "archivePath": "scripts/build-test-kit.py",
+      "bytes": 24146,
+      "language": "python",
+      "path": "scripts/build-test-kit.py",
+      "sha256": "ca0df411ea0fd74b77f275d14369880354cb6d5973df0bf173213ef64069a863",
+      "url": "/test-kit/source/ca0df411ea0fd74b77f275d14369880354cb6d5973df0bf173213ef64069a863/build-test-kit.py.txt"
+    },
+    {
+      "archivePath": "kit-info.json",
+      "bytes": 7193,
+      "generated": true,
+      "language": "json",
+      "path": "kit-info.json",
+      "sha256": "e5a8aa6d6d9c36f55bbcdc42ed5ad9471d917c8a7a5215f863373fff91e3c56e",
+      "url": "/test-kit/source/e5a8aa6d6d9c36f55bbcdc42ed5ad9471d917c8a7a5215f863373fff91e3c56e/kit-info.json.txt"
+    }
+  ],
+  "instructions": {
+    "bytes": 4438,
+    "sha256": "f4244eb50528c7dbb57599703d1049bace39c6e45576e02090d7a4add041b578",
+    "url": "/test-kit/releases/175c9422ecc2394de3d4c7ccde007d76bedb892b43993ed59da34df55c02afb3/GETTING_STARTED.txt"
+  },
+  "instructionsUrl": "/test-kit/releases/175c9422ecc2394de3d4c7ccde007d76bedb892b43993ed59da34df55c02afb3/GETTING_STARTED.txt",
+  "name": "Harnessary public test kit",
+  "network": {
+    "allowedHosts": [
+      "127.0.0.1",
+      "localhost",
+      "::1"
+    ],
+    "endpointCaveat": "A loopback server can itself log or forward requests. Endpoint location does not prove inference placement.",
+    "environmentProxies": false,
+    "headers": [
+      "Content-Type: application/json",
+      "Optional Authorization: Bearer from HARNESSARY_MODEL_API_KEY",
+      "Python urllib standard request/connection headers"
+    ],
+    "method": "POST",
+    "modelDiscovery": false,
+    "path": "/v1/chat/completions",
+    "redirects": false,
+    "schemes": [
+      "http",
+      "https"
+    ],
+    "telemetry": false,
+    "uploads": false
+  },
+  "pythonMinimum": "3.10",
+  "schemaVersion": 1,
+  "sourceRepository": "https://github.com/MackanicTech/harnessary-bench",
+  "sourceSetHashAlgorithm": "SHA256 of canonical UTF-8 JSON array of source path, archivePath, sha256 and bytes, sorted by source path; excludes generated kit-info.json.",
+  "sourceSetId": "175c9422ecc2394de3d4c7ccde007d76bedb892b43993ed59da34df55c02afb3",
+  "sourceSetManifestUrl": "/test-kit/releases/175c9422ecc2394de3d4c7ccde007d76bedb892b43993ed59da34df55c02afb3/manifest.json",
+  "stableDownloadUrl": "/test-kit/harnessary-test-kit.pyz",
+  "suites": [
+    {
+      "benchmarkId": "harnessary-chat-smoke",
+      "id": "chat",
+      "label": "Response check",
+      "maxRequestsPerTask": 1,
+      "suiteSha256": "11696784e2a255c40a62416a3b9707f34577303587e4c4bd0d75b50d1dcde559",
+      "systemPrompt": "Follow the user's instructions exactly. Return only the requested answer.",
+      "taskCount": 12,
+      "taskSet": "harnessary-chat-smoke-v1-public-12",
+      "tasks": [
+        {
+          "expectedAnswer": "43",
+          "id": "arithmetic-01",
+          "prompt": "What is 17 + 26? Return only the integer.",
+          "sha256": "19d70decdfddec133c9f59a9c559f51251c172e9e2e6098e08327599395d9684"
+        },
+        {
+          "expectedAnswer": "63",
+          "id": "arithmetic-02",
+          "prompt": "What is 9 multiplied by 7? Return only the integer.",
+          "sha256": "57061a2bca5a8386a05df7264e7cd73bc2967b4d172f5d94c23eb0f58c2ea076"
+        },
+        {
+          "expectedAnswer": "orange",
+          "id": "extract-01",
+          "prompt": "From the string 'blue, orange, teal', return only the second word.",
+          "sha256": "a442e0759dd75554bea94a6e4d15bbea5c310de68851fa655c74244833aae3a9"
+        },
+        {
+          "expectedAnswer": "AX17",
+          "id": "extract-02",
+          "prompt": "In this record: {\"city\":\"Oslo\",\"code\":\"AX17\"}, return only the value of code, with no quotes.",
+          "sha256": "4b43f7880e30b4f7c83a0d8356df4fedc8293912846b826f32e063bc94751c3f"
+        },
+        {
+          "expectedAnswer": "yes",
+          "id": "logic-01",
+          "prompt": "All tulips are plants. N is a tulip. Is N a plant? Answer only yes or no, lowercase.",
+          "sha256": "89728707db9a203cb61cad338e6bb1e6dae16acacdafe58d05e0777b6102d80c"
+        },
+        {
+          "expectedAnswer": "C",
+          "id": "logic-02",
+          "prompt": "If A is before B and B is before C, which of A, B, C is last? Return only the letter.",
+          "sha256": "e00945b038ac21f052c67eaa629b383503f1b6abd1378a1a4f195b0473a9312b"
+        },
+        {
+          "expectedAnswer": "READY",
+          "id": "format-01",
+          "prompt": "Return only the word READY in uppercase.",
+          "sha256": "57a5064e450e4a5e60f2d3b6251a8c551e9e6833a9d0d2a543ed7491c97a8ca4"
+        },
+        {
+          "expectedAnswer": "abc-123",
+          "id": "format-02",
+          "prompt": "Return only the string abc-123 exactly as written, without quotes.",
+          "sha256": "2b094fc5fb101fb2d4fb1a897a9d42d701e99339f978532a53a87701812975ea"
+        },
+        {
+          "expectedAnswer": "2,5,8",
+          "id": "sort-01",
+          "prompt": "Sort these integers in ascending order: 8, 2, 5. Return them separated by commas with no spaces.",
+          "sha256": "756ccce66e74ceb987254902a485e4fe6a70e27afcf6edb93524414748904929"
+        },
+        {
+          "expectedAnswer": "7",
+          "id": "count-01",
+          "prompt": "How many letters are in the word 'harness'? Return only the integer.",
+          "sha256": "b30e52a260db1dff9c7e18691c2504a5e1cc10128ae790f009a9b9aad7e0a657"
+        },
+        {
+          "expectedAnswer": "5",
+          "id": "reason-01",
+          "prompt": "A box contains 3 red and 4 green balls. Two green balls are removed. How many balls remain? Return only the integer.",
+          "sha256": "d17f121b6278bb5ec8cce53754b3d4bfca3c76a79e063371d65ce5cfd15c08bc"
+        },
+        {
+          "expectedAnswer": "Wednesday",
+          "id": "reason-02",
+          "prompt": "If today is Monday, what day is two days later? Return only the English weekday with its first letter capitalized.",
+          "sha256": "317a048a47997d8d6c9de9bd03761499808a81e1b77d35a1c39238dfd931a91e"
+        }
+      ],
+      "version": "1"
+    },
+    {
+      "benchmarkId": "harnessary-tool-smoke",
+      "id": "tools",
+      "label": "Tool-use check",
+      "maxRequestsPerTask": 2,
+      "records": {
+        "alpha": "K7-MOON",
+        "bravo": "P4-EMBER",
+        "charlie": "X2-RAIN",
+        "delta": "V9-LIME",
+        "echo": "R3-SNOW",
+        "foxtrot": "T6-WAVE"
+      },
+      "suiteSha256": "d0a5e9c26b2226ec3a37194e58af328e426eba97aaf0f8de4ddf75488f4fb51d",
+      "systemPrompt": "Use the provided lookup_record tool to retrieve the requested record. Then return only its code, exactly as written.",
+      "taskCount": 6,
+      "taskSet": "harnessary-tool-smoke-v1-public-6",
+      "tasks": [
+        {
+          "expectedAnswer": "K7-MOON",
+          "id": "lookup-alpha",
+          "prompt": "Look up record alpha and return only its code.",
+          "recordId": "alpha",
+          "sha256": "45688defe7b5138819c3afe20aae8f52afb52987b7d20dfb69f0e530f3dc81f5"
+        },
+        {
+          "expectedAnswer": "P4-EMBER",
+          "id": "lookup-bravo",
+          "prompt": "Look up record bravo and return only its code.",
+          "recordId": "bravo",
+          "sha256": "ac8dc82112f83ddd91e7a879ab725714ca970c2b60ffab327929a7c2c89ca2cb"
+        },
+        {
+          "expectedAnswer": "X2-RAIN",
+          "id": "lookup-charlie",
+          "prompt": "Look up record charlie and return only its code.",
+          "recordId": "charlie",
+          "sha256": "a00cee98b2ae20776f5ede9d80ee6fdd0f5cc6762c590c50c4c4ba884dfd0b50"
+        },
+        {
+          "expectedAnswer": "V9-LIME",
+          "id": "lookup-delta",
+          "prompt": "Look up record delta and return only its code.",
+          "recordId": "delta",
+          "sha256": "04e689e81bde16d547dadd9ad7384a608e08ec011c672d32315bb879a4f1d70a"
+        },
+        {
+          "expectedAnswer": "R3-SNOW",
+          "id": "lookup-echo",
+          "prompt": "Look up record echo and return only its code.",
+          "recordId": "echo",
+          "sha256": "8d396389c93a23c4b88abbcc2850faa7a5bcbc43547aa483dbeb16bbd52c7c8f"
+        },
+        {
+          "expectedAnswer": "T6-WAVE",
+          "id": "lookup-foxtrot",
+          "prompt": "Look up record foxtrot and return only its code.",
+          "recordId": "foxtrot",
+          "sha256": "a1a86ec4545d8c9e74190342737b2a8246e450f638aee5fac4edfc4aed046c06"
+        }
+      ],
+      "toolDefinition": {
+        "function": {
+          "description": "Read the code for a known record identifier.",
+          "name": "lookup_record",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "record_id": {
+                "enum": [
+                  "alpha",
+                  "bravo",
+                  "charlie",
+                  "delta",
+                  "echo",
+                  "foxtrot"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "record_id"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "function"
+      },
+      "version": "1"
+    }
+  ],
+  "taskHashAlgorithm": "SHA256 of canonical UTF-8 JSON task object (id, prompt, expectedAnswer, optional recordId), excluding sha256; canonical JSON sorts object keys with no extra whitespace.",
+  "version": "3.0.0"
+}
