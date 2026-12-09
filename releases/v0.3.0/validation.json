@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "5f25cbf94c4ab7d126bc0e0c8ebb02d8019f17d8",
+  "date": "2026-12-09",
+  "scope": "Local deterministic fixtures and synthetic endpoints; no live model or upstream dataset qualification",
+  "checks": [
+    {
+      "name": "Public JavaScript core",
+      "passed": 83
+    },
+    {
+      "name": "Standalone checkpoint, planning, runtime, monitor and distribution tests",
+      "passed": 58
+    },
+    {
+      "name": "Legacy benchmark suite",
+      "passed": 18
+    },
+    {
+      "name": "Upstream adapter contracts",
+      "passed": 29
+    },
+    {
+      "name": "Native workload contracts",
+      "passed": 13
+    },
+    {
+      "name": "Performance contracts",
+      "passed": 13
+    },
+    {
+      "name": "Duration estimator contracts",
+      "passed": 13
+    },
+    {
+      "name": "Legacy portable suite distribution",
+      "passed": 4
+    },
+    {
+      "name": "Legacy installed wheel suite distribution",
+      "passed": 4
+    },
+    {
+      "name": "Process-group cleanup",
+      "passed": 3
+    }
+  ],
+  "additionalChecks": [
+    "Reproducible offline wheel rebuild and exact SHA-256 match",
+    "Deterministic portable kit rebuild and exact SHA-256 match",
+    "Real Chromium local dashboard at 320px: status, events, history, diagnostics, no page errors",
+    "Changed Python files compile; git diff whitespace check"
+  ],
+  "notQualified": [
+    "RTX 5090 performance",
+    "Basalt/Qwen throughput, generation settings or speculative-decoder activity",
+    "Native Windows and WSL hardware/process behavior",
+    "Full third-party evaluator datasets and container environments",
+    "Recovery of pre-checkpointing pilot responses"
+  ]
+}
