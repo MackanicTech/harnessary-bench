@@ -71,6 +71,44 @@ A refactor that preserves semantics should demonstrate that with relevant
 fixtures. Never silently reinterpret an older published score using a changed
 definition.
 
+## Publish reviewed GitHub release assets
+
+The manual **Publish release assets** workflow attaches already-built,
+SHA-256-pinned files to an existing GitHub release. The publisher does not build
+packages or run benchmarks. It has no push, pull-request, or scheduled trigger.
+
+For `v0.2.0`, the reviewed eight-file manifest is
+[`releases/v0.2.0-assets.json`](../releases/v0.2.0-assets.json). It records the
+release ID, immutable source commit, exact byte counts, SHA-256 checksums, and
+official-site mirror used to recover the packaged artifacts. The tag remains on
+the original reviewed source; later publishing-tool changes do not move it.
+
+To validate a downloaded asset set locally, without network access or GitHub
+authentication:
+
+```sh
+python3 scripts/publish-release-assets.py --tag v0.2.0 \
+  --verify-only --artifact-dir /path/to/downloaded/assets
+python3 -m unittest discover -s tests -p 'test_release_assets.py'
+```
+
+Maintainers can select **Actions → Publish release assets → Run workflow** on
+`main`. The workflow fetches the exact commit selected for the run, then uses
+Python's standard library and the runner's installed GitHub CLI. Its only job
+has a three-minute timeout and release upload access through GitHub's temporary
+workflow token. It requires no stored credentials or package installation.
+
+Every file is verified before the first upload. The publisher checks that the
+release tag still resolves to the pinned source commit, skips identical native
+assets, and stops on a same-name mismatch. It never replaces or deletes an
+asset. A partial run can be rerun safely; matching completed uploads are kept.
+The job verifies the complete native asset set after uploading and writes each
+checksum to its run summary.
+
+Review a new release's source, provenance, assets, and manifest before adding
+another supported tag. Keep GitHub release downloads primary and retain the
+official-site paths as byte-identical mirrors.
+
 ## Application dependency updates
 
 The hosted application pins a reviewed package/release and verifies its
