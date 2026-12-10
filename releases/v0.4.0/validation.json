@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "edf14dc61eda2477f849f298e934d46d444f6a52",
+  "date": "2026-12-10",
+  "scope": "Focused local constructed fixtures, offline distributions and original-protocol compatibility; no fresh model performance claim",
+  "checks": {
+    "publicNodeTests": 95,
+    "nativePerformancePython": 21,
+    "nativeWorkloadPython": 17,
+    "upstreamPython": 32,
+    "artifactRecoveryPython": 12,
+    "localExportPython": 8,
+    "suiteLifecyclePython": 18,
+    "runtimePython": 11,
+    "monitorPython": 16,
+    "planningPython": 15,
+    "processCleanupPython": 3,
+    "checkpointPython": 14,
+    "installedAndPortableDistributionTests": 2,
+    "portableReproducibleBuild": "passed",
+    "wheelReproducibleBuild": "passed",
+    "sourceInventory": "77 files checked",
+    "legacyProtocolCompatibility": "retained original v1 records verified without reinterpretation"
+  },
+  "limitations": [
+    "No live model or GPU benchmark was run",
+    "No gated upstream dataset or Docker qualification",
+    "No native Windows/WSL hardware qualification",
+    "An existing checkpoint timing assertion flaked during concurrent local tests and passed unchanged in isolation"
+  ],
+  "remoteActionsRuns": 0,
+  "privateEvidencePublished": false
+}

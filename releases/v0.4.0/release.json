@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "repository": "MackanicTech/harnessary-bench",
+  "version": "0.4.0",
+  "sourceCommit": "edf14dc61eda2477f849f298e934d46d444f6a52",
+  "portableKitVersion": "3.1.0",
+  "coreVersion": "0.3.0",
+  "distribution": "Versioned artifacts in the public source repository; use immutable commit URLs and verify checksums before installation. No PyPI/npm publication or native GitHub release/tag is asserted.",
+  "assets": [
+    {
+      "name": "harnessary-0.4.0-py3-none-any.whl",
+      "bytes": 251099,
+      "sha256": "f6021e6ef3c7962240977c5b445897599b97570bede99cecadad23b6baa053d4"
+    },
+    {
+      "name": "harnessary-bench-core-0.3.0.tgz",
+      "bytes": 83936,
+      "sha256": "60b1277acc08d8380c9b97147114c6c9e0bd33fd3adca065a88304d28d0ea1c9"
+    },
+    {
+      "name": "harnessary-test-kit-3.1.0.pyz",
+      "bytes": 729854,
+      "sha256": "449e455fe0c86aadec4869ea166dc627f4e29ebe3468d4146c3bf91a2bc2ce95"
+    },
+    {
+      "name": "portable-release-manifest.json",
+      "bytes": 33267,
+      "sha256": "b20a9735949013c32cb37b4e5c51b12f1e5e08861860a889c4f7889acefc1150"
+    },
+    {
+      "name": "python-release-manifest.json",
+      "bytes": 9845,
+      "sha256": "dcdc7e452a032aa05d850261dbcda0a1ab035cebab89ec9a25e1866555c3948e"
+    },
+    {
+      "name": "source-files.json",
+      "bytes": 12776,
+      "sha256": "5592f0c10e89b34a1ea44c313c920ddf32a5aa16c8d2d174109a1cc93c0ac1a6"
+    },
+    {
+      "name": "validation.json",
+      "bytes": 1254,
+      "sha256": "14938df35a1bb82a046c0d230670d98db965fbaf3168c9262945d8cc8c5431e9"
+    }
+  ]
+}
