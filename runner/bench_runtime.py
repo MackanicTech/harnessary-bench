@@ -215,6 +215,12 @@ def _receipt(root, state, row, outcome, reason=None, attempt=None):
              "reason": reason, "startedAt": row.get("startedAt", state["startedAt"]), "finishedAt": suite.stamp(),
              "wallMs": round(row["activeSeconds"] * 1000), "activeSeconds": row["activeSeconds"],
              "attemptCount": row["attemptCount"], "runSha256": row.get("runSha256"), "issues": row.get("issues", [])}
+    if row.get("stageOutcomes"):
+        value["stages"] = row["stageOutcomes"]
+    if row.get("recovery"):
+        value["recovery"] = row["recovery"]
+    if row.get("coverageState"):
+        value["coverageState"] = row["coverageState"]
     atomic_json(folder / "receipt.json", value)
     if attempt is not None:
         atomic_json(attempt / "attempt-receipt.json", value)
@@ -426,6 +432,12 @@ def _promote(root, row, attempt, plan_hash):
     run = suite.read_json(attempt / "run.json", 256 * 1024)
     if run.get("evidence", {}).get("planSha256") != plan_hash:
         raise ValueError("Child result does not bind the frozen plan")
+    details = suite.result_details({"state": "complete"}, run.get("evidence", {}).get("result", {}))
+    row["stageOutcomes"] = details["stages"]
+    for key in ("coverageState", "warnings"):
+        if key in details:
+            row[key] = details[key]
+    row.pop("recovery", None)
     # Keep relative artifact paths valid without rewriting signed result contents.
     folder = root / row["cellId"]
     for source in attempt.rglob("*"):
@@ -676,10 +688,24 @@ def supervise(run_dir, resume=False, score_only=False, retry_failed=False):
                         if (attempt / "adapter-error.json").is_file():
                             error = suite.read_json(attempt / "adapter-error.json", 256 * 1024)
                             row["issues"] = _safe(error.get("issues", []))
+                            reason = error.get("reason") or reason
+                            if error.get("stages"):
+                                row["stageOutcomes"] = error["stages"]
+                            if error.get("recovery"):
+                                row["recovery"] = error["recovery"]
                             if error.get("state") == "blocked":
                                 row["state"] = "blocked"
                         if (attempt / "adapter-result.json").is_file():
                             result = suite.read_json(attempt / "adapter-result.json")
+                            details = suite.result_details({"state": row["state"], "stages": row.get("stageOutcomes", {}),
+                                                            **({"recovery": row["recovery"]} if row.get("recovery") else {})}, result)
+                            row["stageOutcomes"] = details["stages"]
+                            if details.get("recovery"):
+                                row["recovery"] = details["recovery"]
+                            if isinstance(result.get("error"), str):
+                                row["issues"] = list(dict.fromkeys([*row.get("issues", []), _safe(result["error"])]))
+                            if reason is None and details["stages"]["import"] == "failed":
+                                reason = "import-failed"
                             if result.get("status") == "timed-out":
                                 row["state"] = "timed-out"
                     _receipt(root, state, row, row["state"] if row["state"] in TERMINAL else "interrupted", reason, attempt)
@@ -707,7 +733,7 @@ def supervise(run_dir, resume=False, score_only=False, retry_failed=False):
                 if stop:
                     break
             state["currentCellId"] = None
-            state["state"] = "stopped" if stop else "completed" if all(r["state"] == "complete" for r in state["cells"]) else "completed-with-issues"
+            state["state"] = "stopped" if stop else "completed" if all(r["state"] == "complete" and r.get("coverageState") != "incomplete" for r in state["cells"]) else "completed-with-issues"
             state["finishedAt"] = suite.stamp()
             _save(db, state, "run." + state["state"])
         except BaseException as error:

@@ -2,6 +2,7 @@
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -39,7 +40,13 @@ class DistributionTests(unittest.TestCase):
                                    capture_output=True, text=True, timeout=120, env=cls.env)
             if build.returncode:
                 raise AssertionError(build.stdout + build.stderr)
-        wheel = ROOT / "dist/python/harnessary-0.3.0-py3-none-any.whl"
+        version = re.search(r'^VERSION = "([0-9.]+)"$', (ROOT / "runner/bench_cli.py").read_text(), re.M).group(1)
+        catalog = json.loads((ROOT / "dist/release/test-kit-catalog.json").read_text())
+        if catalog["manifest"]["bench"]["version"] != version:
+            raise AssertionError("Portable catalog and executable Bench versions differ")
+        if not {"reprocess", "export-diagnostics", "export-submission"} <= set(catalog["manifest"]["bench"]["commands"]):
+            raise AssertionError("Portable catalog is missing recovery/export commands")
+        wheel = ROOT / ("dist/python/harnessary-" + version + "-py3-none-any.whl")
         cls.installed = cls.work / "installed"
         install = subprocess.run([sys.executable, "-m", "pip", "install", "--no-index", "--no-deps", "--target", str(cls.installed), str(wheel)],
                                  capture_output=True, text=True, timeout=60, env=cls.env)
@@ -80,6 +87,13 @@ class DistributionTests(unittest.TestCase):
         invoke("monitor", "--run-dir", "run", "--once")
         diagnostics = json.loads(invoke("diagnose", "--run-dir", "run", "--json"))
         self.assertTrue(diagnostics)
+        exported = json.loads(invoke("export-submission", "--run-dir", "run", "--output-dir", "review"))
+        self.assertFalse(exported["uploaded"])
+        self.assertEqual(exported["recordCount"], 1)
+        archive = json.loads(invoke("export-diagnostics", "--run-dir", "run", "--output", "diagnostics.zip"))
+        self.assertFalse(archive["uploaded"])
+        self.assertGreater(archive["files"], 1)
+        invoke("reprocess", "--help")
 
     def test_portable_kit_supervisor(self):
         self.exercise([sys.executable, str(ROOT / "dist/release/public/test-kit/harnessary-test-kit.pyz")], self.env)

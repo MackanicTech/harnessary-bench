@@ -16,7 +16,7 @@ import zipfile
 import chat_smoke
 import tool_smoke
 
-VERSION = "3.0.0"
+VERSION = "3.1.0"
 DEFAULT_ENDPOINT = "http://127.0.0.1:8000/v1"
 SUBMIT_URL = "https://harnessary.com/submit#sub-prepare"
 MAX_RESULT_BYTES = 256 * 1024

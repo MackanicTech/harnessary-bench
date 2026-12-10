@@ -83,7 +83,14 @@ class Handler(BaseHTTPRequestHandler):
                 message = {"content": "{bad-json"}
             if self.server.mode == "wrong":
                 message = {"content": "{}"}
-        data = json.dumps({"choices": [{"message": {"role": "assistant", **message}, "finish_reason": "stop"}],
+            if self.server.mode in ("fenced", "fenced-truncated", "two-answers") and not message.get("tool_calls"):
+                message = {"content": "The fixture workflow is complete.\n```json\n" + message["content"] + "\n```\nChecked.", "reasoning_content": "Private fixture reasoning is a separate field."}
+                if self.server.mode == "two-answers":
+                    message["content"] += '\n```json\n{"sku":"UNRELATED","quantity":1,"totalCents":0}\n```'
+            if self.server.mode == "invalid-call":
+                message = {"content": None, "tool_calls": [{"type": "function", "function": {"name": "read_item", "arguments": "{}"}}]}
+        finish = "tool_calls" if message.get("tool_calls") else "length" if self.server.mode == "fenced-truncated" else "stop"
+        data = json.dumps({"choices": [{"message": {"role": "assistant", **message}, "finish_reason": finish}],
                            "usage": {"prompt_tokens": 100, "completion_tokens": 20, "completion_tokens_details": {"reasoning_tokens": 0}}}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -181,6 +188,73 @@ class SuiteWorkloadsTest(unittest.TestCase):
         self.assertEqual(result["attempts"][0]["status"], "tool-budget-exhausted")
         self.assertLessEqual(result["attempts"][0]["toolCalls"], 2)
         self.assertTrue(all(tool["function"]["name"] in ("find_items", "read_item", "reserve", "get_reservations") for tool in self.server.payloads[0]["tools"]))
+
+    def test_tool_format_failure_does_not_hide_correct_semantics_and_state(self):
+        self.server.mode = "fenced"
+        for benchmark in ("tool-use", "agentic"):
+            with self.subTest(benchmark=benchmark):
+                result = self.run_workload(benchmark, caseLimit=2)
+                self.assertEqual(result["protocolVersion"], "2")
+                self.assertIn("nothing else", self.server.payloads[0]["messages"][0]["content"])
+                scores = {metric["id"]: metric["value"] for metric in result["metrics"]}
+                self.assertEqual(scores["task_success"], 0)
+                self.assertEqual(scores["final_json_validity"], 0)
+                self.assertEqual(scores["semantic_answer_accuracy"], 100)
+                self.assertEqual(scores["semantic_task_success"], 100)
+                self.assertEqual(scores["final_state_accuracy"], 100)
+                for row in result["attempts"]:
+                    self.assertFalse(row["finalAnswerCorrect"])
+                    self.assertTrue(row["semanticAnswerCorrect"])
+                    self.assertTrue(row["requiredToolsUsed"])
+                    self.assertEqual(row["failureReasons"], ["final-answer-format"])
+                    self.assertEqual(row["answerExtraction"]["source"], "json-fence")
+                    self.assertEqual(row["answerExtraction"]["candidateCount"], 1)
+                    self.assertEqual(row["finalFinishReason"], "stop")
+                    self.assertFalse(row["truncated"])
+
+    def test_tool_extraction_cannot_choose_an_answer_using_ground_truth(self):
+        answer = '{"sku":"SAMPLE","quantity":2,"totalCents":17}'
+        strict, value, meta = w.extract_tool_answer(answer)
+        self.assertTrue(strict)
+        self.assertEqual(value["sku"], "SAMPLE")
+        self.assertEqual(meta["source"], "whole-message")
+        cases = [
+            ('```json\n' + answer + '\n```\n```json\n{}\n```', "ambiguous"),
+            ('{}\n```json\n' + answer + '\n```', "ambiguous"),
+            ('```json\n{"sku":"FIRST","sku":"SECOND"}\n```', "invalid-json"),
+            ('```json\n{"value":NaN}\n```', "invalid-json"),
+            ('```json\n[1,2]\n```', "non-object"),
+            ('```python\n' + answer + '\n```', "invalid-json"),
+            ('prefix ' + answer, "invalid-json"),
+            (None, "missing")]
+        for content, status in cases:
+            with self.subTest(content=content):
+                strict, value, meta = w.extract_tool_answer(content)
+                self.assertFalse(strict)
+                self.assertIsNone(value)
+                self.assertEqual(meta["status"], status)
+        self.server.mode = "two-answers"
+        result = self.run_workload("tool-use", caseLimit=1)
+        self.assertFalse(result["attempts"][0]["semanticAnswerCorrect"])
+        self.assertIn("ambiguous-final-answer", result["attempts"][0]["failureReasons"])
+
+    def test_tool_finishes_and_invalid_calls_remain_diagnostic(self):
+        self.server.mode = "fenced-truncated"
+        result = self.run_workload("tool-use", caseLimit=1)
+        row = result["attempts"][0]
+        self.assertTrue(row["truncated"])
+        self.assertEqual(row["finalFinishReason"], "length")
+        self.assertIn("output-truncated", row["failureReasons"])
+        self.server.mode = "invalid-call"
+        result = self.run_workload("agentic", caseLimit=1)
+        row = result["attempts"][0]
+        self.assertEqual(row["status"], "invalid-tool-call")
+        self.assertIn("invalid-tool-call", row["failureReasons"])
+        self.assertEqual(row["toolCalls"], 0)
+
+    def test_unchanged_workloads_keep_protocol_one(self):
+        result = self.run_workload("reasoning", caseLimit=1)
+        self.assertEqual(result["protocolVersion"], "1")
 
     def test_model_code_has_no_general_execution(self):
         for expression in ["__import__('os').system('touch /tmp/forbidden')", "x.__class__", "[n for n in range(10)]", "10**10000000", "(lambda: 2)()", "x[0]"]:

@@ -33,6 +33,107 @@ JSON-schema API modes and separates first-pass semantics from repaired results.
 Code fixtures use a bounded arithmetic interpreter; general generated code is
 evaluated only by an explicitly configured upstream sandbox.
 
+### Versioned tool and agent diagnostics
+
+Tool selection and agent fixtures now use protocol **2**. Other native workload
+protocols remain **1**. The tool task prompt explicitly requires exactly one
+JSON object, without Markdown or explanations. The primary `task_success` score
+still requires the strict response contract, the correct answer, required tool
+use and the correct final fixture state. A successful HTTP response does not
+establish any of these outcomes.
+
+The report also retains five separately named measures:
+
+| Metric | Scope |
+| --- | --- |
+| `final_json_validity` | The whole final content is one JSON object |
+| `semantic_answer_accuracy` | The unambiguously extracted answer equals the expected fixture answer |
+| `semantic_task_success` | Extracted answer, required tool use and final fixture state are all correct; a secondary diagnostic |
+| `required_tool_use` | Every required fixture tool was used |
+| `final_state_accuracy` | The fixture ended in its expected state |
+
+For example, a correct object inside a JSON code fence can pass the semantic
+checks while failing strict format and the primary score. The failure reason
+then says `final-answer-format` rather than implying the tool workflow failed.
+Malformed tool calls, tool-budget exhaustion, ambiguous/wrong answers, incorrect
+state, transport errors and token-limit truncation have distinct diagnostics.
+Per-request finish reasons remain available even when response delivery succeeds.
+
+The secondary `whole-or-single-json-fence-v1` extractor never receives an expected
+answer. It accepts a whole-message JSON object or exactly one complete `json`
+fence, rejects duplicate keys and nonfinite values, and rejects other fences or
+JSON-like brackets/braces outside that fence. It does not choose among candidate
+answers using the ground truth, take the first/last braces, or remove arbitrary
+reasoning text. Raw messages stay in separately hashed private evidence.
+
+Existing protocol-1 records remain verifiable under their original rules.
+Historical strict failures are not silently rewritten as successes. Any offline
+diagnostic interpretation must identify its original artifacts and extraction
+version; it is not a new inference run or a protocol-2 score. These small public
+fixtures still do not establish broad real-world agent or coding capability.
+
+### Performance protocol 2: timing scope and coverage
+
+New performance results use protocol **2**. Client-effective prefill, client
+decode estimates, stream gaps and aggregate goodput keep their existing defined
+boundaries. Engine-supplied rates and rates derived from engine timings are now
+separate metrics:
+
+| Metric family | Protocol-2 interpretation |
+| --- | --- |
+| `p50_endpoint_reported_prefill_tokens_per_second` | An explicitly supplied `timings.prompt_per_second` rate; null when absent |
+| `p50_endpoint_reported_decode_tokens_per_second` | An explicitly supplied `timings.predicted_per_second` rate; null when absent |
+| `p50_endpoint_derived_prefill_tokens_per_second` | `prompt_n / (prompt_ms / 1000)` |
+| `p50_endpoint_derived_decode_tokens_per_second` | `decode_window_tokens / (predicted_ms / 1000)` when provided; otherwise `predicted_n / (predicted_ms / 1000)`, with the numerator scope recorded |
+
+An explicit rate is retained even when rounding or the engine's timing contract
+makes it differ from the derived value. A total completion count cannot silently
+replace an engine's declared decode-window count. These are reported engine
+observations; neither category establishes independent GPU timing. The protocol-1
+reducer keeps its original total-count calculation and labels for old records;
+comparison identity separates it from protocol 2.
+
+Every profile also reports actual endpoint-reported prompt-token minimum,
+median, maximum and sample count. Requested context targets are approximate
+text shapes and do not replace observed token lengths. Per-profile first output,
+first visible output, complete response latency and cached-token summaries
+exclude warmups and retain their own sample counts. The cache state remains
+unverified: shared prefixes do not by themselves prove a cache hit.
+
+Duration coverage is separate from successful request execution. The bounded
+soak retains its launch deadline and hard request cap. `cellResults[].coverage`
+marks a duration objective complete only after the full launch window; an early
+request-cap stop is `incomplete` / `request-cap-before-duration`. Its actual batch
+wall time includes any final request drain, with warmups excluded. A completed
+adapter can therefore contain an incomplete duration objective. Neither the UI
+nor a summary should describe that observation as a fulfilled sustained test.
+
+The default request cap stays at **128**. Performance protocol 2 accepts an
+explicit cap up to **512** for a single duration-based profile; request-count
+profiles retain their 128-attempt total bound. To budget a longer soak, review
+the expected request count, token usage and runtime, then compile a new frozen
+plan with, for example:
+
+```json
+{"settings":{"perf-soak":{"durationSeconds":120,"maxRequests":512}}}
+```
+
+This budget can support a longer measurement on faster endpoints, but even 512
+requests can finish before the target duration. The same incomplete-coverage
+rule applies whenever the request cap ends the launch window. No retry or
+automatic cap increase is implied.
+
+Above 128 measured requests, protocol-2 results retain all observations in
+`attemptTable` (`performance-attempt-table-v1`) and use an empty `attempts` array.
+The table stores a row count, canonical varying `fields`, shared `constants`
+and positional `rows`, including warmups and every raw evidence ordinal. Native
+timing fields are flattened; only deterministically recomputable rates and
+scope labels are omitted. The public verifier reconstructs every observation
+before checking timing, concurrency, schedule, metric and denominator rules.
+Full request/response JSONL stays local. The 240 KiB adapter summary and 256 KiB
+publication bounds remain enforced; protocol 1 keeps its original 128-attempt
+limit and evidence interpretation.
+
 [Upstream integrations](benchmark-upstream.md) declare installed versions, task
 definitions, data access, environments and scoring stages. A missing dependency
 produces a **blocked** cell and a concrete requirement. Unsupported tasks never

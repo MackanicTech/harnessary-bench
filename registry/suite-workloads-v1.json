@@ -1,6 +1,14 @@
 {
   "id": "harnessary-application-workloads",
   "protocolVersion": "1",
+  "protocolOverrides": {"tool-use":"2","agentic":"2"},
+  "toolAnswerProtocol": {
+    "version":"2",
+    "primaryScore":"strict-json-and-fixture-state",
+    "answerExtractionPolicy":"whole-or-single-json-fence-v1",
+    "scope":"The primary score still requires a JSON-only final response and the correct fixture workflow. Semantic answer, required tool use, final state, formatting and truncation are separate diagnostics. A secondary extraction never upgrades a protocol-v1 result.",
+    "finalAnswerInstruction":"Return exactly one JSON object with sku, quantity and totalCents, and nothing else. Do not include Markdown fences or explanations."
+  },
   "source": "runner/suite_workloads.py",
   "description": "Original bounded deterministic workloads. These are not official third-party benchmark scores.",
   "workloads": [

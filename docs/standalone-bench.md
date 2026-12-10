@@ -1,7 +1,7 @@
 # Harnessary Bench: local execution, monitoring and recovery
 
-Harnessary Bench 0.3.0 packages the existing Python benchmark core as a standalone
-command. Portable kit 3.0.0 also includes the local supervisor. No account is
+Harnessary Bench 0.4.0 packages the existing Python benchmark core as a standalone
+command. Portable kit 3.1.0 also includes the local supervisor. No account is
 needed to prepare, execute, monitor, diagnose, or retain results. Uploads remain
 an independent, explicit action.
 
@@ -16,7 +16,7 @@ button includes the exact artifact URL and checksum for its deployed release.
 ```sh
 python3 -m venv .harnessary-cli
 . .harnessary-cli/bin/activate
-python -m pip install --no-deps ./harnessary-0.3.0-py3-none-any.whl
+python -m pip install --no-deps ./harnessary-0.4.0-py3-none-any.whl
 harnessary --version
 ```
 
@@ -45,8 +45,12 @@ harnessary prepare
 harnessary prepare --execute
 harnessary doctor
 harnessary plan --output suite-plan.json
-harnessary run --preset standard
+harnessary run --plan suite-plan.json
 ```
+
+Launch the exact reviewed plan with `--plan`. Using `run --preset` is still
+supported when intentionally compiling a fresh plan, but it is a different
+operation from launching the file you just inspected.
 
 `prepare` previews exactly which environments will be created. `--execute`
 authorizes those dependency installations and selected dataset preparation.
@@ -239,7 +243,7 @@ model responses; review them separately from normalized public records.
 After preparing datasets, environments and a local model server:
 
 ```sh
-harnessary run --preset standard --offline
+harnessary run --plan suite-plan.json --offline
 ```
 
 Offline mode persists across resume, selects prepared Hugging Face/evaluation
@@ -268,3 +272,50 @@ not RTX 5090 performance or upstream leaderboard qualification. Windows/WSL
 paths are implemented, but a Linux test container does not establish a native
 Windows hardware qualification. Run a small reviewed pilot on the target host
 before committing to a multi-hour full evaluation.
+
+## Reprocess a finished evaluation and prepare a contribution
+
+If a native evaluator finished but its aggregate could not be imported, use
+artifact reprocessing rather than resuming generation:
+
+```sh
+harnessary reprocess --run-dir ORIGINAL_RUN --output-dir recovered
+harnessary export-submission --run-dir ORIGINAL_RUN --reprocessed-dir recovered --output-dir contribution-review
+```
+
+The original plan, receipt, aggregate bytes and execution timings remain intact.
+The new directory identifies the original executed code and the current
+normalizer separately. `--cell CELL_ID` can select a specific retained lm-eval
+cell; repeat it for multiple selections. Other adapters keep their existing
+resume/scoring paths. This operation cannot create missing answers or missing
+upstream scores.
+
+For an exported diagnostics folder, pass `--diagnostics-manifest manifest.json`
+and explicitly add `--allow-redacted` if any input was redacted. Such results
+are diagnostic derivatives. Contribution recovery requires the original files.
+
+Without recovery, prepare existing completed results directly:
+
+```sh
+harnessary export-submission --run-dir ORIGINAL_RUN --output-dir contribution-review
+harnessary export-diagnostics --run-dir ORIGINAL_RUN --output diagnostics.zip
+```
+
+Contribution batches contain at most ten records, with a manifest retaining
+all selected outcomes. Review a batch at `/submit#sub-prepare` or preview it
+with `harnessary submit batch-001.json`. Upload remains a separate explicit
+action. The portable kit supports both export commands without an account.
+
+Diagnostics exports include retained reports, aggregates and traces with
+original/exported checksums and recognized credential redaction. They exclude
+checkpoint databases, binaries and environment files. The ZIP can contain
+private prompts, answers, paths and dataset content: review before sharing.
+Use a new destination outside the original run. Save and stop an active run
+before exporting a consistent snapshot.
+
+For a duration test that stops at its request cap, protocol 2 supports an
+explicit `settings.perf-soak.maxRequests` of up to 512 measured requests. The
+default is still 128. Review the token and time budget, compile a new plan, and
+run it separately. Large runs retain compact canonical observations in the
+contribution record and the full JSONL locally. Coverage remains incomplete if
+the new cap is reached before the duration window.

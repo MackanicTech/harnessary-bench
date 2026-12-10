@@ -7,9 +7,9 @@ revision, recipe, or measurement protocol recorded with a result.
 
 ## Initial public versions
 
-The current standalone release is Python/CLI **0.3.0**, portable kit **3.0.0**,
-and public JavaScript core **0.2.0**. See
-[the standalone release notes](release-0.3.0.md). The initial versions below
+The current standalone release is Python/CLI **0.4.0**, portable kit **3.1.0**,
+and public JavaScript core **0.3.0**. See
+[the standalone release notes](release-0.4.0.md). The initial versions below
 remain historical identities and their prior downloads are retained.
 
 | Distribution | Version | Build / use |

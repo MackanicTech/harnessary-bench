@@ -423,7 +423,7 @@ def normalized_run(plan, cell, result):
     # The complete adapter report stays local. Operational argv, interpreter,
     # checkout/output paths and provider configuration are not publication data.
     public_fields = ("schemaVersion", "kind", "benchmarkId", "protocolVersion", "startedAt", "finishedAt",
-                     "settings", "metrics", "attempts", "artifacts", "status", "cellResults", "evidenceSummary")
+                     "settings", "metrics", "attempts", "attemptTable", "artifacts", "status", "cellResults", "evidenceSummary")
     retained = {key: copy.deepcopy(result[key]) for key in public_fields if key in result}
     evidence = {"format": "benchmark-suite-v1", "planSha256": digest(plan), "recipeSha256": digest(config["stack"]),
                 "cellId": cell["id"], "repeat": cell["repeat"], "benchmarkId": cell["benchmarkId"],
@@ -435,12 +435,72 @@ def normalized_run(plan, cell, result):
         reference=source_reference(archive_identity())
     run = {"schemaVersion": 1, "recordedAt": result["finishedAt"], "stack": stack,
            "benchmark": {"id": "harnessary-suite/"+cell["benchmarkId"], "version": str(result.get("protocolVersion", "1")),
-                         "protocol": "controlled-stack", "taskSet": cell["benchmarkId"]+"-v1",
+                         "protocol": "controlled-stack", "taskSet": cell["benchmarkId"]+"-v"+str(result.get("protocolVersion", "1")),
                          "constraints": constraints},
            "metrics": result["metrics"], "source": {"kind": "runner", "reference": reference}, "evidence": evidence}
     if len(canonical(run)) > 256*1024:
         raise ValueError("Result exceeds bounded publication record; reduce explicit cell size")
     return run
+
+
+def adapter_outcomes(result=None, state="unknown"):
+    """Explain recorded stages without calling a failed import a failed evaluation."""
+    result = result if isinstance(result, dict) else {}
+    stages = {"execution": "unknown", "scoring": "unknown", "import": "unknown"}
+    recovery = None
+    if state == "blocked":
+        stages["execution"] = "blocked"
+        recovery = {"action": "resolve-access", "detail": "Resolve the recorded prerequisites, then compile and review a new plan."}
+    elif state == "complete":
+        stages = dict.fromkeys(stages, "complete")
+    else:
+        receipts = result.get("stages", [])
+        receipts = receipts if isinstance(receipts, list) else []
+        scoring_stages = {"evaluate", "official-verifier", "sandboxed-grading", "sandboxed-scoring-only", "agent-and-verifier", "agent-and-simulator"}
+        completed = (bool(receipts) and all(isinstance(r, dict) and r.get("status") == "completed" and r.get("exitCode") == 0 for r in receipts)
+                     and any(r.get("name") in scoring_stages for r in receipts))
+        if completed or result.get("status") == "completed":
+            stages.update(execution="complete", scoring="complete", **{"import": "failed"})
+            is_lm = result.get("settings", {}).get("driver") == "lm-eval"
+            recovery = {"action": "reprocess" if is_lm else "inspect", "detail": "The evaluator completed. " + ("Reprocess the retained aggregate into a new directory; no model requests are needed." if is_lm else "Inspect the retained artifact and import error before deciding whether any execution is needed.")}
+        elif receipts:
+            failed = next((r for r in receipts if isinstance(r, dict) and r.get("status") != "completed"), {})
+            name = str(failed.get("name", ""))
+            generated = any(isinstance(r, dict) and r.get("name") == "generate" and r.get("status") == "completed" and r.get("exitCode") == 0 for r in receipts)
+            scoring = name in {"official-verifier", "sandboxed-grading", "sandboxed-scoring-only"} or name == "evaluate" and generated
+            if failed:
+                stages.update(execution="complete" if scoring else "failed", scoring="failed" if scoring else "unknown")
+            elif generated:
+                stages["execution"] = "complete"
+        if recovery is None and state in ("interrupted", "cancelled", "pending"):
+            recovery = {"action": "resume", "detail": "Continue the retained run with its original runner release and frozen plan."}
+        elif recovery is None and state in ("failed", "timed-out"):
+            recovery = {"action": "inspect", "detail": "Inspect the recorded failure and remaining active-time budget before explicitly retrying."}
+    return {"stages": stages, **({"recovery": recovery} if recovery else {})}
+
+
+def result_details(row, result):
+    """Add optional report projections; original receipts and scores stay intact."""
+    details = adapter_outcomes(result, row.get("state", "unknown"))
+    recorded = row.get("stages") if isinstance(row.get("stages"), dict) else {}
+    for stage, value in details["stages"].items():
+        if value == "unknown" and recorded.get(stage) in ("complete", "failed", "blocked"):
+            details["stages"][stage] = recorded[stage]
+    if row.get("recovery") and any(value in ("complete", "failed", "blocked") for value in recorded.values()):
+        details["recovery"] = row["recovery"]
+    row.update(details)
+    if isinstance(result, dict):
+        if isinstance(result.get("error"), str) and result["error"]:
+            row["issues"] = list(dict.fromkeys([*row.get("issues", []), result["error"][:1000]]))
+        if result.get("kind") == "performance" and isinstance(result.get("cellResults"), list):
+            row["performance"] = {"profiles": copy.deepcopy(result["cellResults"])}
+            incomplete = [p for p in result["cellResults"] if isinstance(p, dict) and p.get("coverage", {}).get("state") == "incomplete"]
+            if incomplete:
+                row["coverageState"] = "incomplete"
+                row["warnings"] = ["Execution completed, but the requested duration was not fully covered. Review observed duration, stop reason and request budget."]
+            elif all(isinstance(p, dict) and p.get("coverage", {}).get("state") == "complete" for p in result["cellResults"]) and result["cellResults"]:
+                row["coverageState"] = "complete"
+    return row
 
 
 def execute_cell(plan_path, cell_id, output_dir):
@@ -471,8 +531,19 @@ def execute_cell(plan_path, cell_id, output_dir):
             artifact["path"] = "upstream/" + artifact["path"]
     write_json(dest/"adapter-result.json", result)
     if result.get("status") in ("failed", "timed-out"):
-        raise ValueError("Upstream execution did not complete; retained adapter report contains stage outcomes")
-    write_json(dest/"run.json", normalized_run(plan, cell, result))
+        details = adapter_outcomes(result, "failed")
+        phase = "import" if details["stages"]["import"] == "failed" else "scoring" if details["stages"]["scoring"] == "failed" else "execution"
+        message = result.get("error") or "Recorded upstream " + phase + " did not complete"
+        write_json(dest/"adapter-error.json", {"state": "failed", "reason": phase+"-failed", "phase": phase, "issues": [message], **details})
+        raise ValueError("Benchmark " + phase + " failed; " + message)
+    try:
+        write_json(dest/"run.json", normalized_run(plan, cell, result))
+    except (ValueError, OSError) as error:
+        details = adapter_outcomes(result, "complete")
+        details["stages"]["import"] = "failed"
+        details["recovery"] = {"action": "inspect", "detail": "The adapter completed, but the normalized result could not be saved. Inspect the retained adapter report and import error before retrying."}
+        write_json(dest/"adapter-error.json", {"state": "failed", "reason": "import-failed", "phase": "import", "issues": [str(error)[:1000]], **details})
+        raise
 
 
 def child_command(snapshot, cell_id, dest):
@@ -535,7 +606,12 @@ def suite_status(dest):
                 raise ValueError("Receipt does not match frozen plan")
             row.update(retained)
             if row["state"] == "complete":
-                raw = (folder/"run.json").read_bytes()
+                from bench_checkpoint import reject_symlinks
+                reject_symlinks(folder/"run.json", dest)
+                with (folder/"run.json").open("rb") as stream:
+                    raw = stream.read(256*1024+1)
+                if len(raw) > 256*1024:
+                    raise ValueError("Completed result exceeds the bounded contribution size")
                 if hashlib.sha256(raw).hexdigest() != row["runSha256"]:
                     raise ValueError("Completed run changed: "+cell["id"])
                 run = json.loads(raw)
@@ -543,8 +619,19 @@ def suite_status(dest):
                 row["benchmark"] = run["benchmark"]
                 row["protocolSha256"] = digest(run["benchmark"])
                 row["resultPath"] = cell["id"]+"/run.json"
+                result_details(row, run.get("evidence", {}).get("result", {}))
+            else:
+                # Managed runs retain results in immutable attempt folders;
+                # legacy suite runs keep them beside the cell receipt.
+                adapter = folder/"adapter-result.json"
+                if not adapter.is_file() and type(row.get("attemptCount")) is int and 0 < row["attemptCount"] <= 100000:
+                    adapter = folder/"attempts"/str(row["attemptCount"]).zfill(4)/"adapter-result.json"
+                from bench_checkpoint import reject_symlinks
+                reject_symlinks(adapter, dest)
+                result_details(row, read_json(adapter, 64*1024*1024) if adapter.is_file() else None)
         else:
             row["state"] = "interrupted" if folder.exists() else "pending"
+            result_details(row, None)
         rows.append(row)
     pending = [r for r in rows if r["state"] == "pending"]
     frozen_cells = {cell["id"]: cell for cell in plan["cells"]}
@@ -575,7 +662,8 @@ def suite_status(dest):
                                   "complete": not unknown_ids, "unknownIds": unknown_ids,
                                   "completionUnknownIds": sorted({r["benchmarkId"] for r in pending if (r["benchmarkId"],r["recipeId"]) in observed and (r["benchmarkId"],r["recipeId"]) not in completed}),
                                   "cacheState": "unknown-after-resume", "intervalKind": "rough-scenario-range"},
-            "note": "This report retains every selected cell. Failed, blocked and interrupted cells are not silently retried. Child run.json records can be reviewed and submitted individually or with the installed CLI."}
+            "coverage": {"incompleteCellIds": [r["cellId"] for r in rows if r.get("coverageState") == "incomplete"]},
+            "note": "This report retains every selected cell. Execution completion does not imply complete duration coverage. Failed, blocked and interrupted cells are not silently retried. Use export-submission to prepare bounded local batches for review; no upload occurs."}
 
 
 def write_report(dest):
@@ -595,6 +683,12 @@ def write_report(dest):
             lines.append("")
         elif row.get("issues"):
             lines += ["### "+row["cellId"], "", *["- "+str(issue) for issue in row["issues"]], ""]
+        if row.get("stages"):
+            lines += ["Stages: " + "; ".join(key + "=" + value for key, value in row["stages"].items()), ""]
+        if row.get("recovery"):
+            lines += ["Next action: " + row["recovery"]["detail"], ""]
+        for warning in row.get("warnings", []):
+            lines += ["Coverage: " + warning, ""]
     lines += ["## Remaining work", "", report["note"],
               "", "Estimated known remaining work: "+str(round(report["remainingEstimate"]["seconds"]))+" seconds. Unknown stages: "+(", ".join(report["remainingEstimate"]["unknownIds"]) or "none")+". Setup/downloads not represented by explicit assumptions remain unknown.",
               "A timed-out cell is capped observed runtime, not a measured successful completion. A resumed plan does not imply that the server retained its cache.", ""]

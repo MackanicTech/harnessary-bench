@@ -61,8 +61,14 @@ class Handler(BaseHTTPRequestHandler):
                          "prompt_tokens_details": {"cached_tokens": 100 if "-shared-" in request["messages"][1]["content"] else 0}}
                 if mode != "unknown-reasoning":
                     usage["completion_tokens_details"] = {"reasoning_tokens": reason}
-                emit({"choices": [], "usage": usage,
-                      "timings": {"prompt_n": prompt, "prompt_ms": 50, "predicted_n": 12 + reason, "predicted_ms": 40}})
+                timing = {"prompt_n": prompt, "prompt_ms": 50, "predicted_n": 12 + reason, "predicted_ms": 40}
+                if mode in ("native-rate-window", "window-without-rate"):
+                    timing["decode_window_tokens"] = 8
+                if mode == "native-rate-window":
+                    timing.update(predicted_per_second=199.5, prompt_per_second=1337)
+                if mode == "native-rate-only":
+                    timing = {"predicted_per_second": 125.5}
+                emit({"choices": [], "usage": usage, "timings": timing})
             if mode != "no-done":
                 emit("[DONE]")
         except (BrokenPipeError, ConnectionResetError):
@@ -112,7 +118,8 @@ class SuitePerformanceTest(unittest.TestCase):
         self.assertEqual(metrics["response_success"]["value"], 100)
         self.assertGreater(metrics["decode_tokens_per_second"]["value"], 0)
         self.assertGreater(metrics["effective_prefill_tokens_per_second"]["value"], 0)
-        self.assertEqual(metrics["p50_endpoint_reported_decode_tokens_per_second"]["value"], 300)
+        self.assertIsNone(metrics["p50_endpoint_reported_decode_tokens_per_second"]["value"])
+        self.assertEqual(metrics["p50_endpoint_derived_decode_tokens_per_second"]["value"], 300)
         self.assertEqual(metrics["response_success"]["sampleSize"], 2)
         self.assertIn("not native", metrics["decode_tokens_per_second"]["method"])
         artifact = result["artifacts"][0]
@@ -121,6 +128,39 @@ class SuitePerformanceTest(unittest.TestCase):
         lines = [json.loads(line) for line in raw.splitlines()]
         self.assertEqual(lines[-1]["type"], "cell-summaries")
         self.assertEqual(lines[-1]["cells"], result["cellResults"])
+        self.assertEqual(result["protocolVersion"], "2")
+        self.assertEqual(measured[0]["endpointDecodeTokenScope"], "declared-completion-total")
+
+    def test_explicit_native_rate_and_window_keep_distinct_meanings(self):
+        self.server.mode = "native-rate-window"
+        result = self.run_profile(requests=1)
+        row = result["attempts"][0]
+        self.assertEqual(row["endpointTimings"]["completionTokens"], 12)
+        self.assertEqual(row["endpointTimings"]["decodeWindowTokens"], 8)
+        self.assertEqual(row["endpointReportedDecodeTokensPerSecond"], 199.5)
+        self.assertEqual(row["endpointDerivedDecodeTokensPerSecond"], 200)
+        self.assertEqual(row["endpointReportedPrefillTokensPerSecond"], 1337)
+        self.assertNotEqual(row["endpointDerivedPrefillTokensPerSecond"], 1337)
+        self.assertEqual(row["endpointDecodeTokenScope"], "declared-decode-window")
+        metrics = {m["id"]: m for m in result["metrics"]}
+        self.assertEqual(metrics["p50_endpoint_reported_decode_tokens_per_second"]["value"], 199.5)
+        self.assertIn("verbatim", metrics["p50_endpoint_reported_decode_tokens_per_second"]["method"])
+
+    def test_native_rate_can_be_reported_without_inventing_counts_or_window(self):
+        self.server.mode = "native-rate-only"
+        result = self.run_profile(requests=1)
+        row = result["attempts"][0]
+        self.assertEqual(row["endpointReportedDecodeTokensPerSecond"], 125.5)
+        self.assertIsNone(row["endpointDerivedDecodeTokensPerSecond"])
+        self.assertIsNone(row["endpointTimings"]["decodeWindowTokens"])
+        self.assertIsNone(row["endpointDecodeTokenScope"])
+
+    def test_window_without_explicit_rate_is_only_a_derived_observation(self):
+        self.server.mode = "window-without-rate"
+        result = self.run_profile(requests=1)
+        row = result["attempts"][0]
+        self.assertIsNone(row["endpointReportedDecodeTokensPerSecond"])
+        self.assertEqual(row["endpointDerivedDecodeTokensPerSecond"], 200)
 
     def test_every_profile_compiles_and_retains_cell_identity(self):
         for benchmark in p.SUPPORTED_PERFORMANCE_IDS:
@@ -177,7 +217,8 @@ class SuitePerformanceTest(unittest.TestCase):
         row = result["attempts"][0]
         self.assertIsNone(row["decodeTokensPerSecond"])
         self.assertEqual(row["decodeUnavailableReason"], "reasoning-token-accounting-unknown")
-        self.assertIsNotNone(row["endpointReportedDecodeTokensPerSecond"])
+        self.assertIsNone(row["endpointReportedDecodeTokensPerSecond"])
+        self.assertIsNotNone(row["endpointDerivedDecodeTokensPerSecond"])
 
     def test_inconsistent_exposed_reasoning_usage_has_no_decode_estimate(self):
         self.server.mode = "exposed-zero"
@@ -213,6 +254,65 @@ class SuitePerformanceTest(unittest.TestCase):
         self.assertGreater(len(result["attempts"]), 0)
         self.assertEqual(result["cellResults"][0]["stopReason"], "duration-deadline")
         self.assertGreaterEqual(result["cellResults"][0]["batchWallSeconds"], .1)
+        self.assertEqual(result["cellResults"][0]["coverage"]["state"], "complete")
+        self.assertEqual(result["cellResults"][0]["coverage"]["reason"], "duration-window-completed")
+
+    def test_early_request_cap_does_not_claim_duration_target_completed(self):
+        result = self.run_profile("perf-soak", durationSeconds=120, maxRequests=2)
+        cell = result["cellResults"][0]
+        self.assertEqual(cell["coverage"]["state"], "incomplete")
+        self.assertEqual(cell["coverage"]["targetSeconds"], 120)
+        self.assertEqual(cell["coverage"]["observedSeconds"], cell["batchWallSeconds"])
+        self.assertEqual(cell["coverage"]["reason"], "request-cap-before-duration")
+        self.assertLess(cell["coverage"]["observedSeconds"], 120)
+
+    def test_cell_summaries_use_actual_lengths_and_exclude_warmups(self):
+        result = self.run_profile("perf-cache", requests=2, warmups=1)
+        for cell in result["cellResults"]:
+            self.assertEqual(cell["observedPromptTokens"]["sampleSize"], 2)
+            self.assertEqual(cell["observedPromptTokens"]["missingCount"], 0)
+            self.assertGreater(cell["observedPromptTokens"]["min"], cell["contextTargets"][0])
+            self.assertEqual(cell["observations"]["sampleCounts"]["requestLatency"], 2)
+            self.assertGreater(cell["observations"]["p50RequestLatencyMs"], cell["observations"]["p50FirstVisibleMs"])
+        self.assertEqual(result["cellResults"][1]["observations"]["p50CachedPromptTokens"], 100)
+
+    def test_maximum_request_budget_still_fits_bounded_result(self):
+        result = self.run_profile("perf-soak", durationSeconds=120, maxRequests=128, concurrency=[8], warmups=1)
+        self.assertEqual(len(result["attempts"]), 129)
+        self.assertNotIn("attemptTable", result)
+        self.assertLess(len(p.canonical(result).encode()), 240 * 1024)
+        self.assertEqual(result["cellResults"][0]["coverage"]["state"], "incomplete")
+
+    def test_reviewed_extended_duration_budget_retains_all_observations(self):
+        self.server.mode = "native-rate-window"
+        result = self.run_profile("perf-soak", durationSeconds=120, maxRequests=512, concurrency=[8], warmups=4)
+        self.assertEqual(result["attempts"], [])
+        table = result["attemptTable"]
+        self.assertEqual(table["format"], "performance-attempt-table-v1")
+        self.assertEqual(table["count"], 516)
+        self.assertEqual(len(table["rows"]), 516)
+        self.assertLess(len(p.canonical(result).encode()), 240 * 1024)
+        metrics = {m["id"]: m for m in result["metrics"]}
+        self.assertEqual(metrics["response_success"]["sampleSize"], 512)
+        self.assertEqual(metrics["warmup_success"]["sampleSize"], 4)
+        self.assertEqual(metrics["p50_endpoint_reported_decode_tokens_per_second"]["value"], 199.5)
+        self.assertEqual(metrics["p50_endpoint_derived_decode_tokens_per_second"]["value"], 200)
+        self.assertEqual(result["cellResults"][0]["coverage"]["state"], "incomplete")
+        artifact = result["artifacts"][0]
+        lines = [json.loads(line) for line in (Path(self.temp.name) / "perf-soak" / artifact["path"]).read_text().splitlines()]
+        streams = [line for line in lines if line["type"] == "stream"]
+        self.assertEqual(len(streams), 516)
+        self.assertTrue(all("request" in line and "events" in line for line in streams))
+        self.assertNotIn("request", table["constants"])
+        self.assertNotIn("events", table["fields"])
+
+    def test_extended_budget_is_explicit_duration_only_and_bounded(self):
+        self.assertEqual(p.profile_settings("perf-soak", {})["maxRequests"], 128)
+        self.assertEqual(p.profile_settings("perf-soak", {"maxRequests": 512})["maxRequests"], 512)
+        for bid, settings in [("perf-soak", {"maxRequests": 513}), ("perf-soak", {"durationSeconds": None, "maxRequests": 129}),
+                              ("perf-decode", {"maxRequests": 512})]:
+            with self.subTest(benchmark=bid, settings=settings), self.assertRaises(ValueError):
+                p.profile_settings(bid, settings)
 
     def test_recipe_options_and_cell_bounds(self):
         result = self.run_profile(requests=1, temperature=.3, topP=.8, seed=17, reasoningEffort="none", engineBatch=64)

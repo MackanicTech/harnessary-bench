@@ -90,7 +90,7 @@ def run_eval(args,c):
         q=enqueue([load(output,256*1024)],c.url);print("Private queue item "+q,file=sys.stderr,flush=True)
         if not args.queue:print_receipts(c,sync_one(q,c))
 def build_parser():
-    p=argparse.ArgumentParser(prog="harnessary",description=__doc__,epilog="Local Bench commands: init, doctor, prepare, plan, run --preset standard, monitor, status --json, pause, stop, resume, score, diagnose, calibrate, dashboard, history. Each accepts --help. Use status --remote for hosted submission status.");p.add_argument("--version",action="version",version="harnessary 0.3.0")
+    p=argparse.ArgumentParser(prog="harnessary",description=__doc__,epilog="Local Bench commands: init, doctor, prepare, plan, run --preset standard, monitor, status --json, pause, stop, resume, score, diagnose, calibrate, dashboard, history, reprocess, export-diagnostics, export-submission. Each accepts --help. Use status --remote for hosted submission status.");p.add_argument("--version",action="version",version="harnessary 0.4.0")
     s=p.add_subparsers(dest="command",required=True)
     x=s.add_parser("login");add_origin(x);x.add_argument("--label",default="Harnessary CLI");x.add_argument("--no-browser",action="store_true");x.add_argument("--show-token",action="store_true",help="Display token in interactive terminal instead of storing in OS keyring")
     for cmd in ("whoami","logout","status","benchmarks","sync","queue"):
@@ -107,7 +107,7 @@ def build_parser():
     return p
 def main(argv=None):
     argv=list(sys.argv[1:] if argv is None else argv)
-    local_commands={"init","doctor","prepare","plan","monitor","pause","stop","resume","score","diagnose","dashboard","calibrate","history","_worker"}
+    local_commands={"init","doctor","prepare","plan","monitor","pause","stop","resume","score","diagnose","dashboard","calibrate","history","reprocess","export-diagnostics","export-submission","_worker"}
     is_local=bool(argv) and (argv[0] in local_commands or argv[0]=="run" and "--benchmark" not in argv or argv[0]=="status" and "--remote" not in argv)
     if is_local:
         # Load only the installed runner (or this checkout), never cwd modules.
