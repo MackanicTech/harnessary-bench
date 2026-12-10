@@ -861,19 +861,69 @@ def _only_file(root, pattern, predicate=None):
     return paths[0]
 
 
+LM_EVAL_NORMALIZATION_VERSION = "lm-eval-aggregate-v2"
+_LM_RESULT_METADATA = frozenset(("name", "alias", "sample_len", "sample_count"))
+
+
+def _lm_version(value):
+    if not (_number(value) or isinstance(value, str) and 0 < len(value) <= 128):
+        raise ValueError("Invalid upstream task version")
+    return value
+
+
+def _lm_metadata(task, values, documents):
+    """Validate native result metadata without treating counts as scores."""
+    if not isinstance(values, dict) or any(not isinstance(key, str) for key in values):
+        raise ValueError("Invalid upstream task result")
+    if "name" in values and values["name"] != task:
+        raise ValueError("Upstream result name differs from its task identity")
+    if "alias" in values and (not isinstance(values["alias"], str) or len(values["alias"]) > 500):
+        raise ValueError("Invalid upstream task alias")
+    if "sample_len" in values and _integer(values["sample_len"], "sample_len", 1, 10000000) != documents:
+        raise ValueError("Upstream sample_len differs from document coverage")
+    counts = values.get("sample_count", {})
+    if not isinstance(counts, dict):
+        raise ValueError("Invalid upstream per-metric sample_count")
+    for key, count in counts.items():
+        if not isinstance(key, str) or key not in values or key in _LM_RESULT_METADATA or "_stderr" in key:
+            raise ValueError("Upstream sample_count references an unknown score")
+        _integer(count, "metric sample count", 1, 100000000)
+    return {key: copy.deepcopy(value) for key, value in values.items() if key in _LM_RESULT_METADATA}
+
+
 def parse_lm_eval(report, tasks, variant="full", limit=None):
-    """Preserve native score units and task versions; check reported coverage."""
+    """Normalize the pinned native aggregate without changing native scores.
+
+    Document coverage and metric denominators are separate: instruction-level
+    IFEval scores do not acquire a prompt-count denominator. Native group scores
+    are preserved, never reconstructed from an unweighted mean of leaf scores.
+    """
     if not isinstance(report, dict) or not isinstance(report.get("results"), dict) or not isinstance(report.get("versions"), dict):
         raise ValueError("Expected upstream lm-eval results and versions")
+    if report.get("lm_eval_version", SPEC["frameworks"]["lm-eval"]["version"]) != SPEC["frameworks"]["lm-eval"]["version"]:
+        raise ValueError("Unsupported upstream lm-eval aggregate version")
+    if not isinstance(tasks, list) or not tasks or len(tasks) > 256 or any(not isinstance(task, str) or not _LABEL.fullmatch(task) for task in tasks) or len(set(tasks)) != len(tasks):
+        raise ValueError("Expected bounded unique upstream task identities")
+    if variant not in ("full", "diagnostic"):
+        raise ValueError("Unknown upstream aggregate scope")
+    if variant == "diagnostic":
+        _integer(limit, "diagnostic limit", 1, 10000000)
     config = report.get("config") or {}
+    if not isinstance(config, dict):
+        raise ValueError("Invalid upstream evaluation configuration")
     recorded_limit = config.get("limit")
     if variant == "full" and recorded_limit is not None:
         raise ValueError("Upstream report applies a limit to a requested full run")
-    if variant == "diagnostic" and recorded_limit != limit:
+    if variant == "diagnostic" and (not _number(recorded_limit) or recorded_limit != limit):
         raise ValueError("Upstream report does not match the diagnostic limit")
     samples = report.get("n-samples") or {}
     group_map = report.get("group_subtasks") or {}
+    groups = report.get("groups") or {}
+    configs = report.get("configs") or {}
+    if any(not isinstance(value, dict) for value in (samples, group_map, groups, configs)):
+        raise ValueError("Invalid upstream task coverage or group metadata")
     expected_leaves = set()
+    selected_groups = set()
 
     def leaves(name, seen=None):
         seen = set() if seen is None else seen
@@ -881,19 +931,70 @@ def parse_lm_eval(report, tasks, variant="full", limit=None):
             raise ValueError("Cyclic upstream task group")
         children = group_map.get(name)
         if children:
-            if not isinstance(children, list):
+            if not isinstance(children, list) or len(children) > 512 or any(not isinstance(child, str) or not _LABEL.fullmatch(child) for child in children) or len(set(children)) != len(children):
                 raise ValueError("Invalid upstream task group")
+            selected_groups.add(name)
             out = set()
             for child in children:
-                out |= leaves(child, seen | {name})
+                nested = leaves(child, seen | {name})
+                if out & nested:
+                    raise ValueError("Upstream task group repeats a leaf task")
+                out |= nested
             return out
+        if children is not None and children != []:
+            raise ValueError("Invalid upstream task group")
         return {name}
 
     for task in tasks:
         expected_leaves |= leaves(task)
     if any(task not in report["results"] for task in expected_leaves):
         raise ValueError("Upstream report is missing a requested task or group")
-    metrics, coverage, versions = [], {}, {}
+    metrics, coverage, versions, metadata, denominators, group_coverage = [], {}, {}, {}, {}, {}
+
+    def append_metrics(task, values, documents, group=False):
+        metadata[task] = _lm_metadata(task, values, documents)
+        task_config = configs.get(task, {})
+        if not isinstance(task_config, dict) or "task" in task_config and task_config["task"] != task:
+            raise ValueError("Upstream configuration task identity differs")
+        declared = task_config.get("metric_list")
+        if declared is not None:
+            if not isinstance(declared, list) or any(not isinstance(row, dict) or not isinstance(row.get("metric"), str) for row in declared):
+                raise ValueError("Invalid upstream declared metric list")
+            declared = {row["metric"] for row in declared}
+        found = 0
+        for key, value in sorted(values.items()):
+            if key in _LM_RESULT_METADATA:
+                continue
+            if len(key) > 160 or not re.fullmatch(r"[A-Za-z0-9_@., /+\-]+", key):
+                raise ValueError("Invalid upstream metric name")
+            metric_name, separator, metric_filter = key.partition(",")
+            score_name = metric_name.removesuffix("_stderr")
+            if declared is not None and score_name not in declared:
+                raise ValueError("Upstream metric is absent from the task definition")
+            if value in (None, "N/A", "nan"):
+                value = None
+            if value is not None and not _number(value):
+                raise ValueError("Invalid upstream metric value")
+            score_key = score_name + (separator + metric_filter if separator else "")
+            instruction_score = score_name.startswith("inst_level_")
+            count = values.get("sample_count", {}).get(score_key)
+            if count is not None and not instruction_score and count != documents:
+                raise ValueError("Upstream " + ("group " if group else "") + "metric count differs from document coverage")
+            if count is None and not instruction_score:
+                count = documents
+            identifier = task + "/" + key
+            denominators[identifier] = {"unit": "instructions" if instruction_score else "documents", "count": count,
+                                       "documentCount": documents, "source": "native sample_count" if score_key in values.get("sample_count", {}) else "unknown" if instruction_score else "validated document coverage"}
+            method = "lm-eval reported aggregate; exact task/version and sample coverage retained"
+            if group:
+                method = "lm-eval reported native group aggregate; exact task/version and metric sample coverage retained"
+            if instruction_score:
+                method = "lm-eval reported instruction-level aggregate; instruction denominator " + ("reported" if count is not None else "unavailable") + "; document coverage retained separately"
+            metrics.append(_metric(identifier, value, "native score", method, count))
+            found += 1
+        if not found:
+            raise ValueError("Upstream task result has no metrics")
+
     for task in sorted(expected_leaves):
         values = report["results"][task]
         counts = samples.get(task)
@@ -907,24 +1008,34 @@ def parse_lm_eval(report, tasks, variant="full", limit=None):
             raise ValueError("Upstream task coverage differs from the selected full/diagnostic scope")
         if task not in report["versions"]:
             raise ValueError("Upstream task version is missing")
-        versions[task] = report["versions"][task]
+        versions[task] = _lm_version(report["versions"][task])
         coverage[task] = {"effective": n, "original": total}
-        for key, value in sorted(values.items()):
-            if key == "alias":
-                continue
-            if not isinstance(key, str) or len(key) > 160 or not re.fullmatch(r"[A-Za-z0-9_@., /+\-]+", key):
-                raise ValueError("Invalid upstream metric name")
-            if value in (None, "N/A", "nan"):
-                value = None
-            if value is not None and not _number(value):
-                raise ValueError("Invalid upstream metric value")
-            metrics.append(_metric(task + "/" + key, value, "native score", "lm-eval reported aggregate; exact task/version and sample coverage retained", n))
+        append_metrics(task, values, n)
     for task in tasks:
         if task in _LM_KNOWN_COUNTS and sum(coverage[leaf]["original"] for leaf in leaves(task)) != _LM_KNOWN_COUNTS[task]:
             raise ValueError("Upstream task-group population differs from the pinned recognized protocol: " + task)
+    for task in sorted(selected_groups):
+        values, alternate = report["results"].get(task), groups.get(task)
+        if values is None:
+            values = alternate
+        elif alternate is not None and _canonical(values) != _canonical(alternate):
+            raise ValueError("Conflicting native upstream group aggregates")
+        if values is None:
+            continue  # An aggregate missing upstream is not synthesized.
+        if task not in report["versions"]:
+            raise ValueError("Upstream group version is missing")
+        versions[task] = _lm_version(report["versions"][task])
+        members = leaves(task)
+        counts = {key: sum(coverage[leaf][key] for leaf in members) for key in ("effective", "original")}
+        if task in samples and samples[task] != counts:
+            raise ValueError("Upstream group coverage differs from its leaves")
+        group_coverage[task] = {**counts, "leaves": sorted(members)}
+        append_metrics(task, values, counts["effective"], group=True)
     if not metrics or len(metrics) > 512:
         raise ValueError("Expected a bounded nonempty upstream metric set")
     provenance = {"taskVersions": versions, "coverage": coverage, "fewshot": report.get("n-shot", {}),
+                  "normalizationVersion": LM_EVAL_NORMALIZATION_VERSION, "groupCoverage": group_coverage,
+                  "taskMetadata": metadata, "metricDenominators": denominators,
                   "higherIsBetter": report.get("higher_is_better", {}),
                   "upstreamConfigSha256": _sha(_canonical(report.get("configs", {}))),
                   "upstreamAggregateSha256": _sha(_canonical(report))}
@@ -1334,6 +1445,8 @@ def _public_settings(spec, config, resolved):
         result.update(maxOutputTokens=s.get("maxOutputTokens", 4096),
                       requestTimeoutSeconds=s.get("requestTimeoutSeconds", 180), temperature=0,
                       generationConcurrency=1)
+    if spec["driver"] == "lm-eval":
+        result["aggregateNormalization"] = LM_EVAL_NORMALIZATION_VERSION
     if spec.get("scopeNote"):
         result["scopeNote"] = spec["scopeNote"]
     if spec.get("stage"):

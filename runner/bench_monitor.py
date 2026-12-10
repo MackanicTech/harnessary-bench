@@ -130,6 +130,11 @@ def render_status(snapshot, width=100):
         p = cell.get("progress") or {}
         count = f"{p.get('completed')}/{p.get('total')}" if _number(p.get("completed")) and _number(p.get("total")) else _clean(p.get("phase", ""), 24)
         lines.append(f"{_clean(cell.get('benchmarkId', cell.get('cellId', '?')), 32):32}  {_clean(cell.get('recipeId', ''), 16):16}  {_clean(cell.get('state', '?'), 13):13}  {count}")
+        if cell.get("coverageState") == "incomplete":
+            lines.append("  Duration coverage incomplete; review the stop reason and request budget.")
+        outcomes = cell.get("stageOutcomes") or {}
+        if outcomes.get("import") == "failed" and outcomes.get("execution") == "complete":
+            lines.append("  Evaluation completed; result import failed. Use reprocess on retained artifacts.")
     warnings = list(snapshot.get("warnings") or [])
     if warnings:
         lines += ["", "NOTICES"] + ["* " + _clean(w) for w in warnings[:8]]

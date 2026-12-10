@@ -12,8 +12,8 @@ import sys
 import bench_runtime as runtime
 import benchmark_suite as suite
 
-VERSION = "0.3.0"
-COMMANDS = {"init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "diagnose", "dashboard", "calibrate", "history", "_worker"}
+VERSION = "0.4.0"
+COMMANDS = {"init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "dashboard", "calibrate", "history", "_worker"}
 
 
 def emit(value):
@@ -73,6 +73,16 @@ def parser():
     _run_args(p); p.add_argument("--port", type=int, default=0); p.add_argument("--open", action="store_true")
     p = commands.add_parser("history", help="Compare retained local runs without uploading")
     _run_args(p); p.add_argument("--limit", type=int, default=30)
+    p = commands.add_parser("reprocess", help="Reimport retained completed aggregates; no model or evaluator execution")
+    _run_args(p); p.add_argument("--output-dir", required=True, help="New directory outside the original run")
+    p.add_argument("--cell", action="append", help="Specific cell to reprocess; repeat to select several")
+    p.add_argument("--diagnostics-manifest", help="Manifest accompanying an exported diagnostics folder")
+    p.add_argument("--allow-redacted", action="store_true", help="Produce diagnostic derivatives only when exported input bytes were redacted")
+    p = commands.add_parser("export-diagnostics", help="Collect bounded retained evidence and redact recognized credentials; review locally before sharing")
+    _run_args(p); p.add_argument("--output", required=True, help="New ZIP outside the retained run")
+    p = commands.add_parser("export-submission", help="Prepare bounded local contribution batches for review; never upload")
+    _run_args(p); p.add_argument("--output-dir", required=True, help="New review directory")
+    p.add_argument("--reprocessed-dir", help="Optional original-byte-verified artifact reprocessing directory")
     p = commands.add_parser("calibrate", help="Measure 1/2/4/8/16 concurrency and recommend an evaluation setting")
     _config_args(p); p.add_argument("--output"); p.add_argument("--max-seconds", type=float, default=120)
     p = commands.add_parser("_worker", help=argparse.SUPPRESS)
@@ -114,7 +124,7 @@ def execute(args):
     if name == "init":
         value = init_config(args.config, endpoint=args.endpoint, api_model=args.api_model, preset=args.preset or "standard", stack_path=args.stack)
         emit({"config": str(Path(args.config).resolve()), "result": value,
-              "next": ["Review the detected host and exact recipe revisions; a local endpoint may forward elsewhere.", "harnessary doctor", "harnessary prepare", "harnessary plan", "harnessary run --preset " + (args.preset or "standard")]})
+              "next": ["Review the detected host and exact recipe revisions; a local endpoint may forward elsewhere.", "harnessary prepare", "harnessary doctor", "harnessary plan --output suite-plan.json", "harnessary run --plan suite-plan.json"]})
     elif name == "doctor":
         report = doctor(load_config(args.config, preset=args.preset), probe=not args.offline)
         emit(report)
@@ -192,6 +202,16 @@ def execute(args):
     elif name == "diagnose":
         from bench_monitor import diagnose
         emit(diagnose(find_run(args)))
+    elif name == "reprocess":
+        from bench_reprocess import reprocess_run
+        emit(reprocess_run(find_run(args), args.output_dir, cell_ids=args.cell,
+                           diagnostics_manifest=args.diagnostics_manifest, allow_redacted=args.allow_redacted))
+    elif name == "export-diagnostics":
+        from bench_export import export_diagnostics
+        emit(export_diagnostics(find_run(args), args.output))
+    elif name == "export-submission":
+        from bench_export import export_submission
+        emit(export_submission(find_run(args), args.output_dir, reprocessed_dir=args.reprocessed_dir))
     elif name == "history":
         from bench_monitor import history
         emit(history(find_run(args), limit=args.limit))

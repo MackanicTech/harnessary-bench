@@ -26,8 +26,9 @@ def config(**settings):
 
 
 def lm_report(n=541, original=541, limit=None, task="ifeval"):
-    return {"results": {task: {"alias": "display label", "prompt_level_strict_acc,none": 0.75,
+    return {"results": {task: {"name": task, "alias": "display label", "sample_len": n, "prompt_level_strict_acc,none": 0.75,
                                "prompt_level_strict_acc_stderr,none": 0.01}},
+            "lm_eval_version": "0.4.13",
             "versions": {task: 4.0}, "config": {"limit": limit},
             "configs": {task: {"task": task, "version": 4}},
             "n-samples": {task: {"original": original, "effective": n}},
@@ -59,7 +60,8 @@ out=pathlib.Path(args[args.index('--output_path')+1]);out.mkdir(parents=True)
 limit=int(args[args.index('--limit')+1]) if '--limit' in args else None
 n=limit or 541
 if mode=='partial':n=10
-report={'results':{'ifeval':{'prompt_level_strict_acc,none':0.75}},
+report={'results':{'ifeval':{'name':'ifeval','alias':'ifeval','sample_len':n,'prompt_level_strict_acc,none':0.75}},
+ 'lm_eval_version':'0.4.13',
  'versions':{'ifeval':4},'config':{'limit':limit},'configs':{'ifeval':{'version':4}},
  'n-samples':{'ifeval':{'original':541,'effective':n}}}
 (out/'results_fixture.json').write_text(json.dumps(report))
@@ -179,6 +181,66 @@ print('fixture evaluator completed')
         with self.assertRaises(ValueError):
             upstream.parse_lm_eval(report, ["minerva_math500"])
 
+    def test_lm_native_metadata_is_not_a_score_and_instruction_counts_are_separate(self):
+        report = lm_report(n=4, limit=4)
+        row = report["results"]["ifeval"]
+        row.update({"inst_level_strict_acc,none": 0.5, "inst_level_strict_acc_stderr,none": "N/A"})
+        metrics, _, observed = upstream.parse_lm_eval(report, ["ifeval"], "diagnostic", 4)
+        self.assertFalse(any(m["id"].endswith(("/name", "/alias", "/sample_len")) for m in metrics))
+        instruction = next(m for m in metrics if m["id"] == "ifeval/inst_level_strict_acc,none")
+        self.assertEqual(instruction["value"], 0.5)
+        self.assertIsNone(instruction["sampleSize"])
+        self.assertEqual(observed["metricDenominators"][instruction["id"]]["documentCount"], 4)
+        self.assertEqual(observed["metricDenominators"][instruction["id"]]["unit"], "instructions")
+        self.assertEqual(observed["taskMetadata"]["ifeval"]["sample_len"], 4)
+        row["sample_count"] = {"inst_level_strict_acc,none": 8}
+        metrics, _, _ = upstream.parse_lm_eval(report, ["ifeval"], "diagnostic", 4)
+        self.assertEqual(next(m for m in metrics if m["id"] == instruction["id"])["sampleSize"], 8)
+
+    def test_lm_native_group_scores_are_preserved_once_without_reaveraging(self):
+        group = {"name": "minerva_math500", "alias": "group", "sample_len": 500,
+                 "acc,none": 0.44, "acc_stderr,none": 0.02, "sample_count": {"acc,none": 500}}
+        report = {"lm_eval_version": "0.4.13", "results": {"minerva_math500": group,
+                   "part_a": {"name": "part_a", "sample_len": 200, "acc,none": 0.5},
+                   "part_b": {"name": "part_b", "sample_len": 300, "acc,none": 0.4}},
+                  "groups": {"minerva_math500": copy.deepcopy(group)},
+                  "versions": {"minerva_math500": "2.0", "part_a": 1, "part_b": 1},
+                  "group_subtasks": {"minerva_math500": ["part_a", "part_b"]},
+                  "n-samples": {"part_a": {"original": 200, "effective": 200}, "part_b": {"original": 300, "effective": 300}}}
+        metrics, _, observed = upstream.parse_lm_eval(report, ["minerva_math500"])
+        aggregates = [m for m in metrics if m["id"] == "minerva_math500/acc,none"]
+        self.assertEqual(len(aggregates), 1)
+        self.assertEqual(aggregates[0]["value"], 0.44)
+        self.assertEqual(aggregates[0]["sampleSize"], 500)
+        self.assertEqual(observed["groupCoverage"]["minerva_math500"]["effective"], 500)
+        self.assertEqual(observed["taskVersions"]["minerva_math500"], "2.0")
+        report["groups"]["minerva_math500"]["acc,none"] = 0.45
+        with self.assertRaisesRegex(ValueError, "Conflicting"):
+            upstream.parse_lm_eval(report, ["minerva_math500"])
+        report["groups"]["minerva_math500"] = group
+        group["sample_count"]["acc,none"] = 400
+        with self.assertRaisesRegex(ValueError, "group metric count"):
+            upstream.parse_lm_eval(report, ["minerva_math500"])
+
+    def test_lm_metadata_and_declared_metrics_fail_closed(self):
+        mutations = [
+            lambda r: r["results"]["ifeval"].update(name="different-task"),
+            lambda r: r["results"]["ifeval"].update(alias={"untrusted": "object"}),
+            lambda r: r["results"]["ifeval"].update(sample_len=540),
+            lambda r: r["results"]["ifeval"].update(sample_count={"absent,none": 541}),
+            lambda r: r["results"]["ifeval"].update(sample_count={"prompt_level_strict_acc,none": True}),
+            lambda r: r["results"]["ifeval"].update(sample_count={"prompt_level_strict_acc,none": 540}),
+            lambda r: r.update(lm_eval_version="0.4.14"),
+            lambda r: r["versions"].update(ifeval=float("nan")),
+            lambda r: r["configs"]["ifeval"].update(task="different-task"),
+            lambda r: r["configs"]["ifeval"].update(metric_list=[{"metric": "different_score"}]),
+            lambda r: r["results"]["ifeval"].update({"prompt_level_strict_acc,none": "wrong"}),
+        ]
+        for mutate in mutations:
+            report = lm_report()
+            mutate(report)
+            with self.subTest(mutation=repr(mutate)), self.assertRaises(ValueError):
+                upstream.parse_lm_eval(report, ["ifeval"])
     def test_nonfinite_native_metric_rejected(self):
         report = lm_report()
         report["results"]["ifeval"]["prompt_level_strict_acc,none"] = float("nan")

@@ -46,7 +46,7 @@ harnessary prepare                 # review pinned environment operations
 harnessary prepare --execute       # install selected evaluator dependencies/data
 harnessary doctor
 harnessary plan
-harnessary run --preset standard
+harnessary run --plan suite-plan.json
 ```
 
 Execution continues independently. Attach with `harnessary monitor`, inspect
@@ -134,9 +134,9 @@ format is valid. See [verification scope](docs/verification.md).
 
 | Component | Current version |
 | --- | --- |
-| Python SDK and Bench CLI | `0.3.0` |
-| Portable test kit | `3.0.0` |
-| JavaScript package `@harnessary/bench-core` | `0.2.0` |
+| Python SDK and Bench CLI | `0.4.0` |
+| Portable test kit | `3.1.0` |
+| JavaScript package `@harnessary/bench-core` | `0.3.0` |
 
 These are separate release identities. Benchmark protocol versions and exact
 task selections also travel with results. Pin the source/release, evaluator,

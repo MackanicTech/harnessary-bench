@@ -7,7 +7,7 @@ if sys.version_info < (3, 10):
 # Use the executing archive, not the working directory or a user-supplied module.
 # Existing checkout/wheel adapters use local absolute imports; this preserves them.
 sys.path.insert(0, sys.argv[0] + "/runner")
-local_commands={"init","doctor","prepare","plan","monitor","status","pause","resume","stop","score","diagnose","dashboard","calibrate","history","_worker"}
+local_commands={"init","doctor","prepare","plan","monitor","status","pause","resume","stop","score","diagnose","dashboard","calibrate","history","reprocess","export-diagnostics","export-submission","_worker"}
 if len(sys.argv)>1 and (sys.argv[1] in local_commands or sys.argv[1]=="run" and "--suite" not in sys.argv):
     from bench_cli import main
 elif len(sys.argv) > 1 and sys.argv[1].startswith("suite-"):

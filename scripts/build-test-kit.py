@@ -28,6 +28,8 @@ SOURCES = [
     ("runner/bench_cli.py", "runner/bench_cli.py"),
     ("runner/bench_runtime.py", "runner/bench_runtime.py"),
     ("runner/bench_config.py", "runner/bench_config.py"),
+    ("runner/bench_reprocess.py", "runner/bench_reprocess.py"),
+    ("runner/bench_export.py", "runner/bench_export.py"),
     ("runner/bench_doctor.py", "runner/bench_doctor.py"),
     ("runner/bench_checkpoint.py", "runner/bench_checkpoint.py"),
     ("runner/bench_monitor.py", "runner/bench_monitor.py"),
@@ -49,6 +51,7 @@ SOURCES = [
     ("docs/benchmark-suite.md", "docs/benchmark-suite.md"),
     ("docs/standalone-bench.md", "docs/standalone-bench.md"),
     ("docs/benchmark-upstream.md", "docs/benchmark-upstream.md"),
+    ("docs/retained-result-recovery.md", "docs/retained-result-recovery.md"),
 ]
 
 
@@ -106,8 +109,8 @@ def instructions(manifest):
             "  python3 harnessary-test-kit.pyz prepare\n"
             "  python3 harnessary-test-kit.pyz prepare --execute\n"
             "  python3 harnessary-test-kit.pyz doctor\n"
-            "  python3 harnessary-test-kit.pyz plan\n"
-            "  python3 harnessary-test-kit.pyz run --preset standard\n"
+            "  python3 harnessary-test-kit.pyz plan --output suite-plan.json\n"
+            "  python3 harnessary-test-kit.pyz run --plan suite-plan.json\n"
             "  python3 harnessary-test-kit.pyz monitor\n"
             "Use pause/resume, stop to save and exit, status --json, diagnose, or dashboard.\n"
             "The background supervisor continues without an agent. Active deadlines exclude paused time.\n"
@@ -138,6 +141,7 @@ def build():
         entries[archive_path] = raw
         source_records.append(descriptor(path, archive_path, raw))
     version = re.search(r'^VERSION = "([0-9.]+)"$', (ROOT / "runner/portable_kit.py").read_text(), re.M).group(1)
+    bench_version = re.search(r'^VERSION = "([0-9.]+)"$', (ROOT / "runner/bench_cli.py").read_text(), re.M).group(1)
     source_set = digest(encoded([{k: item[k] for k in ("path", "archivePath", "sha256", "bytes")} for item in source_records]))
     info = {"schemaVersion": 1, "version": version, "sourceSetId": source_set,
             "runtimeFiles": [{k: item[k] for k in ("path", "archivePath", "sha256", "bytes")} for item in source_records]}
@@ -180,8 +184,8 @@ def build():
         "instructionsUrl": release_path + "/GETTING_STARTED.txt",
         "download": {"url": "/test-kit/harnessary-test-kit-" + sha + ".pyz", "filename": "harnessary-test-kit.pyz", "sha256": sha, "bytes": len(bundle)},
         "stableDownloadUrl": "/test-kit/harnessary-test-kit.pyz", "suites": suites,
-        "bench": {"version": "0.3.0", "guide": "https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md",
-                  "commands": ["init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "diagnose", "calibrate", "dashboard", "history"],
+        "bench": {"version": bench_version, "guide": "https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md",
+                  "commands": ["init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "calibrate", "dashboard", "history"],
                   "depths": json.loads((ROOT / "registry/benchmark-depths-v1.json").read_text()),
                   "defaultDetached": True, "deadlineBasis": "cumulative-active-execution", "uploads": "explicit-only",
                   "scope": "init/doctor/prepare/plan/run (without --suite), monitoring and lifecycle commands use the standalone supervisor. Legacy starter bounds and disclosures below do not apply to these commands.",

@@ -56,6 +56,24 @@ group totals. Native task versions, few-shot counts and upstream configuration
 hashes are retained as provenance. Scores retain their native units; an accuracy
 fraction is not silently relabelled a percentage.
 
+The `lm-eval-aggregate-v2` normalizer recognizes lm-eval 0.4.13 result metadata
+(`name`, `alias`, `sample_len`, and per-metric `sample_count`). It validates those
+fields separately instead of reporting counts as scores or rejecting textual
+task names. Available native group aggregates are retained alongside their
+leaf metrics, with group versions and validated coverage. A missing upstream
+aggregate is not reconstructed by averaging its subjects. Conflicting copies
+of a native group aggregate, mismatched task names/counts, and non-finite
+numeric scores are rejected.
+
+`sampleSize` describes the metric's scored denominator when it is known.
+IFEval instruction-level scores are not assigned the number of prompts: when
+the native aggregate omits the instruction count, their `sampleSize` is null.
+The document count, denominator unit and source remain separately available in
+`provenance.observed.metricDenominators`. Prompt and instruction metrics, exact
+match and mathematical verification, and scores and standard errors retain
+their distinct names. The stable `settings.aggregateNormalization` field
+records the normalization version for review and comparison identity.
+
 Use `variant: "diagnostic"` with a positive integer `limit` for an explicitly
 limited run. For lm-eval task groups the limit applies **per constituent task**,
 as it does in the upstream CLI; it is not a total suite question count. IFBench,
@@ -307,10 +325,17 @@ task completion and recipe cost without conflating those boundaries.
 
 ## Validation and source contracts
 
+When the evaluator completed and only normalization failed, use the offline
+[retained-result reprocessing workflow](retained-result-recovery.md). It reads
+the finished native aggregate, retains the failed attempt, and writes a linked
+derived result in a new directory. It does not rerun generation or the evaluator
+and does not alter the frozen plan to bypass normal resume checks.
+
 Run the bounded contract tests with:
 
 ```bash
 python tests/suite_upstream.py
+python tests/test_bench_reprocess.py
 ```
 
 The tests use deterministic artifacts, subprocess timeout/output-limit cases,

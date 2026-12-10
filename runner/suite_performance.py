@@ -24,14 +24,27 @@ from suite_workloads import (EvidenceWriter, canonical, finite_number, integer, 
 
 SUPPORTED_PERFORMANCE_IDS = ("perf-prefill", "perf-decode", "perf-context", "perf-concurrency", "perf-cache", "perf-mixed", "perf-soak")
 SUPPORTED_IDS = SUPPORTED_PERFORMANCE_IDS
-PROTOCOL_VERSION = "1"
+PROTOCOL_VERSION = "2"
 MAX_STREAM_BYTES = 4 * 1024 * 1024
 MAX_EVENT_BYTES = 256 * 1024
 MAX_EVENTS = 8192
 MAX_ATTEMPTS = 128
+MAX_DURATION_ATTEMPTS = 512
 
 PREFILL_METHOD = "client estimate: endpoint prompt tokens / time to first nonempty reasoning or content delta; includes queue, network, buffering and cache effects, not native prefill"
 DECODE_METHOD = "client estimate: (reported output-window tokens - 1) / first-to-last output time; assumes one token in first delta; chunk buffering affects accuracy, not native decode"
+REPORTED_PREFILL_METHOD = "endpoint timings.prompt_per_second verbatim; declared engine rate, not independently observed"
+REPORTED_DECODE_METHOD = "endpoint timings.predicted_per_second verbatim; declared engine rate, not independently observed"
+DERIVED_PREFILL_METHOD = "endpoint prompt_n / prompt_ms; derived from declared engine timing, not a supplied rate"
+DERIVED_DECODE_METHOD = "endpoint decode_window_tokens / predicted_ms when supplied, otherwise predicted_n / predicted_ms; declared numerator scope retained, not a supplied rate"
+COVERAGE_POLICY = "full-launch-window-v1"
+TIMING_FIELDS = ("promptTokens", "completionTokens", "prefillMs", "decodeMs", "decodeWindowTokens",
+                 "reportedPrefillTokensPerSecond", "reportedDecodeTokensPerSecond")
+OBSERVATION_FIELDS = ("request", "cellId", "warmup", "contextTarget", "promptSha256", "startMs", "scheduledMs",
+                      "elapsedMs", "status", "httpStatus", "firstOutputMs", "firstReasoningMs", "firstVisibleMs",
+                      "lastOutputMs", "lastVisibleMs", "outputEvents", "reasoningEvents", "visibleBytes",
+                      "reasoningBytes", "promptTokens", "completionTokens", "reasoningTokens", "cachedPromptTokens",
+                      "finishReason", "p50OutputEventGapMs", "p95OutputEventGapMs", "evidenceOrdinal")
 
 
 def profile_settings(benchmark_id, supplied):
@@ -61,7 +74,8 @@ def profile_settings(benchmark_id, supplied):
     duration = supplied.get("durationSeconds", 60 if benchmark_id == "perf-soak" else None)
     if duration is not None:
         duration = finite_number(duration, .1, 3600, "durationSeconds")
-    maximum = integer(supplied.get("maxRequests", MAX_ATTEMPTS), 1, MAX_ATTEMPTS, "maxRequests")
+    maximum = integer(supplied.get("maxRequests", MAX_ATTEMPTS), 1,
+                      MAX_DURATION_ATTEMPTS if duration is not None else MAX_ATTEMPTS, "maxRequests")
     policy = supplied.get("cachePolicy", "unique-prefix")
     if policy not in ("unique-prefix", "shared-prefix"):
         raise ValueError("cachePolicy must be unique-prefix or shared-prefix")
@@ -72,6 +86,7 @@ def profile_settings(benchmark_id, supplied):
                 "outputTokens": output, "requests": requests, "warmups": warmups, "concurrency": concurrency,
                 "timeoutSeconds": timeout, "durationSeconds": duration, "maxRequests": maximum,
                 "cachePolicy": policy, "cacheState": "unverified; no cache flush or server configuration performed",
+                "coveragePolicy": COVERAGE_POLICY,
                 "includeUsage": usage, "scheduling": "bounded closed-loop concurrency; requests start when a slot is free",
                 "transportRetries": 0, "effectivePrefillMethod": PREFILL_METHOD, "decodeMethod": DECODE_METHOD,
                 "streamGapMeaning": "inter-output-event gaps, not inter-token latency; one event may contain multiple tokens",
@@ -122,12 +137,15 @@ def backend_timings(value):
     if not isinstance(value, dict):
         return None
     result = {}
-    for native, target in (("prompt_n", "promptTokens"), ("predicted_n", "completionTokens")):
+    for native, target in (("prompt_n", "promptTokens"), ("predicted_n", "completionTokens"), ("decode_window_tokens", "decodeWindowTokens")):
         number = value.get(native)
         result[target] = number if type(number) is int and 0 <= number <= 2147483647 else None
     for native, target in (("prompt_ms", "prefillMs"), ("predicted_ms", "decodeMs")):
         number = value.get(native)
         result[target] = number if type(number) in (int, float) and math.isfinite(number) and number > 0 else None
+    for native, target in (("prompt_per_second", "reportedPrefillTokensPerSecond"), ("predicted_per_second", "reportedDecodeTokensPerSecond")):
+        number = value.get(native)
+        result[target] = number if type(number) in (int, float) and math.isfinite(number) and 0 <= number <= 1e12 else None
     return result if any(v is not None for v in result.values()) else None
 
 
@@ -145,7 +163,9 @@ def stream_request(url, model, prompt, settings, tag, origin):
            "promptTokens": None, "completionTokens": None, "reasoningTokens": None, "cachedPromptTokens": None,
            "finishReason": None, "effectivePrefillTokensPerSecond": None, "decodeTokensPerSecond": None,
            "decodeTokenScope": None, "decodeUnavailableReason": None, "p50OutputEventGapMs": None, "p95OutputEventGapMs": None,
-           "endpointReportedPrefillTokensPerSecond": None, "endpointReportedDecodeTokensPerSecond": None, "endpointTimings": None}
+            "endpointReportedPrefillTokensPerSecond": None, "endpointReportedDecodeTokensPerSecond": None,
+            "endpointDerivedPrefillTokensPerSecond": None, "endpointDerivedDecodeTokensPerSecond": None,
+            "endpointDecodeTokenScope": None, "endpointTimings": None}
     events, gaps, visible_parts, reasoning_parts = [], [], [], []
     done, byte_count, previous, timing = False, 0, None, None
 
@@ -280,10 +300,14 @@ def stream_request(url, model, prompt, settings, tag, origin):
             row["decodeUnavailableReason"] = "reasoning-token-accounting-unknown" if not accounting_known else "reasoning-stream-usage-inconsistent" if not accounting_consistent else "insufficient-token-count-or-output-window"
         if timing:
             row["endpointTimings"] = timing
+            row["endpointReportedPrefillTokensPerSecond"] = timing["reportedPrefillTokensPerSecond"]
+            row["endpointReportedDecodeTokensPerSecond"] = timing["reportedDecodeTokensPerSecond"]
             if timing["promptTokens"] is not None and timing["prefillMs"]:
-                row["endpointReportedPrefillTokensPerSecond"] = timing["promptTokens"] / (timing["prefillMs"] / 1000)
-            if timing["completionTokens"] is not None and timing["decodeMs"]:
-                row["endpointReportedDecodeTokensPerSecond"] = timing["completionTokens"] / (timing["decodeMs"] / 1000)
+                row["endpointDerivedPrefillTokensPerSecond"] = timing["promptTokens"] / (timing["prefillMs"] / 1000)
+            numerator = timing["decodeWindowTokens"] if timing["decodeWindowTokens"] is not None else timing["completionTokens"]
+            if numerator is not None and timing["decodeMs"]:
+                row["endpointDerivedDecodeTokensPerSecond"] = numerator / (timing["decodeMs"] / 1000)
+                row["endpointDecodeTokenScope"] = "declared-decode-window" if timing["decodeWindowTokens"] is not None else "declared-completion-total"
     else:
         # Partial endpoint usage remains raw evidence, never successful throughput.
         for field in ("promptTokens", "completionTokens", "reasoningTokens", "cachedPromptTokens"):
@@ -297,6 +321,33 @@ def stream_request(url, model, prompt, settings, tag, origin):
 
 def copy_row(row):
     return dict(row)
+
+
+def observed_prompt_tokens(rows):
+    values = [row["promptTokens"] for row in rows if row["status"] == "ok" and row["promptTokens"] is not None]
+    return {"min": min(values) if values else None, "p50": statistics.median(values) if values else None,
+            "max": max(values) if values else None, "sampleSize": len(values), "missingCount": len(rows) - len(values)}
+
+
+def cell_observations(rows):
+    """Actual successful measured-request scopes, not requested token targets."""
+    fields = {key: [row[field] for row in rows if row["status"] == "ok" and row[field] is not None]
+              for key, field in (("firstOutput", "firstOutputMs"), ("firstVisible", "firstVisibleMs"),
+                                 ("requestLatency", "elapsedMs"), ("cachedPromptTokens", "cachedPromptTokens"))}
+    median = lambda key: round(statistics.median(fields[key]), 6) if fields[key] else None
+    return {"p50FirstOutputMs": median("firstOutput"), "p50FirstVisibleMs": median("firstVisible"),
+            "p50RequestLatencyMs": median("requestLatency"),
+            "p95RequestLatencyMs": percentile(fields["requestLatency"], .95),
+            "p50CachedPromptTokens": median("cachedPromptTokens"),
+            "sampleCounts": {key: len(values) for key, values in fields.items()}}
+
+
+def measurement_coverage(duration, wall_seconds, stop_reason):
+    timed = duration is not None
+    complete = not timed or stop_reason == "duration-deadline"
+    return {"objective": "duration" if timed else "requests", "targetSeconds": duration,
+            "observedSeconds": round(wall_seconds, 6), "state": "complete" if complete else "incomplete",
+            "reason": "duration-window-completed" if timed and complete else "request-cap-before-duration" if timed else "request-count-completed"}
 
 
 def run_cell(url, model, settings, cell, writer, nonce):
@@ -338,6 +389,9 @@ def run_cell(url, model, settings, cell, writer, nonce):
                "batchStartMs": round((batch_start - origin) * 1000, 3), "batchEndMs": round((batch_end - origin) * 1000, 3),
                "launchDurationSeconds": duration, "stopReason": "request-cap" if submitted == maximum else "duration-deadline",
                "warmupFailures": sum(row["status"] != "ok" for row in warmups)}
+    summary["observedPromptTokens"] = observed_prompt_tokens(rows)
+    summary["observations"] = cell_observations(rows)
+    summary["coverage"] = measurement_coverage(duration, wall, summary["stopReason"])
     return rows, warmups, summary
 
 
@@ -368,8 +422,10 @@ def performance_metrics(rows, cell_results, warmups):
         ("promptTokens", "reported_prompt_tokens", "tokens", "actual endpoint-reported prompt usage"),
         ("completionTokens", "reported_completion_tokens", "tokens", "actual endpoint-reported completion usage"),
         ("cachedPromptTokens", "reported_cached_prompt_tokens", "tokens", "endpoint-reported cached prompt usage, not independently observed"),
-        ("endpointReportedPrefillTokensPerSecond", "endpoint_reported_prefill_tokens_per_second", "tokens/s", "endpoint timings.prompt_n / prompt_ms; declared engine timing, not independently observed"),
-        ("endpointReportedDecodeTokensPerSecond", "endpoint_reported_decode_tokens_per_second", "tokens/s", "endpoint timings.predicted_n / predicted_ms; declared engine timing, not independently observed")]:
+        ("endpointReportedPrefillTokensPerSecond", "endpoint_reported_prefill_tokens_per_second", "tokens/s", REPORTED_PREFILL_METHOD),
+        ("endpointReportedDecodeTokensPerSecond", "endpoint_reported_decode_tokens_per_second", "tokens/s", REPORTED_DECODE_METHOD),
+        ("endpointDerivedPrefillTokensPerSecond", "endpoint_derived_prefill_tokens_per_second", "tokens/s", DERIVED_PREFILL_METHOD),
+        ("endpointDerivedDecodeTokensPerSecond", "endpoint_derived_decode_tokens_per_second", "tokens/s", DERIVED_DECODE_METHOD)]:
         values = [row[field] for row in ok if row[field] is not None]
         metrics.append(metric("p50_" + identifier, statistics.median(values) if values else None, unit, "median; " + method, len(values)))
         if field in ("firstOutputMs", "firstVisibleMs", "elapsedMs"):
@@ -392,6 +448,25 @@ def performance_metrics(rows, cell_results, warmups):
     return metrics
 
 
+def compact_attempts(rows):
+    """Lossless observations; the public verifier recomputes derived rates.
+
+    Constant columns are stored once. Full request/response evidence remains in
+    the private JSONL artifact, with an ordinal for every compact observation.
+    """
+    fields = (*OBSERVATION_FIELDS, "hasEndpointTimings", *("endpointTimings." + key for key in TIMING_FIELDS))
+    observations = []
+    for row in rows:
+        timing = row["endpointTimings"]
+        observations.append({**{key: row[key] for key in OBSERVATION_FIELDS}, "hasEndpointTimings": timing is not None,
+                             **{"endpointTimings." + key: timing[key] if timing is not None else None for key in TIMING_FIELDS}})
+    constants = {key: observations[0][key] for key in fields
+                 if all(row[key] == observations[0][key] for row in observations)}
+    varying = [key for key in fields if key not in constants]
+    return {"format": "performance-attempt-table-v1", "count": len(observations), "fields": varying,
+            "constants": constants, "rows": [[row[key] for key in varying] for row in observations]}
+
+
 def execute_performance(benchmark_id, config, output_dir):
     url, model, supplied = validate_config(config)
     settings = profile_settings(benchmark_id, supplied)
@@ -402,17 +477,17 @@ def execute_performance(benchmark_id, config, output_dir):
     writer = EvidenceWriter(output_dir, benchmark_id + "-evidence.jsonl")
     rows, warmups, results = [], [], []
     checkpoint = Checkpoint(benchmark_id, config)
-    nonce = checkpoint.get(["performance-nonce-v1"])
+    nonce = checkpoint.get(["performance-nonce-v" + PROTOCOL_VERSION])
     if nonce is None:
         nonce = os.urandom(12).hex()
-        checkpoint.put(["performance-nonce-v1"], nonce)
+        checkpoint.put(["performance-nonce-v" + PROTOCOL_VERSION], nonce)
     reused = 0
     try:
         writer.write({"type": "manifest", "benchmarkId": benchmark_id, "protocolVersion": PROTOCOL_VERSION,
                       "settings": settings, "cells": cells, "recipeId": config.get("recipeId"), "startedAt": started,
                       "runNonce": nonce, "nonceMeaning": "fresh leading user-text marker; avoids intentional shared prefixes, not proof of cold server cache"})
         for cell in cells:
-            key = ["performance-cell-v1", cell["id"]]
+            key = ["performance-cell-v" + PROTOCOL_VERSION, cell["id"]]
             retained = EvidenceSegment.restore(checkpoint, writer, key)
             if retained is not None:
                 measured, warmed, summary = retained
@@ -445,6 +520,9 @@ def execute_performance(benchmark_id, config, output_dir):
     report = {"schemaVersion": 1, "kind": "performance", "benchmarkId": benchmark_id, "protocolVersion": PROTOCOL_VERSION,
               "startedAt": started, "finishedAt": utc_now(), "settings": settings, "metrics": metrics,
               "attempts": rows + warmups, "cellResults": results, "artifacts": [writer.artifact()]}
+    if len(rows) > MAX_ATTEMPTS:
+        report["attemptTable"] = compact_attempts(report["attempts"])
+        report["attempts"] = []
     if len(canonical(report).encode()) > 240 * 1024:
         raise ValueError("Performance summary exceeds bounded result budget; select fewer requests/cells")
     checkpoint.progress("complete", len(results), len(cells))

@@ -63,7 +63,13 @@ class RuntimeTests(unittest.TestCase):
     def tearDown(self):
         for root in self.runs:
             if runtime.is_active(root):
-                runtime.request_control(root, "stop")
+                try:
+                    runtime.request_control(root, "stop")
+                except ValueError:
+                    # The supervisor can commit its terminal state between
+                    # the lock probe and the control request, before exiting.
+                    if runtime.status(root)["state"] not in runtime.RUN_TERMINAL:
+                        raise
                 self.wait(root, lambda s: not s["supervisorActive"])
         self.temp.cleanup()
 

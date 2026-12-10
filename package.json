@@ -1,6 +1,6 @@
 {
   "name": "@harnessary/bench-core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Offline validation, evidence calculations and comparison rules used by Harnessary",
   "type": "module",
   "license": "Apache-2.0 AND CC-BY-SA-4.0",
