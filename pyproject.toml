@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "harnessary"
-version = "0.1.0"
+version = "0.1.1"
 description = "Open benchmarking, local evaluation and optional contribution tools for Harnessary"
 license = "Apache-2.0 AND CC-BY-SA-4.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "LICENSES/*"]
@@ -19,7 +19,7 @@ dependencies = []
 [project.optional-dependencies]
 login = ["keyring>=25,<27"]
 inspect = ["inspect-ai==0.3.294"]
-arc = ["pyarrow==22.0.0"]
+arc = ["pyarrow==23.0.1"]
 [project.scripts]
 harnessary = "harnessary.cli:main"
 [project.urls]

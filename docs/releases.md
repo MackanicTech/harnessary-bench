@@ -1,6 +1,6 @@
 # Releases and provenance
 
-**Harnessary Bench 0.1.0** is the release name for this checkout. Use that
+**Harnessary Bench 0.1.1** is the release name for this checkout. Use that
 number in release notes, installation instructions and support requests.
 All three command-line entry points report the same name with `--version`.
 
@@ -17,6 +17,7 @@ portable kit 3.1.0 belongs to Bench 0.4.0.
 
 | Bench release and Python SDK | Portable kit | JavaScript core |
 | --- | --- | --- |
+| [0.1.1](release-0.1.1.md) | 3.2.1 | 0.4.1 |
 | [0.1.0](release-0.1.0.md) | 3.2.0 | 0.4.0 |
 | [0.4.0](release-0.4.0.md) | 3.1.0 | 0.3.0 |
 | [0.3.0](release-0.3.0.md) | 3.0.0 | 0.2.0 |
@@ -52,7 +53,7 @@ python3 scripts/build-python-package.py --check
 ```
 
 This offline deterministic builder emits
-`dist/python/harnessary-0.1.0-py3-none-any.whl` and
+`dist/python/harnessary-0.1.1-py3-none-any.whl` and
 `dist/python/python-release-manifest.json`. It does not publish to a package
 registry. A standard Python build frontend may also use `pyproject.toml`.
 
@@ -98,7 +99,23 @@ A refactor that preserves semantics should demonstrate that with relevant
 fixtures. Never silently reinterpret an older published score using a changed
 definition.
 
-## Publish reviewed GitHub release assets
+## Publish the beta and update site downloads
+
+After the checks above, pack the JavaScript core with
+`npm pack --ignore-scripts --pack-destination dist`. Commit the reviewed
+sources. Record the checks in a JSON file with `sourceCommit` set to that
+commit and a `checks` object. From a clean checkout, run
+`python3 scripts/stage-release.py --validation PATH`. Review and commit
+the new release directory. Its files include the exact Python wheel,
+kit, catalog, starter instructions and a manifest with their hashes.
+
+Point the release tag at the artifact commit. Publish a non-draft, stable
+GitHub release as Latest with that commit as the target and attach the files
+from the new directory, including `release.json`. The site checks GitHub
+Latest and verifies the files before offering the downloads. Website
+verification code stays pinned until a reviewed site deployment.
+
+## Historical GitHub release assets
 
 The manual **Publish release assets** workflow attaches already-built,
 SHA-256-pinned files to an existing GitHub release. The publisher does not build

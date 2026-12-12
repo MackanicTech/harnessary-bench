@@ -6,6 +6,7 @@ containers, external services or credentials are used. Build/install directories
 are disposable; the source checkout is not modified by setuptools.
 """
 import hashlib
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -109,6 +110,21 @@ class InstalledSuiteWheelTests(unittest.TestCase):
         (self.directory / "config.json").write_text(json.dumps(config), encoding="utf-8")
         output = self.cli("suite-plan", "--config", "config.json", "--output", "plan.json")
         return json.loads((self.directory / "plan.json").read_text()), json.loads(output)
+
+    def test_arc_reader_is_patched_and_optional(self):
+        from packaging.requirements import Requirement
+        from packaging.version import Version
+
+        dist = next(d for d in importlib.metadata.distributions(path=[str(self.installed)])
+                    if d.name == "harnessary")
+        dependencies = [Requirement(s) for s in dist.requires or []]
+        reader, = [d for d in dependencies if d.name == "pyarrow"]
+        self.assertIsNotNone(reader.marker)
+        self.assertFalse(reader.marker.evaluate({"extra": ""}))
+        self.assertTrue(reader.marker.evaluate({"extra": "arc"}))
+        pin, = reader.specifier
+        self.assertEqual(pin.operator, "==")
+        self.assertGreaterEqual(Version(pin.version), Version("23.0.1"))
 
     def test_installed_entrypoint_and_every_suite_resource_resolve_from_target(self):
         check = subprocess.run([sys.executable, "-c",
