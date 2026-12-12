@@ -146,15 +146,16 @@ independent authorship, or eligibility for hosted publication.** Imported
 aggregate evidence cannot become task-level verification merely because its
 format is valid. See [verification scope](docs/verification.md).
 
-## Harnessary Bench 0.1.1
+## Harnessary Bench 0.1.2
 
-This patch updates the optional ARC reader to PyArrow 23.0.1. Install the
+This release adds [three-pass comparisons](docs/release-0.1.2.md) for the
+five paired tasks and a fixed 64-question ARC-Challenge subset. Install the
 [versioned wheel](docs/standalone-bench.md#install-the-reviewed-distribution)
 to switch from an earlier build.
 
 Use the Bench release when reporting a problem or choosing a download.
 `harnessary --version`, `python3 harnessary-test-kit.pyz --version` and
-`harnessary-verify --version` all print **Harnessary Bench 0.1.1**.
+`harnessary-verify --version` all print **Harnessary Bench 0.1.2**.
 
 For exact reproduction, keep the [package versions and checksums](docs/releases.md)
 alongside the task selection, scoring protocol, model, engine, quantization

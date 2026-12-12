@@ -51,6 +51,11 @@ both the strict per-case score and the count of pairs passing on both sides.
 Repeated attempts assess stability on the same sample. Do not count them as
 new independent cases or pool different task scores into a single ranking.
 
+[Repeat protocol 1](release-0.1.2.md) uses three separately loaded passes
+on identical cases. It defines a distinct comparison group for each task,
+retains the outcomes of each pass and checks the metrics from those outcomes.
+The protocol also covers a separate 64-item AI2 ARC-Challenge subset.
+
 Performance protocols characterize serving behavior under explicit input,
 output, context, cache, concurrency, and duration choices.
 

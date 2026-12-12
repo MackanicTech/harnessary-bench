@@ -40,7 +40,7 @@ class DistributionTests(unittest.TestCase):
             if build.returncode:
                 raise AssertionError(build.stdout + build.stderr)
         version = json.loads((ROOT / "registry/bench-release.json").read_bytes())["version"]
-        catalog = json.loads((ROOT / "dist/release/test-kit-catalog.json").read_text())
+        catalog = json.loads((ROOT / "dist/release/test-kit-catalog.json").read_text(encoding="utf-8"))
         if catalog["manifest"]["bench"]["version"] != version:
             raise AssertionError("Portable catalog and executable Bench versions differ")
         if not {"reprocess", "export-diagnostics", "export-submission"} <= set(catalog["manifest"]["bench"]["commands"]):

@@ -4,7 +4,8 @@ Will a model change its decision when a fact changes? A booking may look
 identical until the replacement hold expires. A delivery that fits in the van
 may miss a new deadline. Both sides must pass to earn the pair.
 
-The five original tasks are fictional, local and unranked. This workflow
+The five original tasks are fictional. A local report stays unranked.
+To prepare a separate result for review, see [three-pass comparisons](release-0.1.2.md). This workflow
 requires Python 3.10+ and no account, package dependencies, config file or
 JavaScript runtime. Substitute `python3 harnessary-test-kit.pyz` for
 `harnessary` with the portable kit, or `python3 runner/bench_cli.py` in

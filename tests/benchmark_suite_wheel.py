@@ -36,7 +36,7 @@ class InstalledSuiteWheelTests(unittest.TestCase):
         for name in ("runner", "registry", "sdk"):
             shutil.copytree(ROOT / name, source / name,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info"))
-        cls.expected_catalog = json.loads((source / "registry/benchmark-suite-v1.json").read_text())
+        cls.expected_catalog = json.loads((source / "registry/benchmark-suite-v1.json").read_text(encoding="utf-8"))
         cls.environment = {key: value for key, value in os.environ.items()
                            if not key.startswith("HARNESSARY_") and key not in
                            ("PYTHONPATH", "PIP_INDEX_URL", "PIP_EXTRA_INDEX_URL", "PIP_FIND_LINKS",
