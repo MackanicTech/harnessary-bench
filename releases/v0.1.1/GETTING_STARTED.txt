@@ -1,0 +1,72 @@
+Harnessary Bench 0.1.1
+Portable kit 3.2.1
+
+Python 3.10 or newer; no package installation. Start your own OpenAI-compatible model server first.
+Download: https://harnessary.com/test-kit/harnessary-test-kit-84970c04afbb57590ce169fa04417f79c5121e811320789cadfa9ab06ecf6d4c.pyz
+Save as: harnessary-test-kit.pyz
+SHA256: 84970c04afbb57590ce169fa04417f79c5121e811320789cadfa9ab06ecf6d4c
+Exact source manifest: https://harnessary.com/test-kit/releases/dc6bb9e14f675ce6f029ce996b59a8414bb5516b474dcbc39ea9b7d5cfb279c3/manifest.json
+Browse prompts/source: https://harnessary.com/test/audit
+Open-source repository: https://github.com/MackanicTech/harnessary-bench
+License: Apache-2.0; see bundled LICENSE, NOTICE and THIRD_PARTY_NOTICES.md.
+
+1. Verify the downloaded file against the SHA256 above.
+   Linux: sha256sum harnessary-test-kit.pyz
+   macOS: shasum -a 256 harnessary-test-kit.pyz
+   Windows PowerShell: Get-FileHash -Algorithm SHA256 .\harnessary-test-kit.pyz
+
+2. Open the guide (these commands do not install/start a model).
+   macOS/Linux: python3 harnessary-test-kit.pyz start --suite chat
+   Windows: py -3 harnessary-test-kit.pyz start --suite chat
+   Use --suite tools for the six-task bounded tool check, or --suite both for both.
+   Offline plan: python3 harnessary-test-kit.pyz --plan --suite both
+
+3. Enter your endpoint and exact model ID; optional identity details default to unknown.
+   Review the summary. Type PLAN to see every payload, then return to confirmation.
+   Only type RUN if you want those requests sent.
+   No upload or login occurs. A fresh harnessary-results-<UTC timestamp>-<random> directory
+   contains result.json and report.md. The guide prints their exact paths.
+
+4. Read both files, then open https://harnessary.com/submit#sub-prepare.
+   Upload result.json or paste its JSON. To copy JSON locally:
+   python3 harnessary-test-kit.pyz --print-json "PATH/TO/result.json"
+   Windows uses py -3 instead of python3. An invitation is needed only to send for review.
+
+Only loopback endpoints are accepted; they may themselves forward requests remotely.
+The legacy starter does not infer hardware or revisions. Request counts are bounded; socket timeout is
+not a hard total-duration limit, and a server may ignore max_tokens. Ctrl+C stops this client.
+The start --suite / run --suite / --plan --suite commands above are small public smoke checks.
+
+STANDALONE BENCH (new supervised local workflow)
+  python3 harnessary-test-kit.pyz init --endpoint http://127.0.0.1:8000/v1 --api-model MODEL_ID --preset standard
+  Review harnessary.json and exact recipe revisions. Keep credentials in environment variables.
+  python3 harnessary-test-kit.pyz prepare
+  python3 harnessary-test-kit.pyz prepare --execute
+  python3 harnessary-test-kit.pyz doctor
+  python3 harnessary-test-kit.pyz plan --output suite-plan.json
+  python3 harnessary-test-kit.pyz run --plan suite-plan.json
+  python3 harnessary-test-kit.pyz monitor
+Use pause/resume, stop to save and exit, status --json, diagnose, or dashboard.
+The background supervisor continues without an agent. Active deadlines exclude paused time.
+Missing prerequisites block the run unless --ready-only is explicit. Full-suite ETA remains unknown for blocked work.
+Full guide: https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md
+
+PAIRED TESTS (five local diagnostics, no upload)
+python3 harnessary-test-kit.pyz paired list
+python3 harnessary-test-kit.pyz paired plan --depth quick
+python3 harnessary-test-kit.pyz paired run --depth quick --port 11434
+
+FULL SUITE (explicit commands; no automatic upload)
+Use https://harnessary.com/test#benchmark-suite to choose tests, recipes and estimate rates.
+Download suite-config.json, fill reviewed stack files and model IDs, then:
+  If a stack file is absent: python3 harnessary-test-kit.pyz suite-init --api-model MODEL_ID --output stack.json
+  Review that unknown-inventory starter and add the actual recipe configuration.
+  python3 harnessary-test-kit.pyz suite-plan --config suite-config.json --output suite-plan.json
+  python3 harnessary-test-kit.pyz suite-run --plan suite-plan.json --output-dir suite-results --execute
+  python3 harnessary-test-kit.pyz suite-status --output-dir suite-results
+Read report.md, suite-report.json and every child run.json before sharing.
+Suite commands create bounded child processes; upstream integrations require installed
+pinned tools/data and can run configured containers and contact upstream services.
+Missing requirements remain blocked. No benchmark is silently replaced by a subset.
+Use --resume with the exact plan/release to continue pending cells; prior outcomes remain.
+Hashes identify code bytes, not proof of execution.

@@ -1,0 +1,413 @@
+{
+  "files": [
+    {
+      "bytes": 11358,
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 662,
+      "path": "LICENSES/CC-BY-SA-4.0.md",
+      "sha256": "a089479f3c0554c166b4df1242d6f5342a13fa73e0317aac95b3ea66c1c91af6"
+    },
+    {
+      "bytes": 1239,
+      "path": "NOTICE",
+      "sha256": "42812e7137be766b650bfb0e7fc9f10626aafd76b4ced31afced751cff194cff"
+    },
+    {
+      "bytes": 9316,
+      "path": "README.md",
+      "sha256": "9ccefb6e39e2d8d5a92b057ac4be45ed17f3c569ca139f1878392c9186857f5d"
+    },
+    {
+      "bytes": 4078,
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha256": "24a988ec8b4962c7bfc5448ab348ca9b13dfa434fafd5c9bf1e26a5b5a87c62f"
+    },
+    {
+      "bytes": 78,
+      "path": "evals/harbor/reference-arithmetic/environment/Dockerfile",
+      "sha256": "a99af6f76d36ca6055490601a87e54aa8e6f8d88a6fcec9bb76b38547e8f17ab"
+    },
+    {
+      "bytes": 122,
+      "path": "evals/harbor/reference-arithmetic/instruction.md",
+      "sha256": "f021d7b6f43042a807f00c848de3c9eedabdd7aa7ab969598c258f40fc52c026"
+    },
+    {
+      "bytes": 85,
+      "path": "evals/harbor/reference-arithmetic/solution/solve.sh",
+      "sha256": "00f4b644b984526089ac5d5c7ab2d962dc26601ebbd44c13b80fb224646cb4ce"
+    },
+    {
+      "bytes": 290,
+      "path": "evals/harbor/reference-arithmetic/task.toml",
+      "sha256": "eb4d9e9786c02b3c9c6342d918302f28e08fb8c96a766188b8e31d7360dde17a"
+    },
+    {
+      "bytes": 207,
+      "path": "evals/harbor/reference-arithmetic/tests/test.sh",
+      "sha256": "c04935aa360d3a0ca46c3826bda37519d0d522af31ba435e03a0feace9c37017"
+    },
+    {
+      "bytes": 2352,
+      "path": "evals/inspect_lookup.py",
+      "sha256": "17750c9040a852dada6cf6746b3df7b9e1e19dcf010ea4f5ebe8d68e05a2309c"
+    },
+    {
+      "bytes": 2216,
+      "path": "examples/example-run.json",
+      "sha256": "0c22aa770654ad81f511983d33a2a04cc3b0430bffbd13c5589ee4e53acf8424"
+    },
+    {
+      "bytes": 1566,
+      "path": "examples/experiment-matrix.json",
+      "sha256": "8b2c2540ec64224072f0eb3dab15ec4bcf4739dfded04c5622d2d0f3bcfa6698"
+    },
+    {
+      "bytes": 871,
+      "path": "examples/external-plan.json",
+      "sha256": "24e87ca7460bb6d972a55dd1d58dd2c47bd78950ec9e71e7cc37fc710863ef76"
+    },
+    {
+      "bytes": 692,
+      "path": "examples/stack-template.json",
+      "sha256": "b7b1656be1c889fe3e7ab73169fd472ff84fe12d04fd0cb23a43af333bcd499e"
+    },
+    {
+      "bytes": 5903,
+      "path": "examples/verification/smoke-run-tampered.json",
+      "sha256": "b83476944d9808ac0046aa43bac0b4112491e8d7380e31e72f7ddbdd77a85876"
+    },
+    {
+      "bytes": 5906,
+      "path": "examples/verification/smoke-run.json",
+      "sha256": "3fea5cc31473288aad2b10d609c106bb53297dabc36d91ef851c937e7bd87971"
+    },
+    {
+      "bytes": 1316,
+      "path": "pyproject.toml",
+      "sha256": "8d63ab63348d1f9614ce27b6e785851ba93cfec5859ac967bede27369e4fc87a"
+    },
+    {
+      "bytes": 44,
+      "path": "registry/__init__.py",
+      "sha256": "0251f4fdb941b7c8e3f6e8c1191a4f71bb298cc0dcca87f45d8c34d2128844fd"
+    },
+    {
+      "bytes": 7944,
+      "path": "registry/arc-ground-truth-v1.json",
+      "sha256": "3e4a5c68a02080ae57374409d79490fd178bd25b2403fa89e6e711a518facac8"
+    },
+    {
+      "bytes": 690,
+      "path": "registry/arc-v1.json",
+      "sha256": "7069cb6df5539c68d6febd26e5a41f3dc2c613410f862813e95131fae47d3b8a"
+    },
+    {
+      "bytes": 84,
+      "path": "registry/bench-release.json",
+      "sha256": "47610525870ef2ef1266d07472cc38277ce0ebedf88fc69631811a66ec827a44"
+    },
+    {
+      "bytes": 2728,
+      "path": "registry/benchmark-depths-v1.json",
+      "sha256": "9aea4b2ace65ac80860c86d1af5f9fce9050b322687413029e72017e2e8b15a4"
+    },
+    {
+      "bytes": 29915,
+      "path": "registry/benchmark-suite-v1.json",
+      "sha256": "574f10ec0585c5178c4c05d9bd82dc1876a4d70ec1d33ac882fc493e8f8b9b19"
+    },
+    {
+      "bytes": 10173,
+      "path": "registry/benchmarks.json",
+      "sha256": "52d2c695609d236589d425201b610856a96cde96e9228d84d1dac483ff6f781b"
+    },
+    {
+      "bytes": 1145,
+      "path": "registry/bfcl-reference-v1.json",
+      "sha256": "b27123aedb5a679c10dbe7781023af977952a469477d74c2cfa7eebc07545cd6"
+    },
+    {
+      "bytes": 2114,
+      "path": "registry/chat-smoke-v1.json",
+      "sha256": "ff9a593ca528eda20daa7c1e913ca8a61bcd46a5c60be36ec47792b6cf2cce13"
+    },
+    {
+      "bytes": 3065,
+      "path": "registry/component-candidates.json",
+      "sha256": "58e9e6c6c1ce627ad8e423a37821e512a74be2e295ad975e111e41f8657819a1"
+    },
+    {
+      "bytes": 12855,
+      "path": "registry/component-identities-v1.json",
+      "sha256": "4e12ecfa430a672afee71adca73993413454cec703442c228f2d9bc5c944795d"
+    },
+    {
+      "bytes": 63714,
+      "path": "registry/contribution-openapi.json",
+      "sha256": "0fe6b651a667bd4c53a945b6c8af1b80e857c98fbbdd6ca98b41f077726aed67"
+    },
+    {
+      "bytes": 1105,
+      "path": "registry/cpu-reference-v1.json",
+      "sha256": "cf03c5a6bee2c06abf0b6c94c49d6a1ae2aab09ef0807d2ae2574daf08bae393"
+    },
+    {
+      "bytes": 372,
+      "path": "registry/external-eval-v1.json",
+      "sha256": "3113dc98354d85bba4890e6b17d5abf9031d0342c1b1a285cc215a2267921da9"
+    },
+    {
+      "bytes": 921,
+      "path": "registry/llama-bench-v1.json",
+      "sha256": "5074c91eb0e3f0922cb3ad70db6f509b8e875309ac30a35b08d7d027a3ea8981"
+    },
+    {
+      "bytes": 695648,
+      "path": "registry/paired-v3.json",
+      "sha256": "d9502e204db9deb78d259fe3c64cae7434ffcafe4143556db667ee89925be02a"
+    },
+    {
+      "bytes": 10095,
+      "path": "registry/published-reports-v1.json",
+      "sha256": "74096cb0118e4495145a8ae326b54228c1988d5e60365f9dc03aaf612858951f"
+    },
+    {
+      "bytes": 2812,
+      "path": "registry/result-sources-v1.json",
+      "sha256": "db8c4be746c460339e4f0ff709a40fe0f67cfd0839c35ac49e15360474884ac9"
+    },
+    {
+      "bytes": 2942,
+      "path": "registry/stream-performance-v1.json",
+      "sha256": "c3111c6778f14b6ed989ccde85368abe861cd07ff32c6d5e59f4c6f60eae8a3d"
+    },
+    {
+      "bytes": 9722,
+      "path": "registry/suite-upstream-v1.json",
+      "sha256": "cabdc4eb76254262b7077767167cf46e9c166bcf8a2f16d9c10920e68fbde83b"
+    },
+    {
+      "bytes": 2310,
+      "path": "registry/suite-workloads-v1.json",
+      "sha256": "5554d3a889a200712fa1cb9922995cabac6917e649ead7ac819c0a65d9b1254a"
+    },
+    {
+      "bytes": 1819,
+      "path": "registry/tool-smoke-v1.json",
+      "sha256": "2c88aace5de232df970b83a3b763d70b519c8b099fb773519740225354881881"
+    },
+    {
+      "bytes": 33,
+      "path": "runner/__init__.py",
+      "sha256": "550a7b037a872d4d6db0d1fe749d63428c460f3ab89f0c95c8bbef9513a466d4"
+    },
+    {
+      "bytes": 8230,
+      "path": "runner/arc_eval.py",
+      "sha256": "a21ea5cbd50738252f1aef2d31e6718d912c3d8e2ffa66a2111ab652d501c8d2"
+    },
+    {
+      "bytes": 27754,
+      "path": "runner/bench_checkpoint.py",
+      "sha256": "d4e7d8b2cb0270b3ad7170adc98d93a5b66a884594397950b7b62f207b9a36c6"
+    },
+    {
+      "bytes": 14880,
+      "path": "runner/bench_cli.py",
+      "sha256": "8ee09f3e30ff62e5ca6a1f1a62c45dca30704df455278940a00883673123dec4"
+    },
+    {
+      "bytes": 16109,
+      "path": "runner/bench_config.py",
+      "sha256": "000506dfc81d55b9831963a6baf76b50f625f8f0537646de689d4dd837d8df88"
+    },
+    {
+      "bytes": 28236,
+      "path": "runner/bench_dashboard.py",
+      "sha256": "f4559c9ab5bf3e1c1d70c2f8f3d7efe2d4ebfa83b3dc8040daf54955c2c65ecd"
+    },
+    {
+      "bytes": 35302,
+      "path": "runner/bench_doctor.py",
+      "sha256": "9897358af508c1f41f8bebc18582edc37c0553f18e7bb98f7968eaf26cbd217c"
+    },
+    {
+      "bytes": 15294,
+      "path": "runner/bench_export.py",
+      "sha256": "80a0eddbc8bbfe4c7853f921c425f885d8479e0259f83dc7382a0007df1de2cf"
+    },
+    {
+      "bytes": 22176,
+      "path": "runner/bench_monitor.py",
+      "sha256": "3d37b499747974d6bf808d39638c12555201df9007f780da458e7b8cb9097cf6"
+    },
+    {
+      "bytes": 29790,
+      "path": "runner/bench_reprocess.py",
+      "sha256": "aba6fa481d87672b4bf32a01bef29e6f82a9f83799dcf58071469a5efb7fe4c0"
+    },
+    {
+      "bytes": 42264,
+      "path": "runner/bench_runtime.py",
+      "sha256": "6119651207a4740253838da20486abda7d50a2ed437e6921084c620871272345"
+    },
+    {
+      "bytes": 54821,
+      "path": "runner/benchmark_suite.py",
+      "sha256": "89c0689237ce96358be181612e69d12d652f3b5d6cd8aaef683236ee6db25419"
+    },
+    {
+      "bytes": 8871,
+      "path": "runner/chat_smoke.py",
+      "sha256": "806223be8d55c2ac2c7c00194ac8122141de3aa4d4356c6cee553f84472537d1"
+    },
+    {
+      "bytes": 16108,
+      "path": "runner/external_eval.py",
+      "sha256": "fa307163d1f53867e019e110cbebb79940935ec07dc67babfb1f2a0aadf887c1"
+    },
+    {
+      "bytes": 8109,
+      "path": "runner/harnessary.py",
+      "sha256": "4d7d39af45f0de7ea996a8af069f9260b45997a32284ad6eff688a60014d659a"
+    },
+    {
+      "bytes": 923,
+      "path": "runner/kit_main.py",
+      "sha256": "5053b45ac29b57b40fb225cf8ae87b50e9f46a51a01a7edfa37045c895bdb403"
+    },
+    {
+      "bytes": 13238,
+      "path": "runner/matrix.py",
+      "sha256": "338f56fe093493f47364127626405770d6f76fade69b531d7b8aa07643aa0096"
+    },
+    {
+      "bytes": 8716,
+      "path": "runner/native_bench.py",
+      "sha256": "1792a1e24813358cf6cc29a745f54a0314885c01f68b025707ac85866811f414"
+    },
+    {
+      "bytes": 15389,
+      "path": "runner/paired.py",
+      "sha256": "6f737381a56a03af8d9768cccf805a319a0b8cc893b610c742f8f71a8d4b806d"
+    },
+    {
+      "bytes": 22567,
+      "path": "runner/paired_engine.py",
+      "sha256": "267441a1e94026e7d7ac815c9143a044c6bbd546beb91399dc1fde40c1abd0a0"
+    },
+    {
+      "bytes": 26902,
+      "path": "runner/portable_kit.py",
+      "sha256": "21173bb83e81152dc2fc92ec1d90ea1b5b57fafec19dbf710c586761cbf905e4"
+    },
+    {
+      "bytes": 1257,
+      "path": "runner/resource_paths.py",
+      "sha256": "14a9fd3c3dfbe6ea15cd48dd429556d40c218c86ff26acab5c0af9e656f632b5"
+    },
+    {
+      "bytes": 13698,
+      "path": "runner/stream_perf.py",
+      "sha256": "e3b849cde9295b3f9ef61fbab3517437ff4bdc5556ac13e2dd632fd25a507f34"
+    },
+    {
+      "bytes": 21291,
+      "path": "runner/suite_estimates.py",
+      "sha256": "0f5d019a87a1e8a5ead02b510db50c131779c838ec191087bcb6e7ae77ecd088"
+    },
+    {
+      "bytes": 1816,
+      "path": "runner/suite_json.py",
+      "sha256": "ed40b90fd8fb0240da71c5b8badaa1dd17b5af99485a4fb43e8f2242980bbd85"
+    },
+    {
+      "bytes": 35702,
+      "path": "runner/suite_performance.py",
+      "sha256": "f753311536be832fb9a6a2fec43213ddcca5dd834e56140a0fbd54db57e4cccc"
+    },
+    {
+      "bytes": 103140,
+      "path": "runner/suite_upstream.py",
+      "sha256": "30f0acdb33810a7c7bd770865fd530ee7d53d67a92d49cffd0d54a976293dddb"
+    },
+    {
+      "bytes": 57275,
+      "path": "runner/suite_workloads.py",
+      "sha256": "64d00b44d1283761943e9692cb2181f043549b28daa812a2623cfed0e7aa6ac9"
+    },
+    {
+      "bytes": 10631,
+      "path": "runner/tool_smoke.py",
+      "sha256": "4ba7e894759b9324f644f88a34901b0aba0249e66222e514d1da6d4b3959754e"
+    },
+    {
+      "bytes": 2314,
+      "path": "scripts/bfcl-reference.py",
+      "sha256": "1ae5d38e5d31d8783b9f655617f79e7ea905dee8ac675df40d8e756725cbf033"
+    },
+    {
+      "bytes": 5030,
+      "path": "scripts/build-python-package.py",
+      "sha256": "9fe1aba6ceb350232c6c02343f4933ad718b711eb4d30ed206d5eafd77b01677"
+    },
+    {
+      "bytes": 26202,
+      "path": "scripts/build-test-kit.py",
+      "sha256": "daadbbb83a2e1529cc9cb3099726f9446d86f5dc0678e9c22a694d1ae4d30dde"
+    },
+    {
+      "bytes": 2108,
+      "path": "scripts/derive-arc-ground-truth.py",
+      "sha256": "67c079ded4974264de9b0e9e781f1571130bedae3a459a5d567df1ab8e0901cf"
+    },
+    {
+      "bytes": 2226,
+      "path": "scripts/harbor-reference.py",
+      "sha256": "5dc9500290288094e101e9e541323023a0039824b65fd058be242cd5d6586225"
+    },
+    {
+      "bytes": 2936,
+      "path": "scripts/write-source-manifest.py",
+      "sha256": "18655a56dd267d894ba679dbc9ec530cc2614a80b247a6a221ba20e2b615ff0a"
+    },
+    {
+      "bytes": 472,
+      "path": "sdk/harnessary/__init__.py",
+      "sha256": "c9ce12d96d091223836713ce2b342ba3b8502a4e5689b1cda4ae3bef6119577d"
+    },
+    {
+      "bytes": 9383,
+      "path": "sdk/harnessary/artifacts.py",
+      "sha256": "fcf6ec4855c54c736533527bf66c1ee79f14d83450be5d5cf891a5d323d577b2"
+    },
+    {
+      "bytes": 13581,
+      "path": "sdk/harnessary/cli.py",
+      "sha256": "b068246f39fd3e5ebb0df23fc4149f2c6451d1410e75c58395e3ea3f4067e90d"
+    },
+    {
+      "bytes": 7338,
+      "path": "sdk/harnessary/client.py",
+      "sha256": "b732ec02fb37aa940a2ad9d150ab7dc59768cd653855d510e6e432148c5636af"
+    },
+    {
+      "bytes": 5670,
+      "path": "sdk/harnessary/lm_eval_import.py",
+      "sha256": "cec23489baf32c1c1f1722ca4b0bf434e4c998441f56ed06de799ca06449fb65"
+    },
+    {
+      "bytes": 3914,
+      "path": "sdk/harnessary/queue.py",
+      "sha256": "4075b5c5f7e621e646e627c3aed7e4d023a7a39726b7e68eee51619d63b4c573"
+    }
+  ],
+  "schemaVersion": 1,
+  "sourceRepository": "https://github.com/MackanicTech/harnessary-bench",
+  "sourceSetHashAlgorithm": "SHA256 of canonical sorted-key UTF-8 JSON files array with no whitespace",
+  "sourceSetId": "e22b9cbfcd38b037b1da56463669a675e2c161f866264cd86d68c23f135f9d82"
+}

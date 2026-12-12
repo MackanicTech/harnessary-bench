@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "30e0a78f922d20f4f55a2f913b68c289cd4dc0b0",
+  "scope": "0.1.1 packaging, real ARC data decoding, offline reference replay and compatibility",
+  "checks": {
+    "nodeTests": {
+      "Windows Node 24": 124,
+      "Linux Node 22": 124
+    },
+    "windowsPython": {
+      "paired": 5,
+      "benchmark_suite_kit": 4,
+      "benchmark_suite_wheel": 5,
+      "test_bench_distribution": 2,
+      "portable_kit": 15
+    },
+    "linuxPython": {
+      "paired": 5,
+      "benchmark_suite_kit": 4,
+      "test_bench_planning": 15,
+      "suite_estimates": 13
+    },
+    "portableReproducibleBuild": "Byte-identical portable kit and source inventory on Windows and Linux",
+    "wheelReproducibleBuild": "Rebuilt and verified on Windows",
+    "referenceReplay": "Both packages passed all 480 fixture answers. Standalone script hashes match all three reference downloads.",
+    "releaseIdentity": "Installed 0.1.0 then upgraded to 0.1.1 with the ARC extra on Linux. CLI, kit and verifier identify Bench 0.1.1.",
+    "sourceInventory": "81 files checked",
+    "arcReader": "PyArrow 23.0.1 matched the answer and choice count for all 2376 ARC-Easy and 1172 ARC-Challenge rows. Both split checksums verified.",
+    "arcRunner": "Local HTTP fixture passed on Windows and Linux."
+  },
+  "limitations": [
+    "No new model runs or quality claims.",
+    "Windows installed supervisor fixture initially reported an adapter error. It passed two consecutive reruns without code changes."
+  ],
+  "remoteActionsRuns": 0,
+  "privateEvidencePublished": false
+}
