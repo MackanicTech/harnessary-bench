@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "repository": "MackanicTech/harnessary-bench",
+  "version": "0.1.0",
+  "sourceCommit": "93d1f22f4b0bfa75e4a0e9d4dd4eddc05de7c493",
+  "portableKitVersion": "3.2.0",
+  "coreVersion": "0.4.0",
+  "distribution": "Versioned repository artifacts for Harnessary Bench 0.1.0. Use this exact wheel when switching from earlier development builds.",
+  "assets": [
+    {
+      "name": "harnessary-0.1.0-py3-none-any.whl",
+      "bytes": 357774,
+      "sha256": "8cda51b69f163b148a2c379421c6f3a9801f453f869d6efb7a6c1106837a7b45"
+    },
+    {
+      "name": "harnessary-bench-core-0.4.0.tgz",
+      "bytes": 200008,
+      "sha256": "181300f42a680342be141c735f4b6485208341c6e9d38c85c77e2afc2336cb96"
+    },
+    {
+      "name": "harnessary-test-kit-3.2.0.pyz",
+      "bytes": 1474864,
+      "sha256": "0f4f99cc546d8d091dc1eb0ba29f0d777db6c28743d62a58bd8474ca567cfe87"
+    },
+    {
+      "name": "portable-release-manifest.json",
+      "bytes": 12073,
+      "sha256": "87c0620bdd62ce0a04121f1cfc473e094e953494f723b4f627eb3fe81574a6ab"
+    },
+    {
+      "name": "python-release-manifest.json",
+      "bytes": 10476,
+      "sha256": "3866246ae45a72b49d9550f8f16918329548c6c13cf7b3c6a4c30e50d5170c7d"
+    },
+    {
+      "name": "source-files.json",
+      "bytes": 13407,
+      "sha256": "615534af60c9a902eb31fa2010f7ac219f09646debfe918488b7c70b6b6f27f0"
+    },
+    {
+      "name": "validation.json",
+      "bytes": 1321,
+      "sha256": "78dddaa4bb2bf7803bff803acdf841a6dff026e8fd8944a6014773b9067fd31c"
+    }
+  ]
+}

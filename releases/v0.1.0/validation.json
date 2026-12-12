@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "93d1f22f4b0bfa75e4a0e9d4dd4eddc05de7c493",
+  "scope": "Local packaging, loopback fixtures, reference replay and compatibility",
+  "checks": {
+    "nodeTests": {
+      "Windows Node 24": 124,
+      "Linux Node 22": 124
+    },
+    "windowsPython": {
+      "paired": 5,
+      "benchmark_suite_kit": 4,
+      "benchmark_suite_wheel": 4,
+      "test_bench_distribution": 2,
+      "portable_kit": 15
+    },
+    "linuxPython": {
+      "paired": 5,
+      "benchmark_suite_kit": 4,
+      "test_bench_planning": 15,
+      "suite_estimates": 13
+    },
+    "portableReproducibleBuild": "Byte-identical portable kit and source inventory on Windows and Linux",
+    "wheelReproducibleBuild": "Rebuilt and verified on Windows",
+    "referenceReplay": "Both packages passed all 480 fixture answers. Standalone script hashes match all three reference downloads.",
+    "releaseIdentity": "CLI, portable kit and verifier report Harnessary Bench 0.1.0. Package and verifier rule versions remain available for reproduction.",
+    "sourceInventory": "81 files checked"
+  },
+  "limitations": [
+    "Synthetic fixtures test the scorer. No new model-quality claim.",
+    "No remote model, container or upstream dataset qualification."
+  ],
+  "remoteActionsRuns": 0,
+  "privateEvidencePublished": false
+}
