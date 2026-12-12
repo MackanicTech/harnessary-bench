@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "942c01e55a2cf3397b805dea1fd79c33bc2808e3",
+  "scope": "Three-pass verification, protocol compatibility, portable and installed distributions. No model scores included.",
+  "checks": {
+    "nodeTests": {
+      "windowsNode24": 128,
+      "linuxNode22": 128
+    },
+    "windowsPython": {
+      "paired": 5,
+      "benchmark_suite_kit": 4,
+      "benchmark_suite_wheel": 5,
+      "portable_kit": 15,
+      "test_bench_distribution": 2
+    },
+    "linuxPython": {
+      "paired": 5
+    },
+    "standardReference": "All five paired Standard protocol hashes match Bench 0.1.1",
+    "portableKit": "Windows build reproduced under Linux",
+    "sourceInventory": "Checked under Windows and Linux",
+    "wheel": "Built and checked on Windows"
+  }
+}
