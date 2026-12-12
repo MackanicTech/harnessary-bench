@@ -11,9 +11,10 @@ import sys
 
 import bench_runtime as runtime
 import benchmark_suite as suite
+from resource_paths import bench_release
 
-VERSION = "0.4.0"
-COMMANDS = {"init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "dashboard", "calibrate", "history", "_worker"}
+VERSION = bench_release()["version"]
+COMMANDS = {"paired","init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "dashboard", "calibrate", "history", "_worker"}
 
 
 def emit(value):
@@ -34,6 +35,8 @@ def parser():
     result = argparse.ArgumentParser(prog="harnessary", description=__doc__)
     result.add_argument("--version", action="version", version="Harnessary Bench " + VERSION)
     commands = result.add_subparsers(dest="command", required=True)
+    from paired import add_commands
+    add_commands(commands)
     p = commands.add_parser("init", help="Detect this host and write a reviewable config; no model generation")
     _config_args(p)
     p.add_argument("--endpoint", help="Or set HARNESSARY_ENDPOINT")
@@ -115,6 +118,9 @@ def _doctor_blockers(report):
 
 def execute(args):
     name = args.command
+    if name == "paired":
+        from paired import execute as paired_execute
+        return paired_execute(args)
     if name == "_worker":
         result = runtime.supervise(args.run_dir, resume=args.resume, score_only=args.score_only, retry_failed=args.retry_failed)
         return 0 if result["state"] in ("completed", "stopped") else 2

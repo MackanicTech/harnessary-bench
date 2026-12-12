@@ -32,12 +32,14 @@ Choose the checks that cover your change:
 npm test
 
 # Standalone portable release and drift check
+node scripts/build-paired.mjs --check
 python3 scripts/build-test-kit.py
 python3 scripts/build-test-kit.py --check
 python3 tests/benchmark_suite_kit.py
 
 # Installed Python package behavior
 python3 tests/benchmark_suite_wheel.py
+python3 tests/test_paired.py
 
 # Upstream command/parser contracts with local fixtures
 python3 tests/suite_upstream.py

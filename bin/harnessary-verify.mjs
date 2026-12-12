@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 import {readFileSync, readSync, statSync} from "node:fs";
 import {verifyDocument, verifierVersion} from "../lib/verification.mjs";
+import release from "../registry/bench-release.json" with {type: "json"};
 
-const usage = `Harnessary offline verifier ${verifierVersion}
+const version = "Harnessary Bench " + release.version;
+const usage = `${version}
+Offline verifier · core ${release.coreVersion} · verification rules ${verifierVersion}
 Usage: harnessary-verify FILE [--proof FILE] [--expected-sha256 HEX] [--allow-synthetic] [--pretty]
+       harnessary-verify --version | --verifier-version
 
 FILE contains one normalized run, an array of runs, or {"runs":[...]}.
 Use - to read JSON from stdin. No network requests are made.
@@ -34,7 +38,8 @@ try {
   const args = process.argv.slice(2), options = {};
   let input, proofPath, pretty = false;
   if (args.length === 1 && ["--help", "-h"].includes(args[0])) { process.stdout.write(usage); process.exit(0); }
-  if (args.length === 1 && args[0] === "--version") { process.stdout.write(verifierVersion + "\n"); process.exit(0); }
+  if (args.length === 1 && args[0] === "--version") { process.stdout.write(version + "\n"); process.exit(0); }
+  if (args.length === 1 && args[0] === "--verifier-version") { process.stdout.write(verifierVersion + "\n"); process.exit(0); }
   const seen = new Set();
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];

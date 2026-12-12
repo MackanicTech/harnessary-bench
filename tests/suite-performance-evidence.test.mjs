@@ -10,7 +10,7 @@ import {validateSuiteEvidence} from "../lib/suite-evidence.mjs";
 // Exercise the actual Python runner against our local synthetic SSE fixture,
 // then independently recompute and mutate its observations in JavaScript.
 const root = fileURLToPath(new URL("../", import.meta.url));
-const evidence = JSON.parse(execFileSync("python3", ["-c", `
+const evidence = JSON.parse(execFileSync(process.platform==="win32"?"python":"python3", ["-c", `
 import importlib.util,json,pathlib,sys,tempfile,threading
 root=pathlib.Path.cwd()
 sys.path.insert(0,str(root/'runner'))

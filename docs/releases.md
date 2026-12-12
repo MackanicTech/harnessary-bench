@@ -1,16 +1,37 @@
 # Releases and provenance
 
-The Python SDK, portable test kit, JavaScript package, and individual benchmark
-protocols have separate version identities. A distribution version identifies
-the shipped code. It does not replace the task selection, evaluator pin, model
-revision, recipe, or measurement protocol recorded with a result.
+**Harnessary Bench 0.1.0** is the release name for this checkout. Use that
+number in release notes, installation instructions and support requests.
+All three command-line entry points report the same name with `--version`.
+
+## Distribution versions
+
+The beta starts at 0.1.0 after the earlier 0.2.0 through 0.4.0 builds.
+The table lists releases in publication order, newest first. Use the
+exact wheel linked by the site when moving from an earlier build.
+Previously published tags and artifact paths remain reserved.
+
+For reproduction, use the exact artifacts in the release manifest. Each
+package has its own version history. For example, an older receipt for
+portable kit 3.1.0 belongs to Bench 0.4.0.
+
+| Bench release and Python SDK | Portable kit | JavaScript core |
+| --- | --- | --- |
+| [0.1.0](release-0.1.0.md) | 3.2.0 | 0.4.0 |
+| [0.4.0](release-0.4.0.md) | 3.1.0 | 0.3.0 |
+| [0.3.0](release-0.3.0.md) | 3.0.0 | 0.2.0 |
+
+Use `python3 harnessary-test-kit.pyz --kit-version` for the package number
+stored in smoke-test receipts. Use `harnessary-verify --verifier-version` for
+the verification rules recorded in reports. Protocols such as paired v3
+change when their measurement or comparison rules change.
+
+For each new release update [the release registry](../registry/bench-release.json),
+the Python project and SDK versions, and the npm package version if the core
+changes. The registry drives the kit and verifier labels. Run `npm test` and
+the distribution checks in [CONTRIBUTING.md](../CONTRIBUTING.md) to catch drift.
 
 ## Initial public versions
-
-The current standalone release is Python/CLI **0.4.0**, portable kit **3.1.0**,
-and public JavaScript core **0.3.0**. See
-[the standalone release notes](release-0.4.0.md). The initial versions below
-remain historical identities and their prior downloads are retained.
 
 | Distribution | Version | Build / use |
 | --- | --- | --- |
@@ -31,7 +52,7 @@ python3 scripts/build-python-package.py --check
 ```
 
 This offline deterministic builder emits
-`dist/python/harnessary-0.2.0-py3-none-any.whl` and
+`dist/python/harnessary-0.1.0-py3-none-any.whl` and
 `dist/python/python-release-manifest.json`. It does not publish to a package
 registry. A standard Python build frontend may also use `pyproject.toml`.
 
@@ -47,6 +68,7 @@ The inventory is written to `dist/source/source-files.json`.
 ## Portable kit artifacts
 
 ```sh
+node scripts/build-paired.mjs --check
 python3 scripts/build-test-kit.py
 python3 scripts/build-test-kit.py --check
 ```

@@ -117,8 +117,8 @@ class PortableKitTests(unittest.TestCase):
     def invoke(self, flags, expected=0, stdin=None, env=None, isolated=True):
         environment = {k: v for k, v in os.environ.items() if k not in ("HARNESSARY_MODEL_API_KEY", "PYTHONPATH")}
         environment.update(env or {})
-        command = [sys.executable] + (["-I"] if isolated else []) + [str(self.download)] + flags
-        result = subprocess.run(command, cwd=self.directory, env=environment, input=stdin, text=True,
+        command = [sys.executable, "-X", "utf8"] + (["-I"] if isolated else []) + [str(self.download)] + flags
+        result = subprocess.run(command, cwd=self.directory, env=environment, input=stdin, encoding="utf-8",
                                 capture_output=True, timeout=30)
         self.assertEqual(result.returncode, expected, (result.stdout[-2000:], result.stderr))
         return result
@@ -265,8 +265,9 @@ class PortableKitTests(unittest.TestCase):
         for mode, first_status in (("fail", "http-error"), ("nul", "invalid-response"), ("long-answer", "answer-too-long"), ("oversize", "invalid-response"), ("deep-json", "invalid-response")):
             self.server.mode = mode
             self.server.requests.clear()
-            self.invoke(self.run_flags(output=mode))
-            result = self.load_result(mode)
+            # "nul" is a reserved device name on Windows.
+            self.invoke(self.run_flags(output="case-" + mode))
+            result = self.load_result("case-" + mode)
             self.assertEqual(len(self.server.requests), 12)
             self.assertEqual(result["evidence"]["attempts"][0]["status"], first_status)
             self.assertIsNone(result["metrics"][4]["value"])

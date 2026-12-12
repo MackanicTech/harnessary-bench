@@ -15,8 +15,10 @@ import zipfile
 
 import chat_smoke
 import tool_smoke
+from resource_paths import bench_release
 
-VERSION = "3.1.0"
+RELEASE = bench_release()
+VERSION = RELEASE["portableKitVersion"]
 DEFAULT_ENDPOINT = "http://127.0.0.1:8000/v1"
 SUBMIT_URL = "https://harnessary.com/submit#sub-prepare"
 MAX_RESULT_BYTES = 256 * 1024
@@ -158,7 +160,7 @@ def show_plan(args, identity, destination=None, detailed=False):
     plans = request_plan(args)
     minimum = sum(len(p["firstRequests"]) * args.repeats for p in plans)
     maximum = sum(len(p["firstRequests"]) * args.repeats * p["maxRequestsPerTask"] for p in plans)
-    print("\nHARNESSARY — REVIEW BEFORE RUNNING")
+    print("\nHarnessary Bench " + RELEASE["version"] + " — REVIEW BEFORE RUNNING")
     print("This is a small public smoke test, not a general capability or hardware benchmark.")
     print("Kit " + identity["version"] + " | SHA256 " + identity["bundleSha256"])
     print("Source set: " + identity["sourceSetId"])
@@ -203,7 +205,7 @@ def ask(label, default=None):
 
 
 def wizard(args):
-    print("Harnessary local test kit — Python 3.10+, no packages to install")
+    print("Harnessary Bench " + RELEASE["version"] + " — Python 3.10+, no packages to install")
     print("First start your own OpenAI-compatible model server. This kit does not start or download a model.")
     print("You will review a summary and type RUN before any model request is sent. PLAN shows every payload. Ctrl+C cancels.")
     print("Selected: " + ("both public smoke suites" if args.suite == "both" else LABELS[args.suite]))
@@ -348,9 +350,10 @@ def print_json(path):
 
 def parser():
     p = argparse.ArgumentParser(description="Harnessary public local test kit. Plan offline; run only after explicit confirmation; save locally; never upload.",
-                                epilog="Download instructions and full source: https://harnessary.com/test/audit. No pip install is needed.")
+                                epilog="Try paired list for the five local diagnostics. Download instructions and full source: https://harnessary.com/test/audit. No pip install is needed.")
     p.add_argument("command", nargs="?", choices=("start", "run", "plan"), default="start", help="start: guided wizard (default); run: explicit flags; plan: offline recipe")
-    p.add_argument("--version", action="version", version="Harnessary test kit " + VERSION)
+    p.add_argument("--version", action="version", version="Harnessary Bench " + RELEASE["version"])
+    p.add_argument("--kit-version", action="version", version=VERSION, help="Portable package version used in receipts")
     p.add_argument("--plan", action="store_true", help="Show the complete offline recipe; no model ID, network, or output file needed")
     p.add_argument("--print-json", metavar="RESULT_FILE", help="Print a local kit result JSON for copying; makes no requests")
     p.add_argument("--suite", choices=("chat", "tools", "both"), default="chat")

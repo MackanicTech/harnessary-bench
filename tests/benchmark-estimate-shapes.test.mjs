@@ -12,7 +12,7 @@ import {suggestEstimateRates} from "../lib/benchmark-estimates.mjs";
 // published results. Use the real Python runner and normalizer so matching is
 // exercised against the same independently validated evidence it reads in use.
 const root = fileURLToPath(new URL("../", import.meta.url));
-const fixtures = JSON.parse(execFileSync("python3", ["-c", `
+const fixtures = JSON.parse(execFileSync(process.platform==="win32"?"python":"python3", ["-c", `
 import importlib.util,json,pathlib,sys,tempfile,threading
 root=pathlib.Path.cwd()
 sys.path.insert(0,str(root/'runner'))

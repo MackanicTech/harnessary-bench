@@ -1,9 +1,13 @@
 # Harnessary Bench: local execution, monitoring and recovery
 
-Harnessary Bench 0.4.0 packages the existing Python benchmark core as a standalone
-command. Portable kit 3.1.0 also includes the local supervisor. No account is
+Harnessary Bench 0.1.0 includes the local supervisor in the installed CLI
+and the portable kit. Both show the same release with `--version`. No account is
 needed to prepare, execute, monitor, diagnose, or retain results. Uploads remain
 an independent, explicit action.
+
+For a short local check, use [paired tests](paired-tests.md). Start with
+`harnessary paired list`. This foreground workflow works without a config file
+and keeps its reports separate from supervised runs.
 
 ## Install the reviewed distribution
 
@@ -16,7 +20,7 @@ button includes the exact artifact URL and checksum for its deployed release.
 ```sh
 python3 -m venv .harnessary-cli
 . .harnessary-cli/bin/activate
-python -m pip install --no-deps ./harnessary-0.4.0-py3-none-any.whl
+python -m pip install --no-deps ./harnessary-0.1.0-py3-none-any.whl
 harnessary --version
 ```
 

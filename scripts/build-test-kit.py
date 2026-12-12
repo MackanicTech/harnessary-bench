@@ -25,6 +25,10 @@ SOURCES = [
     ("runner/tool_smoke.py", "runner/tool_smoke.py"),
     ("runner/resource_paths.py", "runner/resource_paths.py"),
     ("runner/benchmark_suite.py", "runner/benchmark_suite.py"),
+    ("runner/paired.py", "runner/paired.py"),
+    ("runner/paired_engine.py", "runner/paired_engine.py"),
+    ("registry/paired-v3.json", "registry/paired-v3.json"),
+    ("docs/paired-tests.md", "docs/paired-tests.md"),
     ("runner/bench_cli.py", "runner/bench_cli.py"),
     ("runner/bench_runtime.py", "runner/bench_runtime.py"),
     ("runner/bench_config.py", "runner/bench_config.py"),
@@ -40,6 +44,7 @@ SOURCES = [
     ("runner/suite_performance.py", "runner/suite_performance.py"),
     ("runner/suite_upstream.py", "runner/suite_upstream.py"),
     ("registry/__init__.py", "registry/__init__.py"),
+    ("registry/bench-release.json", "registry/bench-release.json"),
     ("registry/chat-smoke-v1.json", "registry/chat-smoke-v1.json"),
     ("registry/tool-smoke-v1.json", "registry/tool-smoke-v1.json"),
     ("registry/benchmark-suite-v1.json", "registry/benchmark-suite-v1.json"),
@@ -72,7 +77,7 @@ def descriptor(path, archive_path, raw):
 
 
 def instructions(manifest):
-    return ("HARNESSARY TEST KIT " + manifest["version"] + "\n\n"
+    return ("Harnessary Bench " + manifest["bench"]["version"] + "\nPortable kit " + manifest["version"] + "\n\n"
             "Python 3.10 or newer; no package installation. Start your own OpenAI-compatible model server first.\n"
             "Download: https://harnessary.com" + manifest["download"]["url"] + "\n"
             "Save as: harnessary-test-kit.pyz\n"
@@ -116,6 +121,10 @@ def instructions(manifest):
             "The background supervisor continues without an agent. Active deadlines exclude paused time.\n"
             "Missing prerequisites block the run unless --ready-only is explicit. Full-suite ETA remains unknown for blocked work.\n"
             "Full guide: https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md\n\n"
+            "PAIRED TESTS (five local diagnostics, no upload)\n"
+            "python3 harnessary-test-kit.pyz paired list\n"
+            "python3 harnessary-test-kit.pyz paired plan --depth quick\n"
+            "python3 harnessary-test-kit.pyz paired run --depth quick --port 11434\n\n"
             "FULL SUITE (explicit commands; no automatic upload)\n"
             "Use https://harnessary.com/test#benchmark-suite to choose tests, recipes and estimate rates.\n"
             "Download suite-config.json, fill reviewed stack files and model IDs, then:\n"
@@ -140,10 +149,13 @@ def build():
         raw.decode("utf-8", errors="strict")
         entries[archive_path] = raw
         source_records.append(descriptor(path, archive_path, raw))
-    version = re.search(r'^VERSION = "([0-9.]+)"$', (ROOT / "runner/portable_kit.py").read_text(), re.M).group(1)
-    bench_version = re.search(r'^VERSION = "([0-9.]+)"$', (ROOT / "runner/bench_cli.py").read_text(), re.M).group(1)
+    release = json.loads(entries["registry/bench-release.json"])
+    version, bench_version = release["portableKitVersion"], release["version"]
+    for number in (version, bench_version, release["coreVersion"]):
+        if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", number):
+            raise ValueError("Expected three numeric version components in bench-release.json")
     source_set = digest(encoded([{k: item[k] for k in ("path", "archivePath", "sha256", "bytes")} for item in source_records]))
-    info = {"schemaVersion": 1, "version": version, "sourceSetId": source_set,
+    info = {"schemaVersion": 1, "version": version, "benchVersion": bench_version, "sourceSetId": source_set,
             "runtimeFiles": [{k: item[k] for k in ("path", "archivePath", "sha256", "bytes")} for item in source_records]}
     entries["kit-info.json"] = encoded(info, pretty=True)
     generated = descriptor("kit-info.json", "kit-info.json", entries["kit-info.json"])
@@ -184,8 +196,15 @@ def build():
         "instructionsUrl": release_path + "/GETTING_STARTED.txt",
         "download": {"url": "/test-kit/harnessary-test-kit-" + sha + ".pyz", "filename": "harnessary-test-kit.pyz", "sha256": sha, "bytes": len(bundle)},
         "stableDownloadUrl": "/test-kit/harnessary-test-kit.pyz", "suites": suites,
+        "paired": {"protocol": 3, "variant": "reference", "depths": {"quick": 8, "standard": 32, "extended": 96},
+                   "tasks": [item["id"] for item in json.loads(entries["registry/paired-v3.json"])["tasks"]],
+                   "commands": ["list", "plan", "run", "export", "compare"],
+                   "scope": "Local diagnostics only. No uploads. Separate from supervised suites and ranked results.",
+                   "network": "Run uses loopback HTTP with optional /v1/models discovery unless --answers is supplied.",
+                   "processes": "Run starts the bundled scorer in a temporary directory with the current Python interpreter.",
+                   "writes": "Local JSON report or explicitly requested export. No model responses stored."},
         "bench": {"version": bench_version, "guide": "https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md",
-                  "commands": ["init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "calibrate", "dashboard", "history"],
+                  "commands": ["paired", "init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "calibrate", "dashboard", "history"],
                   "depths": json.loads((ROOT / "registry/benchmark-depths-v1.json").read_text()),
                   "defaultDetached": True, "deadlineBasis": "cumulative-active-execution", "uploads": "explicit-only",
                   "scope": "init/doctor/prepare/plan/run (without --suite), monitoring and lifecycle commands use the standalone supervisor. Legacy starter bounds and disclosures below do not apply to these commands.",
@@ -241,10 +260,10 @@ def build():
         artifacts[OUTPUT / ("public" + item["url"])] = raw
         sources.append({**item, "content": raw.decode("utf-8")})
     artifacts[OUTPUT / "test-kit-catalog.json"] = encoded({"manifest": manifest, "sources": sources}, pretty=True)
-    release_files = [{"path": str(path.relative_to(OUTPUT)), "sha256": digest(raw), "bytes": len(raw)}
+    release_files = [{"path": path.relative_to(OUTPUT).as_posix(), "sha256": digest(raw), "bytes": len(raw)}
                      for path, raw in sorted(artifacts.items())]
     artifacts[OUTPUT / "release-manifest.json"] = encoded({
-        "schemaVersion": 1, "sourceRepository": SOURCE_REPOSITORY, "kitVersion": version,
+        "schemaVersion": 1, "sourceRepository": SOURCE_REPOSITORY, "kitVersion": version, "benchVersion": bench_version,
         "sourceSetId": source_set, "artifacts": release_files,
         "scope": "Exact standalone portable-kit release outputs; no application checkout required."
     }, pretty=True)
@@ -293,7 +312,7 @@ def main():
             if path.is_file() and path.read_bytes() == expected:
                 continue
             if args.check:
-                mismatches.append(str(path.relative_to(OUTPUT)))
+                mismatches.append(path.relative_to(OUTPUT).as_posix())
                 continue
             # Only the two stable aliases and catalog may change in place.
             stable = path in (PUBLIC / "manifest.json", PUBLIC / "harnessary-test-kit.pyz", OUTPUT / "test-kit-catalog.json", OUTPUT / "release-manifest.json")

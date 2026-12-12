@@ -8,7 +8,7 @@ import {validateSuiteEvidence} from "../lib/suite-evidence.mjs";
 import {validateToolWorkloadResult} from "../lib/suite-workload-evidence.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const fixtures = JSON.parse(execFileSync("python3", ["-c", `
+const fixtures = JSON.parse(execFileSync(process.platform==="win32"?"python":"python3", ["-c", `
 import importlib.util,json,pathlib,sys,tempfile,threading
 root=pathlib.Path.cwd();sys.path.insert(0,str(root/'runner'))
 import benchmark_suite as suite

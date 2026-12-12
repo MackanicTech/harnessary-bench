@@ -29,7 +29,7 @@ def inputs():
     for name in SOURCE_DIRECTORIES:
         paths.extend(path for path in (ROOT / name).rglob("*") if path.is_file()
                      and "__pycache__" not in path.parts and not path.name.endswith(".pyc"))
-    return sorted(paths)
+    return sorted(paths, key=lambda item: item.relative_to(ROOT).as_posix())
 
 
 def main():
@@ -68,7 +68,11 @@ def main():
                 raise ValueError("Expected exactly one Harnessary wheel")
             filename = wheels[0].name
             raw = wheels[0].read_bytes()
-            version = re.search(r'^version = "([0-9.]+)"$', (source / "pyproject.toml").read_text(), re.M).group(1)
+            version = json.loads((source / "registry/bench-release.json").read_bytes())["version"]
+            sdk = (source / "sdk/harnessary/__init__.py").read_text(encoding="utf-8")
+            if (filename != f"harnessary-{version}-py3-none-any.whl" or
+                    not re.search(r'^__version__\s*=\s*"' + re.escape(version) + r'"$', sdk, re.M)):
+                raise ValueError("Wheel, SDK and Bench release versions must agree")
         manifest = {
             "schemaVersion": 1, "sourceRepository": SOURCE_REPOSITORY,
             "package": "harnessary", "version": version,

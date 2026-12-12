@@ -859,7 +859,8 @@ def execute(args):
         write_json(args.output, validate_stack(stack))
         print("Created a minimal stack with unknown hardware and revisions. Review and fill the actual model, engine, quantization and hardware before comparison. The loopback endpoint does not establish where inference runs.")
     elif args.command == "suite-catalog":
-        print(json.dumps(CATALOG, ensure_ascii=False, indent=2))
+        # JSON escapes keep catalog output portable on narrow Windows pipes.
+        print(json.dumps(CATALOG, ensure_ascii=True, indent=2))
     elif args.command == "suite-plan":
         plan = compile_plan(args.config)
         write_json(args.output, plan)

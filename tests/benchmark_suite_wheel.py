@@ -65,7 +65,8 @@ class InstalledSuiteWheelTests(unittest.TestCase):
                                 cwd=cls.work, env=cls.environment, text=True, capture_output=True, timeout=120)
         if result.returncode:
             raise AssertionError("Offline wheel install failed:\n" + result.stdout[-12000:] + result.stderr[-12000:])
-        cls.console = next((path for path in (cls.installed / "bin/harnessary", cls.installed / "Scripts/harnessary.exe") if path.is_file()), None)
+        cls.console = next((cls.installed / name for name in ("bin/harnessary", "Scripts/harnessary.exe", "bin/harnessary.exe")
+                            if (cls.installed / name).is_file()), None)
         if cls.console is None:
             raise AssertionError("Installed harnessary console entry point is missing")
         guard = cls.work / "network guard"

@@ -22,6 +22,7 @@ and deterministic verification code they use.
 | --- | --- |
 | Inference performance | 7 selectable protocols: input processing, output generation, context length, concurrency, prefix reuse, mixed load, and sustained serving |
 | Practical workloads | 8 diagnostic protocols: conversation, structured output, tool selection, agent episodes, code correctness, retrieval, batch extraction, and reasoning |
+| Paired tests | Five local diagnostics with matched cases, offline replay and report comparison |
 | Upstream integrations | 18 selectable adapter entries, including lm-eval evaluations, IFBench, EvalPlus, BFCL, LiveCodeBench, Harbor task bundles, and tau2-bench |
 | Evidence and comparison | Normalized result formats, supported metric recomputation, protocol identities, comparison rules, and an offline verifier |
 | Local tools | Detached execution, terminal/local browser monitoring, task checkpoints, active-time pause/resume, isolated preparation, depth planning, and evidence-backed diagnostics |
@@ -36,6 +37,21 @@ See the [suite guide](docs/benchmark-suite.md),
 [`registry/benchmark-suite-v1.json`](registry/benchmark-suite-v1.json).
 
 ## Run a test
+
+For a first local check, try a [paired test](docs/paired-tests.md). One changed
+fact should change the answer. List and plan work offline. Run connects to a
+model server you have started on your machine.
+
+```sh
+harnessary paired list
+harnessary paired plan --task coding
+harnessary paired run --task coding --port 11434 --report coding.json
+```
+
+Omit `--task` for all five tests. Inventory and booking need native tool calls.
+These local reports stay outside the 33-entry supervised suite and the rankings.
+
+### Supervised suite
 
 For the standalone workflow, install the reviewed wheel or this source checkout,
 then let an agent configure the existing server and exact recipe once:
@@ -130,19 +146,19 @@ independent authorship, or eligibility for hosted publication.** Imported
 aggregate evidence cannot become task-level verification merely because its
 format is valid. See [verification scope](docs/verification.md).
 
-## Versions and reproducibility
+## Harnessary Bench 0.1.0
 
-| Component | Current version |
-| --- | --- |
-| Python SDK and Bench CLI | `0.4.0` |
-| Portable test kit | `3.1.0` |
-| JavaScript package `@harnessary/bench-core` | `0.3.0` |
+The beta starts at 0.1.0 after the 0.4.0 development build. Install the
+[versioned wheel](docs/standalone-bench.md#install-the-reviewed-distribution)
+to switch from an earlier build.
 
-These are separate release identities. Benchmark protocol versions and exact
-task selections also travel with results. Pin the source/release, evaluator,
-model and engine revisions, quantization, adapters, and request settings when
-reproducing a run. Estimates remain labeled estimates; they are not measured
-results. [Release and provenance policy](docs/releases.md).
+Use the Bench release when reporting a problem or choosing a download.
+`harnessary --version`, `python3 harnessary-test-kit.pyz --version` and
+`harnessary-verify --version` all print **Harnessary Bench 0.1.0**.
+
+For exact reproduction, keep the [package versions and checksums](docs/releases.md)
+alongside the task selection, scoring protocol, model, engine, quantization
+and request settings. Paired v3 identifies the task format.
 
 ## Project layout
 

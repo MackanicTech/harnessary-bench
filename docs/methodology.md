@@ -45,6 +45,12 @@ task selections, or protocol versions may require separate comparison groups.
 
 ## Performance, workload diagnostics, and upstream evaluations
 
+[Paired v3](paired-tests.md) is a separate local diagnostic. The unit of
+interest is a matched pair of cases with different required answers. Preserve
+both the strict per-case score and the count of pairs passing on both sides.
+Repeated attempts assess stability on the same sample. Do not count them as
+new independent cases or pool different task scores into a single ranking.
+
 Performance protocols characterize serving behavior under explicit input,
 output, context, cache, concurrency, and duration choices.
 

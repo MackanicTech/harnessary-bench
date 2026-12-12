@@ -21,6 +21,11 @@ disclosures and can start evaluator subprocesses.
 
 ## Start here
 
+Harnessary Bench 0.1.0 adds [paired diagnostics](paired-tests.md). Use
+`python3 harnessary-test-kit.pyz paired plan` to inspect the reference set
+offline. The paired runner uses separate settings from the starter below. It
+can discover a model on loopback when you explicitly run a live task.
+
 Download `harnessary-test-kit.pyz` from <https://harnessary.com/test>. Compare its
 SHA-256 to the pinned release manifest or the downloaded instructions before
 running it. Run commands from the folder containing the downloaded file.

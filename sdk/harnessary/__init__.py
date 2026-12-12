@@ -1,6 +1,6 @@
 """Harnessary's versioned contribution API client."""
 from .client import Client, APIError
-__version__="0.4.0"
+__version__="0.1.0"
 
 def submit(result, *, publish=False, url=None, token=None):
     """Validate or stage one normalized run or a list. Explicit publish=True consents to review/publication."""

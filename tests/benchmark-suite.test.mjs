@@ -49,7 +49,7 @@ test("unconfigured upstream and likelihood cells remain unknown; fixed windows d
 test("Python and browser use the same catalog and duration arithmetic",()=>{
   const ids=["conversation","structured-output","agentic","perf-soak","upstream-arc"],options={benchmarkIds:ids,prefillTps:1234,decodeTps:67,repeats:2,recipeCount:3,setupSeconds:31,prefillIncludesOverhead:true};
   const expected=estimateSuite(options);
-  const py=spawnSync("python3",["-c","import sys,json;sys.path.insert(0,'runner');import benchmark_suite as s;print(json.dumps(s.estimate("+JSON.stringify(ids)+",{'prefillTps':1234,'decodeTps':67,'prefillIncludesOverhead':True},2,3,31)))"],{encoding:"utf8"});
+  const py=spawnSync(process.platform==="win32"?"python":"python3",["-c","import sys,json;sys.path.insert(0,'runner');import benchmark_suite as s;print(json.dumps(s.estimate("+JSON.stringify(ids)+",{'prefillTps':1234,'decodeTps':67,'prefillIncludesOverhead':True},2,3,31)))"],{encoding:"utf8"});
   assert.equal(py.status,0,py.stderr);
   const actual=JSON.parse(py.stdout);
   for(const key of ["totalSeconds","prefillSeconds","decodeSeconds","otherSeconds","setupSeconds","calls"])assert.ok(Math.abs(actual[key]-expected[key])<1e-7,key);

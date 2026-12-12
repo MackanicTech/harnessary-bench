@@ -2,7 +2,6 @@
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
-import re
 from pathlib import Path
 import subprocess
 import sys
@@ -40,7 +39,7 @@ class DistributionTests(unittest.TestCase):
                                    capture_output=True, text=True, timeout=120, env=cls.env)
             if build.returncode:
                 raise AssertionError(build.stdout + build.stderr)
-        version = re.search(r'^VERSION = "([0-9.]+)"$', (ROOT / "runner/bench_cli.py").read_text(), re.M).group(1)
+        version = json.loads((ROOT / "registry/bench-release.json").read_bytes())["version"]
         catalog = json.loads((ROOT / "dist/release/test-kit-catalog.json").read_text())
         if catalog["manifest"]["bench"]["version"] != version:
             raise AssertionError("Portable catalog and executable Bench versions differ")
@@ -99,7 +98,8 @@ class DistributionTests(unittest.TestCase):
         self.exercise([sys.executable, str(ROOT / "dist/release/public/test-kit/harnessary-test-kit.pyz")], self.env)
 
     def test_installed_wheel_supervisor(self):
-        entry = self.installed / ("Scripts/harnessary.exe" if os.name == "nt" else "bin/harnessary")
+        entry = next(self.installed / name for name in ("bin/harnessary", "Scripts/harnessary.exe", "bin/harnessary.exe")
+                     if (self.installed / name).is_file())
         self.exercise([str(entry)], {**self.env, "PYTHONPATH": str(self.installed)})
 
 
