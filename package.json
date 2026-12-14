@@ -1,6 +1,6 @@
 {
   "name": "@harnessary/bench-core",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Offline validation, evidence calculations and comparison rules used by Harnessary",
   "type": "module",
   "license": "Apache-2.0 AND CC-BY-SA-4.0",
@@ -17,6 +17,7 @@
   },
   "bin": {
     "harnessary-verify": "bin/harnessary-verify.mjs",
+    "harnessary-compare": "bin/harnessary-compare.mjs",
     "harnessary-combine": "bin/harnessary-combine.mjs"
   },
   "exports": {

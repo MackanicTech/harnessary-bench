@@ -1,10 +1,11 @@
+import {compareReproduction,metricIdentity} from "../lib/reproduction.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {canonicalJSON,demoRuns} from "../lib/core.mjs";
 import {selectField,fieldDownload,promptRows} from "../lib/challenges-v3/index.mjs";
 import {verifyRun} from "../lib/verification.mjs";
-import {combinePasses} from "../lib/repeat-evidence.mjs";
+import {combinePasses,pairDiagnostics} from "../lib/repeat-evidence.mjs";
 import {arcSpec,deriveArcMetrics} from "../lib/arc-evidence.mjs";
 import truth from "../registry/arc-ground-truth-v1.json" with {type:"json"};
 
@@ -102,4 +103,33 @@ test("ARC checks all three sets of ground-truth indices, keeps invalid choices a
     const reports=arcFixture();change(reports[2]);
     assert.throws(()=>combinePasses(stack,"arc-challenge",reports));
   }
+});
+
+test("A newer timestamp or reordered passes alone cannot reproduce repeat-v1 observations",()=>{
+  const reports=fixture();
+  const a=combinePasses(stack,"coding",reports);
+  const metric=metricIdentity(a.metrics[0]);
+  function candidate(){
+    reports.forEach((r,i)=>{r.startedAt=new Date(Date.UTC(2026,3,i+1)).toISOString()});
+    const b=combinePasses(stack,"coding",reports);
+    assert.equal(verifyRun(b).valid,true);
+    return b;
+  }
+  assert.equal(verifyRun(a).valid,true);
+  assert.throws(()=>compareReproduction(a,candidate(),metric,0),/retained observations/);
+  reports.reverse();
+  assert.throws(()=>compareReproduction(a,candidate(),metric,0),/retained observations/);
+  for(const r of reports)r.tasks[0].cases[0].elapsedMs+=1;
+  assert.doesNotThrow(()=>compareReproduction(a,candidate(),metric,0));
+});
+
+test("historical reports expose answer pairs without altering the signed metrics",()=>{
+  const run=combinePasses(stack,"coding",fixture());
+  const before=canonicalJSON(run);
+  const d=pairDiagnostics(run);
+  assert.deepEqual([d.strict,d.content,d.observations,d.completed],[47,48,48,96]);
+  assert.deepEqual(d.passScores,[93.75,100,100]);
+  assert.equal(canonicalJSON(run),before);
+  run.evidence.passes[0].rows[0][2]=false;
+  assert.throws(()=>pairDiagnostics(run),/consistent/);
 });

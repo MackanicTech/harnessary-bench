@@ -1,4 +1,5 @@
 import test from "node:test";
+import {compareReproduction,metricIdentity} from "../lib/reproduction.mjs";
 import assert from "node:assert/strict";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
@@ -107,4 +108,22 @@ test("hard CLI uses the full cap on warmups and attempts, exporting only bounded
   assert.ok(verifyRun(run).valid);
   reasoning++;
   await assert.rejects(collect(4),/Capped runs/);
+});
+
+test("v3 reproduction requires distinct observations even across reordered passes",()=>{
+  const reports=fixture();
+  reports.forEach((r,i)=>{r.rows[0][3]+=i});
+  const a=combinePasses(stack,task,reports);
+  const metric=metricIdentity(a.metrics[0]);
+  function later(){
+    reports.forEach((r,i)=>{r.startedAt=new Date(Date.UTC(2026,3,i+1)).toISOString()});
+    const b=combinePasses(stack,task,reports);
+    assert.ok(verifyRun(b).valid);
+    return b;
+  }
+  assert.throws(()=>compareReproduction(a,later(),metric,0),/retained observations/);
+  reports.reverse();
+  assert.throws(()=>compareReproduction(a,later(),metric,0),/retained observations/);
+  for(const r of reports)r.rows[0][3]+=1;
+  assert.doesNotThrow(()=>compareReproduction(a,later(),metric,0));
 });

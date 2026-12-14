@@ -43,13 +43,35 @@ as a percentage. A scoring-only adapter's elapsed time does not become the
 earlier generation latency. Tests with different limits, few-shot settings,
 task selections, or protocol versions may require separate comparison groups.
 
+## Native task timing
+
+Bench 0.1.5 records `settings.taskClock = request-and-processing-v2` for
+native diagnostic workloads. This setting and the runner digest are part
+of the protocol identity. Each attempt counts the original measured request
+durations once and includes local task processing, repairs and tool execution.
+Request checkpoint storage, retrieval and evidence writes are excluded.
+The separate process wall clock includes storage overhead. A frozen run
+must resume with its original runner. Historical timing groups remain intact.
+Paired and ranked client times use their original measurement rules.
+
 ## Performance, workload diagnostics, and upstream evaluations
 
 [Paired v3](paired-tests.md) is a separate local diagnostic. The unit of
 interest is a matched pair of cases with different required answers. Preserve
 both the strict per-case score and the count of pairs passing on both sides.
 Repeated attempts assess stability on the same sample. Do not count them as
-new independent cases or pool different task scores into a single ranking.
+new independent cases or pool unrelated protocols or diagnostic tasks into a general ranking.
+
+For the optional machine comparison, show a five-task index within a single
+version, reasoning policy and exact setup. Average the three strict pair
+percentages per task, then weight each task equally. Compute answer quality
+separately using both correct answers in the same pair and pass. Report the
+mean of the five per-task median pass times and include failures. The
+original panel uses coding, reschedule, evidence, inventory and dispatch.
+The second panel uses the corresponding ranked tasks and dispatch-medium.
+Keep short and hard planning, ARC, and incomplete panels separate. This
+index describes those five tasks on that machine. It cannot estimate general
+intelligence. Preserve the original evidence and metric lists.
 
 [Repeat protocol 1](release-0.1.2.md) uses three separately loaded passes
 on identical cases. It defines a distinct comparison group for each task,

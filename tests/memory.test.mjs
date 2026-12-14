@@ -61,6 +61,21 @@ test("memory wraps unchanged local passes, binds all three files and exports onl
  assert.equal(summary.contextTokens,16384);
  assert.equal(summary.passes.length,3);
  assert.deepEqual(summary,memoryReport(combined,inputs,samples));
+ const declared=structuredClone(combined);
+ declared.stack.components.find(c=>c.id==="model").config.contextTokens=131072;
+ const config=declared.stack.components.find(c=>c.kind==="engine").config;
+ config.contextTokensPerSlot=16384;
+ assert.doesNotThrow(()=>memoryReport(declared,inputs,samples));
+ config.placement="streaming";
+ assert.throws(()=>memoryReport(declared,inputs,samples),/fully resident/);
+ config.placement=kind==="unified"?"unified":"cpu";
+ declared.stack.components.find(c=>c.id==="model").config.baseModelId="test/model";
+ const resident=memoryReport(declared,inputs,samples);
+ assert.equal(resident.baseModelId,"test/model");
+ assert.equal(resident.placement,config.placement);
+ assert.equal(resident.contextDeclared,true);
+ config.contextTokensPerSlot=32768;
+ assert.throws(()=>memoryReport(declared,inputs,samples),/declared engine context/);
  for(const edit of [{peakMiB:0},{peakMiB:1e9},{samples:1},{method:"other"},{kind:"other"},{reportSha256:hash("wrong")},{contextTokens:8192}]){
   const bad=structuredClone(samples);Object.assign(bad[1],edit);
   assert.throws(()=>memoryReport(combined,inputs,bad));

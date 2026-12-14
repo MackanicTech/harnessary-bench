@@ -7,6 +7,19 @@ give misleading results. Verify that the server is resident without swapping and
 that the model, PID, load flags and context match the declared stack. The wrapper
 does not discover the server or change its settings.
 
+If known, declare the serving engine's active per-slot context as an integer in
+`engine.config.contextTokensPerSlot` on the engine component. The combiner
+checks it against `--context-tokens` on all three passes. The model's maximum
+supported context may be higher. An omitted engine value preserves compatibility
+with earlier manifests and leaves the context as an operator declaration.
+
+For comparison across models, set `config.baseModelId` on the model component
+to the original upstream model ID, shared by its quantizations. Record
+`config.placement` on the serving engine as `cpu`, `gpu` or `unified`. The
+combiner rejects a declared placement inconsistent with the method, including
+partial offload, disk streaming and swapping. Those require separate studies.
+These are operator declarations. Earlier files may omit these fields.
+
 ## Collect one task
 
 Use the [three-pass order and warmups](release-0.1.2.md). Replace PID, MODEL and

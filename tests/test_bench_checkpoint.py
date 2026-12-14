@@ -137,6 +137,94 @@ class CheckpointTests(unittest.TestCase):
                 if file.is_file():
                     self.assertNotIn(secret.encode(), file.read_bytes())
 
+    def test_task_clock_excludes_save_and_restore_but_preserves_inference(self):
+        self.check_task_clock(interrupt_first=False)
+
+    def test_task_clock_combines_saved_and_fresh_turns(self):
+        self.check_task_clock(interrupt_first=True)
+
+    def check_task_clock(self, interrupt_first):
+        server = self.server(workload_fixture.Handler)
+        config = self.config(server, caseLimit=1)
+        clock = mock.Mock()
+        now = [0.0]
+        clock.monotonic.side_effect = lambda: now[0]
+        read = workload.read_bounded
+        put, get = cp.Checkpoint.put, cp.Checkpoint.get
+        def timed_read(*args, **kwargs):
+            result = read(*args, **kwargs)
+            now[0] += 0.025
+            return result
+        def slow_put(journal, key, value):
+            if key[0] == "native-request-v1":
+                now[0] += 0.100
+            return put(journal, key, value)
+        def slow_get(journal, key):
+            if key[0] == "native-request-v1":
+                now[0] += 0.010
+            return get(journal, key)
+        with self.environment(), mock.patch.object(workload, "time", clock), \
+                mock.patch.object(workload, "read_bounded", timed_read), \
+                mock.patch.object(cp.Checkpoint, "put", slow_put), \
+                mock.patch.object(cp.Checkpoint, "get", slow_get):
+            if interrupt_first:
+                # Interrupt once after the first saved response. The next attempt
+                # must combine one replayed turn with fresh turns without retrying.
+                post = workload.post_chat
+                def save_one_then_stop(*args, **kwargs):
+                    post(*args, **kwargs)
+                    raise KeyboardInterrupt()
+                with mock.patch.object(workload, "post_chat", side_effect=save_one_then_stop):
+                    with self.assertRaises(KeyboardInterrupt):
+                        workload.execute_workload("conversation", config, self.root / "partial")
+                self.assertEqual(len(server.payloads), 1)
+            original = workload.execute_conversation
+            first = []
+            def interrupt(*args, **kwargs):
+                first.append(original(*args, **kwargs))
+                raise KeyboardInterrupt()
+            with mock.patch.object(workload, "execute_conversation", side_effect=interrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    workload.execute_workload("conversation", config, self.root / "first")
+            resumed = workload.execute_workload("conversation", config, self.root / "resumed")
+            self.assertEqual(resumed["settings"]["taskClock"], "request-and-processing-v2")
+            calls = first[0]["requestCount"]
+            self.assertGreater(calls, 1)
+            self.assertEqual(len(server.payloads), calls)
+            self.assertEqual((first[0]["elapsedMs"], resumed["attempts"][0]["elapsedMs"]),
+                             (25 * calls, 25 * calls))
+
+    def test_task_clock_preserves_tool_execution_and_excludes_file_io(self):
+        server = self.server(workload_fixture.Handler)
+        config = self.config(server, caseLimit=1)
+        now = [0.0]
+        read, dispatch = workload.read_bounded, workload.dispatch_fixture
+        write = cp.EvidenceSegment.write
+        def measured_read(*args):
+            result = read(*args)
+            now[0] += 0.025
+            return result
+        def measured_tool(*args):
+            now[0] += 0.005
+            return dispatch(*args)
+        def slow_write(segment, record):
+            now[0] += 0.100
+            return write(segment, record)
+        with mock.patch.object(workload, "time") as clock, \
+                mock.patch.object(workload, "read_bounded", measured_read), \
+                mock.patch.object(workload, "dispatch_fixture", measured_tool), \
+                mock.patch.object(cp.EvidenceSegment, "write", slow_write):
+            clock.monotonic.side_effect = lambda: now[0]
+            for mode in ("direct", "journal"):
+                with self.subTest(mode=mode), self.environment():
+                    if mode == "direct":
+                        os.environ.pop("HARNESSARY_CHECKPOINT_DIR")
+                    result = workload.execute_workload("tool-use", config, self.root / mode)
+                    row = result["attempts"][0]
+                    self.assertTrue(row["success"])
+                    self.assertGreater(row["toolCalls"], 0)
+                    self.assertEqual(row["elapsedMs"], 25 * row["requestCount"] + 5 * row["toolCalls"])
+
     def test_native_inflight_task_reuses_completed_responses(self):
         server = self.server(workload_fixture.Handler)
         config = self.config(server, caseLimit=2)
