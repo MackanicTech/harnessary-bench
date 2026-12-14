@@ -35,6 +35,7 @@ SOURCES = [
     ("registry/paired-v3.json", "registry/paired-v3.json"),
     ("docs/paired-tests.md", "docs/paired-tests.md"),
     ("runner/bench_cli.py", "runner/bench_cli.py"),
+    ("runner/bench_memory.py", "runner/bench_memory.py"),
     ("runner/bench_runtime.py", "runner/bench_runtime.py"),
     ("runner/bench_config.py", "runner/bench_config.py"),
     ("runner/bench_reprocess.py", "runner/bench_reprocess.py"),

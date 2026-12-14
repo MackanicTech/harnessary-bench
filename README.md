@@ -13,7 +13,7 @@ service are maintained separately; this repository contains the measurement
 and deterministic verification code they use.
 
 [Standalone runner](docs/standalone-bench.md) · [Run a test](#run-a-test) · [Verify a result](#verify-a-result-offline) ·
-[Methodology](docs/methodology.md) · [Contribute](CONTRIBUTING.md) ·
+[Memory comparisons](docs/memory.md) · [Methodology](docs/methodology.md) · [Contribute](CONTRIBUTING.md) ·
 [License](LICENSE)
 
 ## What's included

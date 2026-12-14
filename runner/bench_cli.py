@@ -14,7 +14,7 @@ import benchmark_suite as suite
 from resource_paths import bench_release
 
 VERSION = bench_release()["version"]
-COMMANDS = {"ranked","paired","init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "dashboard", "calibrate", "history", "_worker"}
+COMMANDS = {"memory","ranked","paired","init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "dashboard", "calibrate", "history", "_worker"}
 
 
 def emit(value):
@@ -35,6 +35,8 @@ def parser():
     result = argparse.ArgumentParser(prog="harnessary", description=__doc__)
     result.add_argument("--version", action="version", version="Harnessary Bench " + VERSION)
     commands = result.add_subparsers(dest="command", required=True)
+    import bench_memory
+    bench_memory.add_commands(commands)
     from paired import add_commands
     add_commands(commands)
     import ranked
@@ -120,6 +122,9 @@ def _doctor_blockers(report):
 
 def execute(args):
     name = args.command
+    if name == "memory":
+        import bench_memory
+        return bench_memory.execute(args, parser(), execute)
     if name == "ranked":
         import ranked
         return ranked.execute(args)
