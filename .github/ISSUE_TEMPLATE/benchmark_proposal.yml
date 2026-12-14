@@ -12,7 +12,7 @@ body:
     id: contract
     attributes:
       label: Exact benchmark contract
-      description: Link the authoritative source/version; define task selection, score units, timing boundaries, and failure handling.
+      description: Link the authoritative source and version. Define task selection, score units, timing boundaries and failure handling.
     validations:
       required: true
   - type: textarea
@@ -29,3 +29,8 @@ body:
       description: Explain what can be independently checked, whether this is full or diagnostic coverage, and how it should compare with existing results.
     validations:
       required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Worked example and limitations
+      description: Give a small shareable input and the expected score or rejection. Explain the denominator and any uncertainty. Include relevant affiliations.

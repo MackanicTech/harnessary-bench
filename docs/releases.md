@@ -111,14 +111,27 @@ commit and a `checks` object. From a clean checkout, run
 the new release directory. Its files include the exact Python wheel,
 kit, catalog, starter instructions and a manifest with their hashes.
 
-Point the release tag at the artifact commit. Publish a non-draft, stable
-GitHub release as Latest with that commit as the target and attach the files
-from the new directory, including `release.json`. The site checks GitHub
-Latest and verifies the files before offering the downloads. Website
-verification code stays pinned until a reviewed site deployment.
+Merge the reviewed source and artifact changes through pull requests. Confirm
+the source commit is reachable from the artifact commit that landed on main.
+The releaser creates a new `v*` tag at that artifact commit. Version tags
+cannot be moved or deleted. Confirm the target before creating the tag.
+
+Create a **draft** GitHub release with the artifact commit as its target.
+Attach the entire release directory, including `release.json` and
+`SHA256SUMS`. Verify the names, sizes and hashes against the reviewed files
+before publishing. Future releases are immutable once published. Ship any
+correction as a new version.
+
+The site checks GitHub Latest for downloads. Website verification code stays
+pinned until a reviewed site deployment. For a new protocol, confirm the
+hosted verifier accepts a valid record and rejects an inconsistent one before
+promoting the stable release to Latest. Verify the published tag, assets and
+download metadata after publication.
 
 ## Historical GitHub release assets
 
+This procedure applies only to historical releases that still accept
+attachments. Never use it to finish an immutable release after publication.
 The manual **Publish release assets** workflow attaches already-built,
 SHA-256-pinned files to an existing GitHub release. The publisher does not build
 packages or run benchmarks. It has no push, pull-request, or scheduled trigger.
