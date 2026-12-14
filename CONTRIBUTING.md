@@ -4,6 +4,24 @@ Contributions to measurement accuracy, hardware/engine compatibility, evidence
 validation, benchmark adapters, and clear documentation are welcome. Start with
 an issue for a new protocol or a change that affects how results compare.
 
+## Pick a first task
+
+You can help without a GPU, Harnessary account or repository membership.
+
+- [Explain a timeout in a worked example](https://github.com/MackanicTech/harnessary-bench/issues/4).
+- [Check a public ARC score](https://github.com/MackanicTech/harnessary-bench/issues/5).
+  We welcome two independent reviews, including disagreements.
+- [Test paired scoring across passes](https://github.com/MackanicTech/harnessary-bench/issues/6).
+
+Comment on the issue with your calculation or approach. For a patch, fork the
+repository, branch from current main in your fork, and open a pull request
+against this repository's main. Browse [open tasks](https://github.com/MackanicTech/harnessary-bench/issues?q=is%3Aissue+is%3Aopen)
+or [propose a benchmark](https://github.com/MackanicTech/harnessary-bench/issues/new?template=benchmark_proposal.yml).
+For a website idea, use [Join](https://harnessary.com/join). For a fresh run,
+check [reproduction requests](https://harnessary.com/reproductions) or
+[plan a local test](https://harnessary.com/test). Share results only after
+reviewing the export and choosing to submit.
+
 ## Development setup
 
 - Python 3.10+ for the base toolkit. Optional evaluators can require a newer
@@ -18,7 +36,7 @@ python3 runner/harnessary.py --help
 node bin/harnessary-verify.mjs --help
 ```
 
-Work on a branch and open a pull request against `main`. Keep changes focused.
+Keep changes focused.
 Describe the observed problem, the resulting behavior, and the checks actually
 run. If a check needs unavailable hardware, data, or credentials, say so rather
 than reporting it as tested.
