@@ -14,7 +14,7 @@ and deterministic verification code they use.
 
 [Standalone runner](docs/standalone-bench.md) · [Run a test](#run-a-test) · [Verify a result](#verify-a-result-offline) ·
 [Memory comparisons](docs/memory.md) · [Methodology](docs/methodology.md) · [Contribute](CONTRIBUTING.md) ·
-[License](LICENSE)
+[Research and citation](#research-and-citation) · [License](LICENSE)
 
 ## What's included
 
@@ -178,6 +178,23 @@ The public core is the source of truth for the shared rules. The hosted
 application consumes a pinned package and kit release; its accounts, database
 adapters, private review records, and production operations stay outside this
 repository. [Architecture](docs/architecture.md).
+
+## Research and citation
+
+**Can a smaller quantization score higher?** In our
+[Qwen4 35B A3B study](https://harnessary.com/research/qwen4-q4-vs-q5-rtx-5090),
+Q4 scored 45/100 and Q5 scored 41.25/100 on one RTX 5090. Code repair and
+booking changes accounted for the gap. The other three tasks tied, two at zero.
+Q5 ran first on a shared machine. To test whether the result holds, reverse
+the run order and keep the model revision, engine, and test cases matched.
+
+- **Recalculate the scores** from the [ten task results](https://harnessary.com/data/qwen4-rtx-5090-strata-v1.csv).
+  Average `pair_success_pct` across all five tasks for each quantization, including zeros.
+- **Cite the measurements** using [the study citation](docs/qwen4-rtx-5090.bib).
+  The ten measurements are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Credit Harnessary, link to the source and license, and describe any changes.
+- **Cite the software** using [CITATION.cff](CITATION.cff). Include the release
+  tag or commit you ran so others can recover the same code.
 
 ## Contributing and support
 
