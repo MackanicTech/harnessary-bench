@@ -2,7 +2,7 @@ import type {RecordEntry} from "./types.js";
 export type MetricIdentity = [id: string, unit: string, method: string, sampleSize: number | null];
 export type LeaderboardSelection = {protocolId: string; metric: MetricIdentity; direction: "max" | "min"; execution: string | null; origin: string | null; limit: number};
 export type LeaderboardCursor = {value: number; id: string};
-export type LeaderboardPoint = {id: string; name: string; execution: string; value: number; rank: number; verification: string; origin: string; evidenceFormat: string | null};
+export type LeaderboardPoint = {id: string; name: string; execution: string; value: number; rank: number; tied: number; summary: Record<string,number>|null; verification: string; origin: string; evidenceFormat: string | null};
 export type FrontierSelection = {protocolId: string; quality: MetricIdentity; resource: MetricIdentity; qualityDirection: "max" | "min"; resourceDirection: "max" | "min"; execution: string | null; machine: {gpu: string; count: number; ramMiB: number; vramMiB: number; mode: "inventory" | "capacity"} | null; limit: number};
 export type FrontierCursor = {rr: number; rq: number; id: string};
 export type FrontierPoint = {id: string; name: string; execution: string; quality: number; resource: number; verification: string; rq: number; rr: number};

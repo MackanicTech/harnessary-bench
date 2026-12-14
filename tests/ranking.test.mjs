@@ -24,6 +24,8 @@ test("ranking uses full metric/protocol identity, competition ranks and determin
   const {selection} = parseLeaderboard(leaderboardParams());
   const result = rankLeaderboard([...records, differentProtocol, differentMethod, missing], selection);
   assert.equal(result.eligibleCount, 4);
+  assert.deepEqual(result.rows.map(r=>r.tied),[2,2,1,1]);
+  assert.equal(rankLeaderboard(records,selection,{value:90,id:records[0].id}).rows[0].tied,2);
   assert.deepEqual(result.rows.map(row => [row.id, row.rank]), [[records[0].id, 1], [records[1].id, 1], [records[2].id, 3], [records[3].id, 4]]);
   assert.deepEqual(rankLeaderboard(records, selection, {value: 90, id: records[0].id}).rows.map(row => row.rank), [1, 3, 4]);
   assert.deepEqual(rankLeaderboard(records, parseLeaderboard(leaderboardParams({direction: "min"})).selection).rows.map(row => row.value), [70, 80, 90, 90]);

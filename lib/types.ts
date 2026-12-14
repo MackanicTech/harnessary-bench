@@ -16,7 +16,9 @@ export type PublishedEvidence={format:"published-report-v1";recordId:string;extr
 export type LmEvalEvidence={format:"lm-eval-summary-v1";artifactSha256:string;rows:{id:string;value:number|null;higherIsBetter:boolean|null}[]};
 export type SuiteEvidence={format:"benchmark-suite-v1";planSha256:string;recipeSha256:string;cellId:string;repeat:number;plannedCellCount:number;benchmarkId:string;resultSha256:string;result:{schemaVersion:1;kind:"workload"|"performance"|"upstream";benchmarkId:string;protocolVersion:string;startedAt:string;finishedAt:string;settings:Record<string,unknown>;metrics:Metric[];attempts:Record<string,unknown>[];artifacts:{path:string;sha256:string;bytes:number;mediaType?:string;sensitivity?:string}[];evidenceSummary?:{format:"upstream-evidence-summary-v1";detailMode:"private-artifacts";attemptCount:number;retainedAttemptCount:number;metricCount:number;retainedMetricCount:number;verification:string}}};
 export type RepeatRow=[caseId:string,status:"passed"|"miss"|"length_limit"|"invalid_output",answerCorrect:boolean,elapsedMs:number];
-export type RepeatEvidence={format:"repeat-v1";passes:{startedAt:string;rows:RepeatRow[]|ArcAttempt[]}[]};
+export type RankedRow=[caseId:string,status:RepeatRow[1]|"turn_limit"|"fenced",answerCorrect:boolean,elapsedMs:number,route:string|null,peakReasoningTokens:number|null];
+export type RepeatEvidence={format:"repeat-v1";passes:{startedAt:string;rows:RepeatRow[]|ArcAttempt[]}[]}
+  |{format:"repeat-v2";passes:{startedAt:string;rows:RankedRow[]|ArcAttempt[]}[]};
 export type Evidence=RepeatEvidence|SuiteEvidence|LmEvalEvidence|PublishedEvidence|ExternalEvidence|ArcEvidence|PerfEvidence|NativeEvidence|{format:"chat-smoke-v1";suiteSha256:string;attempts:Attempt[]}|{format:"tool-smoke-v1";suiteSha256:string;attempts:ToolAttempt[]};
 export type Run={schemaVersion:1;recordedAt:string;stack:Stack;benchmark:Benchmark;metrics:Metric[];source:{kind:string;reference:string|null};evidence?:Evidence};
 export type RecordEntry={id:string;verification:"reported"|"synthetic";run:Run};

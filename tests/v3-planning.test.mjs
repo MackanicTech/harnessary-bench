@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {routePairs} from "../lib/challenges-v3/planning.mjs";
 import test from "node:test";
 import {planning} from "../lib/challenges-v3/planning.mjs";
 
@@ -68,6 +69,25 @@ function oracle({stops,capacity,budget,cutoff}) {
  }).filter(([,hit])=>hit).map(([key])=>key);
  return {answer:{route,points,cost,finish},edges};
 }
+
+test("graduated plans agree with exhaustive independent enumeration",()=>{
+ const seen = new Set();
+ for (const [level,sizes] of Object.entries({easy:[4],medium:[5],hard:[6,7]})) {
+  const pairs = routePairs(level);
+  assert.equal(pairs.length,16);
+  assert.equal(pairs.flat().filter(c=>!c.answer.route).length,4);
+  for (const [a,b] of pairs) {
+   assert.notEqual(a.answer.route,b.answer.route);
+   for (const c of [a,b]) {
+    assert.ok(!seen.has(c.input));
+    seen.add(c.input);
+    const input=JSON.parse(c.input);
+    assert.ok(sizes.includes(input.stops.length));
+    assert.deepEqual(c.answer,oracle(input).answer);
+   }
+  }
+ }
+});
 
 test("every dispatch solution follows from the visible manifest, including all tie breakers",()=>{
  const coverage = new Set();

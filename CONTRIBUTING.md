@@ -33,6 +33,7 @@ npm test
 
 # Standalone portable release and drift check
 node scripts/build-paired.mjs --check
+node scripts/build-ranked.mjs --check
 python3 scripts/build-test-kit.py
 python3 scripts/build-test-kit.py --check
 python3 tests/benchmark_suite_kit.py

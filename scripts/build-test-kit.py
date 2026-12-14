@@ -25,6 +25,11 @@ SOURCES = [
     ("runner/tool_smoke.py", "runner/tool_smoke.py"),
     ("runner/resource_paths.py", "runner/resource_paths.py"),
     ("runner/benchmark_suite.py", "runner/benchmark_suite.py"),
+    ("runner/arc_eval.py", "runner/arc_eval.py"),
+    ("registry/arc-v1.json", "registry/arc-v1.json"),
+    ("runner/ranked.py", "runner/ranked.py"),
+    ("registry/ranked-v2.json", "registry/ranked-v2.json"),
+    ("docs/release-0.1.3.md", "docs/release-0.1.3.md"),
     ("runner/paired.py", "runner/paired.py"),
     ("runner/paired_engine.py", "runner/paired_engine.py"),
     ("registry/paired-v3.json", "registry/paired-v3.json"),
@@ -122,6 +127,7 @@ def instructions(manifest):
             "Missing prerequisites block the run unless --ready-only is explicit. Full-suite ETA remains unknown for blocked work.\n"
             "Full guide: https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md\n\n"
             "PAIRED TESTS (five local diagnostics, no upload)\n"
+            "python3 harnessary-test-kit.pyz ranked plan\n"
             "python3 harnessary-test-kit.pyz paired list\n"
             "python3 harnessary-test-kit.pyz paired plan --depth quick\n"
             "python3 harnessary-test-kit.pyz paired run --depth quick --port 11434\n\n"
@@ -204,7 +210,7 @@ def build():
                    "processes": "Run starts the bundled scorer in a temporary directory with the current Python interpreter.",
                    "writes": "Local JSON report or explicitly requested export. No model responses stored."},
         "bench": {"version": bench_version, "guide": "https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md",
-                  "commands": ["paired", "init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "calibrate", "dashboard", "history"],
+                  "commands": ["ranked", "paired", "init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "calibrate", "dashboard", "history"],
                   "depths": json.loads((ROOT / "registry/benchmark-depths-v1.json").read_text()),
                   "defaultDetached": True, "deadlineBasis": "cumulative-active-execution", "uploads": "explicit-only",
                   "scope": "init/doctor/prepare/plan/run (without --suite), monitoring and lifecycle commands use the standalone supervisor. Legacy starter bounds and disclosures below do not apply to these commands.",

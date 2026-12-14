@@ -33,9 +33,9 @@ function fixture(id="coding") {
         elapsedMs:[200,900,100][pass]}))}]
   }));
 }
-function arcFixture() {
+function arcFixture(count=64) {
   const split="ARC-Challenge",k=truth.splits[split];
-  const attempts=Array.from({length:64},(_,i)=>["ok",250,k.answers[i],k.answers[i],25,1,Number(k.choiceCounts[i])]);
+  const attempts=Array.from({length:count},(_,i)=>["ok",250,k.answers[i],k.answers[i],25,1,Number(k.choiceCounts[i])]);
   attempts[0]=["invalid-answer",1200,null,attempts[0][3],null,null,attempts[0][6]];
   return starts.map(recordedAt=>{
     const s=structuredClone(stack);
@@ -46,11 +46,22 @@ function arcFixture() {
     return {schemaVersion:1,recordedAt,stack:s,source:{kind:"runner",reference:arcSpec.source},
       benchmark:{id:arcSpec.id,version:arcSpec.version,protocol:"model",taskSet:split+"-test",
         constraints:{adapter:arcSpec.version,datasetRevision:arcSpec.revision,datasetSha256:arcSpec.splits[split].sha256,
-          split,selection:"contiguous-file-order",offset:0,count:64,temperature:0,maxTokens:1024,timeoutSeconds:60,
+          split,selection:"contiguous-file-order",offset:0,count,temperature:0,maxTokens:count===64?1024:4096,timeoutSeconds:60,
           stream:false,concurrency:1,retries:0}},
       evidence:{format:"arc-choice-v1",attempts:structuredClone(attempts)},metrics:deriveArcMetrics(attempts)};
   });
 }
+test("full ARC has its own identity, checks the last row and fits in a submission",()=>{
+  const reports=arcFixture(1172);
+  const run=combinePasses(stack,"arc-challenge-full",reports);
+  assert.equal(run.metrics[0].sampleSize,1172);
+  assert.equal(verifyRun(run).valid,true);
+  assert.ok(Buffer.byteLength(JSON.stringify(run))<256*1024);
+  assert.throws(()=>combinePasses(stack,"arc-challenge",reports));
+  run.evidence.passes[2].rows[1171][3]="!";
+  assert.equal(verifyRun(run).valid,false);
+});
+
 test("all five pinned protocols keep pairs, strict grades, content, spread and unique sample counts separate",()=>{
   for(const id of Object.keys(pins)) {
     const run=combinePasses(stack,id,fixture(id));

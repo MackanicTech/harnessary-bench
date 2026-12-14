@@ -51,6 +51,27 @@ class PairedTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
 
+    def test_ranked_distributions(self):
+        for command in (self.wheel, self.kit):
+            output = subprocess.check_output([*command, "ranked", "plan"], cwd=self.work, env=self.env,
+                                             encoding="utf8", timeout=20)
+            self.assertIn("dispatch-easy", output)
+            self.assertIn("dispatch-hard", output)
+            self.assertIn("1172", output)
+            arc = subprocess.check_output([*command, "arc-run", "--help"], cwd=self.work, env=self.env,
+                                          encoding="utf8", timeout=20)
+            self.assertIn("--count", arc)
+            work = self.work / ("kit" if command == self.kit else "wheel")
+            work.mkdir()
+            for args in (["suite-init", "--api-model", "demo", "--output", "stack.json"],
+                         ["ranked", "public-plan", "--model", "demo", "--port", "8080",
+                          "--stack", "stack.json", "--output", "plan.json"]):
+                subprocess.run([*command, *args], check=True, cwd=work, env=self.env, capture_output=True, timeout=45)
+            plan = json.loads((work / "plan.json").read_bytes())
+            self.assertEqual([c["settings"]["tasks"] for c in plan["cells"]],
+                             [["aime25"], ["minerva_math500"], ["mmlu_pro"]])
+            self.assertTrue(all(c["settings"]["variant"] == "full" for c in plan["cells"]))
+
     def test_distribution_versions(self):
         release = json.loads((ROOT / "registry/bench-release.json").read_bytes())
         def version(command, flag="--version"):

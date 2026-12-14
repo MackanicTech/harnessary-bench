@@ -56,6 +56,12 @@ on identical cases. It defines a distinct comparison group for each task,
 retains the outcomes of each pass and checks the metrics from those outcomes.
 The protocol also covers a separate 64-item AI2 ARC-Challenge subset.
 
+[Repeat protocol 2](release-0.1.3.md) adds three problem sizes for route
+planning, new completion budgets and all 1,172 ARC-Challenge questions.
+Route credit uses the submitted stops and an independent feasibility check.
+Strict pair success, answer quality, formatting and cutoffs remain distinct.
+The checker cannot reconstruct the original model output or prove execution.
+
 Performance protocols characterize serving behavior under explicit input,
 output, context, cache, concurrency, and duration choices.
 

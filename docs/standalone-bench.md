@@ -1,6 +1,6 @@
 # Harnessary Bench: local execution, monitoring and recovery
 
-Harnessary Bench 0.1.2 includes the local supervisor in the installed CLI
+Harnessary Bench 0.1.3 includes the local supervisor in the installed CLI
 and the portable kit. Both show the same release with `--version`. No account is
 needed to prepare, execute, monitor, diagnose, or retain results. Uploads remain
 an independent, explicit action.
@@ -8,6 +8,9 @@ an independent, explicit action.
 For a short local check, use [paired tests](paired-tests.md). Start with
 `harnessary paired list`. This foreground workflow works without a config file
 and keeps its reports separate from supervised runs.
+
+For a measured comparison, use [ranked tests](release-0.1.3.md). Start with
+`harnessary ranked plan` to review the tasks and budgets without running a model.
 
 ## Install the reviewed distribution
 
@@ -20,12 +23,12 @@ button includes the exact artifact URL and checksum for its deployed release.
 ```sh
 python3 -m venv .harnessary-cli
 . .harnessary-cli/bin/activate
-python -m pip install --no-deps ./harnessary-0.1.2-py3-none-any.whl
+python -m pip install --no-deps ./harnessary-0.1.3-py3-none-any.whl
 harnessary --version
 ```
 
 For AI2 ARC, install the optional dataset reader in the same environment
-with `python -m pip install "./harnessary-0.1.2-py3-none-any.whl[arc]"`.
+with `python -m pip install "./harnessary-0.1.3-py3-none-any.whl[arc]"`.
 The base install above leaves existing optional dependencies unchanged.
 
 On Windows PowerShell, use `py -3 -m venv .harnessary-cli`, then

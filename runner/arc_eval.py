@@ -5,7 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from resource_paths import REGISTRY_DIR
+from resource_paths import registry_text
 import re
 import sys
 import time
@@ -13,7 +13,7 @@ import urllib.request
 from chat_smoke import endpoint_url, NoRedirect, usage_token
 from tool_smoke import request
 
-SPEC=json.loads((REGISTRY_DIR / "arc-v1.json").read_text(encoding="utf-8"))
+SPEC=json.loads(registry_text("arc-v1.json"))
 LETTERS="ABCDEFGH"
 STATUSES=("ok","invalid-answer","http-error","timeout","network-error","invalid-response")
 def dataset(path,split):
@@ -97,6 +97,16 @@ def evaluate_rows(rows,stack,model_id,api_model,base,split,offset,count,max_toke
             print("ARC rows completed: %d/%d"%(i+1,count),file=sys.stderr)
     constraints={"adapter":SPEC["version"],"datasetRevision":SPEC["revision"],"datasetSha256":SPEC["splits"][split]["sha256"],"split":split,"selection":"contiguous-file-order","offset":offset,"count":count,"temperature":0,"maxTokens":max_tokens,"timeoutSeconds":timeout,"stream":False,"concurrency":1,"retries":0}
     return {"schemaVersion":1,"recordedAt":timestamp,"stack":stack,"benchmark":{"id":SPEC["id"],"version":SPEC["version"],"protocol":"model","taskSet":split+"-test","constraints":constraints},"metrics":derive(attempts),"source":{"kind":"runner","reference":SPEC["source"]},"evidence":{"format":"arc-choice-v1","attempts":attempts}}
+def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    add_parser(parser.add_subparsers(required=True))
+    try:
+        execute(parser.parse_args())
+    except (ValueError, OSError, KeyError) as error:
+        parser.error(str(error))
+
+
 def add_parser(subparsers):
     p=subparsers.add_parser("arc-run",help="Run pinned upstream AI2 ARC data with Harnessary direct-choice protocol")
     for key in ("stack","model-component","api-model","endpoint","dataset","output"):p.add_argument("--"+key,required=True)

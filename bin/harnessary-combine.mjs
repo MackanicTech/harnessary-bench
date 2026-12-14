@@ -10,7 +10,7 @@ function load(path) {
 try {
   if (reports.length!==3) throw new Error("Usage: harnessary-combine TASK STACK.json NEW.json PASS1.json PASS2.json PASS3.json");
   const run=combinePasses(load(stack),task,reports.map(load));
-  writeFileSync(output,JSON.stringify(run,null,2)+"\n",{flag:"wx",mode:0o600});
+  writeFileSync(output,JSON.stringify(run,null,task==="arc-challenge-full"?0:2)+"\n",{flag:"wx",mode:0o600});
   console.log("Combined three passes. Review the stack and evidence before sharing. Nothing was uploaded.");
 } catch (error) {
   console.error(error.message);
