@@ -1,4 +1,6 @@
-# Compare two local setups with Harnessary Bench 0.1.5
+# Harnessary Bench 0.1.5
+
+## Compare two local setups
 
 Start with one test on one computer. The helper in core 0.8.0 checks your
 stack before inference, tracks six model loads, verifies each report and

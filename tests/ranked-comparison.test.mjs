@@ -34,6 +34,10 @@ test("preflight rejects incompatible stacks before measuring",()=>{
   const p=profiles();
   p.A.stack.hosts[0].ramMiB=100;
   assert.throws(()=>makePlan("coding",p),/same host/);
+  const same=profiles();
+  same.B=structuredClone(same.A);
+  same.B.stack.name="Just a new label";
+  assert.throws(()=>makePlan("overall",same),/distinct/);
   const q=profiles();
   assert.throws(()=>makePlan("coding",q,"server","unified"),/placement/);
   const e=q.A.stack.components.find(c=>c.kind==="engine");
