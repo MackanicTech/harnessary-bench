@@ -133,6 +133,9 @@ def instructions(manifest):
             "python3 harnessary-test-kit.pyz paired list\n"
             "python3 harnessary-test-kit.pyz paired plan --depth quick\n"
             "python3 harnessary-test-kit.pyz paired run --depth quick --port 11434\n\n"
+            "MEMORY COMPARISONS (optional, one local model server)\n"
+            "python3 harnessary-test-kit.pyz memory --help\n"
+            "Follow the three-pass instructions at https://github.com/MackanicTech/harnessary-bench/blob/v" + manifest["bench"]["version"] + "/docs/memory.md\n\n"
             "FULL SUITE (explicit commands; no automatic upload)\n"
             "Use https://harnessary.com/test#benchmark-suite to choose tests, recipes and estimate rates.\n"
             "Download suite-config.json, fill reviewed stack files and model IDs, then:\n"
@@ -212,7 +215,8 @@ def build():
                    "processes": "Run starts the bundled scorer in a temporary directory with the current Python interpreter.",
                    "writes": "Local JSON report or explicitly requested export. No model responses stored."},
         "bench": {"version": bench_version, "guide": "https://github.com/MackanicTech/harnessary-bench/blob/main/docs/standalone-bench.md",
-                  "commands": ["ranked", "paired", "init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "calibrate", "dashboard", "history"],
+                  "commands": ["memory", "ranked", "paired", "init", "doctor", "prepare", "plan", "run", "monitor", "status", "pause", "resume", "stop", "score", "reprocess", "export-diagnostics", "export-submission", "diagnose", "calibrate", "dashboard", "history"],
+                  "memory": "When requested, sample a specified local server process during a paired or ranked pass. VRAM sampling calls nvidia-smi. Write a local companion report without uploading.",
                   "depths": json.loads((ROOT / "registry/benchmark-depths-v1.json").read_text()),
                   "defaultDetached": True, "deadlineBasis": "cumulative-active-execution", "uploads": "explicit-only",
                   "scope": "init/doctor/prepare/plan/run (without --suite), monitoring and lifecycle commands use the standalone supervisor. Legacy starter bounds and disclosures below do not apply to these commands.",
