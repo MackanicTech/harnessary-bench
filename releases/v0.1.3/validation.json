@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "e639c1fcc3bd01987db26edf707633eb90477e39",
+  "scope": "Local candidate only. Offline checks and loopback fixtures. No new model scores or hosted changes.",
+  "checks": {
+    "nodeTests": {
+      "windowsNode24": 133,
+      "linuxNode22": 133
+    },
+    "windowsPython": {
+      "paired": 6,
+      "benchmark_suite_kit": 4,
+      "benchmark_suite_wheel": 5,
+      "portable_kit": 15,
+      "test_bench_distribution": 2,
+      "test_release_assets": 10
+    },
+    "linuxPython": {
+      "suite_upstream": 32,
+      "test_bench_planning": 15
+    },
+    "compatibility": "124 retained historical records passed verification with original SHA-256 digests.",
+    "plans": "96 dispatch solutions matched independent enumeration. Full ARC verification used 1172 pinned answer indices per pass.",
+    "postgreSQL17": "Paged rank, tie counts and summary parity on 54 retained runs and one repeat-v2 fixture.",
+    "limitations": "Linux adapter suite passed. Windows adapter tests encountered symlink permission and subprocess failures. Optional external evaluations and model runs were not executed."
+  }
+}
