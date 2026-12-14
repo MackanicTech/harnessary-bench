@@ -30,6 +30,7 @@ SOURCES = [
     ("runner/ranked.py", "runner/ranked.py"),
     ("registry/ranked-v2.json", "registry/ranked-v2.json"),
     ("docs/release-0.1.3.md", "docs/release-0.1.3.md"),
+    ("docs/memory.md", "docs/memory.md"),
     ("runner/paired.py", "runner/paired.py"),
     ("runner/paired_engine.py", "runner/paired_engine.py"),
     ("registry/paired-v3.json", "registry/paired-v3.json"),

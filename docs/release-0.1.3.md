@@ -1,8 +1,16 @@
 # Harnessary Bench 0.1.3
 
-Local beta candidate. Portable kit 3.3.0, core 0.6.0, verification rules 0.1.2.
+Portable kit 3.3.0, core 0.6.0, verification rules 0.1.2.
 Results collected under [0.1.2](release-0.1.2.md) keep their scores, prompts and
 protocol IDs. The new comparisons use repeat-v2 and separate standings.
+
+## Measure model memory
+
+Run `harnessary memory --help` for opt-in sampling of a single local server.
+The [memory guide](memory.md) covers system RAM, NVIDIA VRAM and Apple silicon
+unified memory. Use `harnessary-combine --memory` to bind the three samples
+to the score reports. Open the combined memory file in Results → By memory.
+Samples may miss brief peaks. They do not establish a minimum requirement.
 
 ## First test
 
