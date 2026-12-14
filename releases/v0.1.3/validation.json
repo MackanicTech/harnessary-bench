@@ -1,0 +1,12 @@
+{
+ "schemaVersion":1,
+ "sourceCommit":"31d5264ba3243810669e74cec345ea368478e713",
+ "scope":"Local Linux checks with Node 24.18.0 and Python 3.12.3, offline data and loopback test servers.",
+ "checks":{
+  "nodeTests":134,
+  "pythonTests":{"paired":6,"memory":3,"suiteKit":4,"suiteWheel":5,"portableKit":15,"distribution":2,"releaseAssets":10,"upstreamFixtures":32,"planning":15},
+  "artifacts":"Rebuilt and checked wheel, portable kit, source inventory, paired and ranked registries.",
+  "compatibility":"124 prior results passed verification with their original canonical IDs.",
+  "limitations":"No live inference, NVIDIA or Apple hardware qualification, Docker or upstream model evaluations. Sampled memory does not establish a minimum requirement."
+ }
+}
