@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+type: software
+title: Harnessary Bench
+message: "Cite the version of Harnessary Bench you ran. If you reuse measurements, also cite the study or source runs linked in the README."
+authors:
+  - name: Mackanic Technologies and Harnessary contributors
+repository-code: https://github.com/MackanicTech/harnessary-bench
+url: https://harnessary.com/
