@@ -26,10 +26,21 @@ const tasks = [
   const test = {id,title,instructions:instructions+suffix,...(tools?{tools}:{}),cases};
   return {test,datasetSha256:hash(canonicalJSON(test)),promptSha256:hash(promptRows(test))};
 });
-const scorerSha256 = hash(["runner/paired_engine.py","runner/ranked.py"].map(path=>
+const scorerSha256 = hash(["runner/paired_engine.py","runner/ranked_v2.py"].map(path=>
   readFileSync(new URL("../"+path,import.meta.url),"utf8").replaceAll("\r\n","\n")).join("\n"));
 const path = new URL("../registry/ranked-v2.json",import.meta.url);
 const output = JSON.stringify({scorerSha256,tasks})+"\n";
 if (process.argv.includes("--check")) {
   if (readFileSync(path,"utf8")!==output) throw Error("Regenerate ranked inputs with node scripts/build-ranked.mjs");
 } else writeFileSync(path,output);
+
+// Keep the v2 scorer digest and task inputs stable. Only hard planning moves to v3.
+const hardPath = new URL("../registry/ranked-v3.json",import.meta.url);
+const hard = JSON.stringify({
+  task:"dispatch-hard",output:16384,reasoning:12288,
+  scorerSha256:hash(["runner/paired_engine.py","runner/ranked_v2.py","runner/ranked.py"].map(file=>
+    readFileSync(new URL("../"+file,import.meta.url),"utf8").replaceAll("\r\n","\n")).join("\n"))
+},null,2)+"\n";
+if (process.argv.includes("--check")) {
+  if (readFileSync(hardPath,"utf8")!==hard) throw Error("Regenerate hard planning with node scripts/build-ranked.mjs");
+} else writeFileSync(hardPath,hard);

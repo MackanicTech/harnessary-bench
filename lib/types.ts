@@ -18,7 +18,9 @@ export type SuiteEvidence={format:"benchmark-suite-v1";planSha256:string;recipeS
 export type RepeatRow=[caseId:string,status:"passed"|"miss"|"length_limit"|"invalid_output",answerCorrect:boolean,elapsedMs:number];
 export type RankedRow=[caseId:string,status:RepeatRow[1]|"turn_limit"|"fenced",answerCorrect:boolean,elapsedMs:number,route:string|null,peakReasoningTokens:number|null];
 export type RepeatEvidence={format:"repeat-v1";passes:{startedAt:string;rows:RepeatRow[]|ArcAttempt[]}[]}
-  |{format:"repeat-v2";passes:{startedAt:string;rows:RankedRow[]|ArcAttempt[]}[]};
+  |{format:"repeat-v2";passes:{startedAt:string;rows:RankedRow[]|ArcAttempt[]}[]}
+  |{format:"repeat-v3";passes:{startedAt:string;rows:HardPlanningRow[]}[]};
+export type HardPlanningRow=[...RankedRow,totals:[exactFields:boolean,points:number|null,cost:number|null,finish:number|null]|null];
 export type Evidence=RepeatEvidence|SuiteEvidence|LmEvalEvidence|PublishedEvidence|ExternalEvidence|ArcEvidence|PerfEvidence|NativeEvidence|{format:"chat-smoke-v1";suiteSha256:string;attempts:Attempt[]}|{format:"tool-smoke-v1";suiteSha256:string;attempts:ToolAttempt[]};
 export type Run={schemaVersion:1;recordedAt:string;stack:Stack;benchmark:Benchmark;metrics:Metric[];source:{kind:string;reference:string|null};evidence?:Evidence};
 export type RecordEntry={id:string;verification:"reported"|"synthetic";run:Run};

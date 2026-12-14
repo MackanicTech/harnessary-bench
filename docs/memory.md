@@ -19,7 +19,7 @@ python runner/harnessary.py memory --kind ram --pid PID --context-tokens 16384 p
 
 For a ranked comparison, replace everything from `paired run` onward with
 `ranked run coding --port PORT --model MODEL --output pass1.json`. Follow the
-[ranked protocol](release-0.1.3.md). Avoid mixing generations and reasoning
+[ranked protocol](release-0.1.4.md). Avoid mixing generations and reasoning
 budgets. For the installed CLI replace `python runner/harnessary.py` with
 `harnessary`. The portable kit also accepts the memory command.
 

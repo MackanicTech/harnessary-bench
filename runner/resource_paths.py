@@ -12,7 +12,7 @@ def registry_text(name):
     The filename comes from the bundled adapters, never user input. Zip resources
     are read directly: the portable kit does not extract or execute user files.
     """
-    if name not in ("bench-release.json", "chat-smoke-v1.json", "tool-smoke-v1.json", "benchmark-suite-v1.json", "benchmark-depths-v1.json", "suite-workloads-v1.json", "suite-upstream-v1.json", "paired-v3.json", "ranked-v2.json", "arc-v1.json"):
+    if name not in ("bench-release.json", "chat-smoke-v1.json", "tool-smoke-v1.json", "benchmark-suite-v1.json", "benchmark-depths-v1.json", "suite-workloads-v1.json", "suite-upstream-v1.json", "paired-v3.json", "ranked-v2.json", "ranked-v3.json", "arc-v1.json"):
         raise ValueError("Unknown portable registry")
     path = REGISTRY_DIR / name
     if path.is_file():

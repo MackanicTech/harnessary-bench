@@ -146,9 +146,10 @@ independent authorship, or eligibility for hosted publication.** Imported
 aggregate evidence cannot become task-level verification merely because its
 format is valid. See [verification scope](docs/verification.md).
 
-## Harnessary Bench 0.1.3
+## Harnessary Bench 0.1.4
 
-Run `harnessary ranked plan` to see [three levels of route planning, full
+Use the [16,384-token hard planning test](docs/release-0.1.4.md) to check
+route feasibility, deadlines and totals. Run `harnessary ranked plan` to see [three levels of route planning, full
 ARC-Challenge and the harder public track](docs/release-0.1.3.md). The
 [original three-pass protocols](docs/release-0.1.2.md) remain reproducible. Install the
 [versioned wheel](docs/standalone-bench.md#install-the-reviewed-distribution)
@@ -156,7 +157,7 @@ to switch from an earlier build.
 
 Use the Bench release when reporting a problem or choosing a download.
 `harnessary --version`, `python3 harnessary-test-kit.pyz --version` and
-`harnessary-verify --version` all print **Harnessary Bench 0.1.3**.
+`harnessary-verify --version` all print **Harnessary Bench 0.1.4**.
 
 For exact reproduction, keep the [package versions and checksums](docs/releases.md)
 alongside the task selection, scoring protocol, model, engine, quantization

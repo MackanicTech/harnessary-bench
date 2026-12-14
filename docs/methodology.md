@@ -56,6 +56,10 @@ on identical cases. It defines a distinct comparison group for each task,
 retains the outcomes of each pass and checks the metrics from those outcomes.
 The protocol also covers a separate 64-item AI2 ARC-Challenge subset.
 
+[Repeat protocol 3](release-0.1.4.md) gives hard route planning 16,384 output
+tokens and adds replayed deadline and arithmetic diagnostics. Its scores are
+separate from the earlier hard planning comparison.
+
 [Repeat protocol 2](release-0.1.3.md) adds three problem sizes for route
 planning, new completion budgets and all 1,172 ARC-Challenge questions.
 Route credit uses the submitted stops and an independent feasibility check.
