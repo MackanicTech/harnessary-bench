@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "88d1195d52d94196c2f3f81f5ed277c87d7aab0e",
+  "scope": "Local candidate validation. No model scores or credentials included.",
+  "checks": {
+    "nodeTests": {
+      "windowsNode24Serial": 137,
+      "linuxNode22": 137
+    },
+    "windowsPython": {
+      "benchmark_suite_wheel": 5,
+      "test_bench_distribution": 2,
+      "test_release_assets": 10
+    },
+    "linuxPython": {
+      "benchmark_suite_kit": 4,
+      "test_paired": 6,
+      "portable_kit": 15,
+      "suite_upstream": 32,
+      "test_bench_planning": 15,
+      "test_memory": 3
+    },
+    "compatibility": "All 124 historical run and protocol digests reverified.",
+    "kit": "Portable bundle reproduced on Windows and Ubuntu. Hard planning loopback fixtures checked both caps, three passes and evidence integrity."
+  },
+  "limitations": "Windows concurrent timing fixtures varied. The serial Windows and parallel Ubuntu suites passed."
+}

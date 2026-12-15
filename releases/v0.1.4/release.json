@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "repository": "MackanicTech/harnessary-bench",
+  "version": "0.1.4",
+  "portableKitVersion": "3.4.0",
+  "coreVersion": "0.7.0",
+  "sourceCommit": "88d1195d52d94196c2f3f81f5ed277c87d7aab0e",
+  "assets": [
+    {
+      "name": "harnessary-0.1.4-py3-none-any.whl",
+      "bytes": 407101,
+      "sha256": "a2700ed67e7965931dbc9bfa3db5ce388798a973d77562ce7cd6e54469213b47"
+    },
+    {
+      "name": "harnessary-bench-core-0.7.0.tgz",
+      "bytes": 248401,
+      "sha256": "f36acc572cfba78a8405b62d7290e25b0096b8db8fdf2fbfe4c29ec5268d82c8"
+    },
+    {
+      "name": "harnessary-test-kit-3.4.0.pyz",
+      "bytes": 1828103,
+      "sha256": "d71885e9b65e5de4302ae8c9c39d45d742a69a8d086d4d4dbf660cf896c7774c"
+    },
+    {
+      "name": "portable-release-manifest.json",
+      "bytes": 14472,
+      "sha256": "d56998e33b5723979c63349d61ef96ff966b0f364a0a3640d9b1a947621a4835"
+    },
+    {
+      "name": "python-release-manifest.json",
+      "bytes": 11257,
+      "sha256": "20492a2880f5014a12f3073826425e19506517319c65b93c0306d6e48145139e"
+    },
+    {
+      "name": "source-files.json",
+      "bytes": 14188,
+      "sha256": "d753814f631ac146fd8a4f9ccfff8d0ece3be8a2956adadfb79b2544fda2910b"
+    },
+    {
+      "name": "validation.json",
+      "bytes": 948,
+      "sha256": "9236b362d351e3a4fa2b249b8feb82c586bc8c51b24ab164684fe11d301400fc"
+    },
+    {
+      "name": "test-kit-catalog.json",
+      "bytes": 2065860,
+      "sha256": "fda351ea3660d5d579aa269473c9cb1a95f127eed66399d1099188ccc2893564"
+    },
+    {
+      "name": "GETTING_STARTED.txt",
+      "bytes": 4965,
+      "sha256": "6963e0ccf38cff701aff893ef8e8f9273408438edfa4d400ee44be7408154f65"
+    }
+  ]
+}

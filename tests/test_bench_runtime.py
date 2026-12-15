@@ -107,6 +107,28 @@ class RuntimeTests(unittest.TestCase):
         runtime.launch(root, resume=True, foreground=True)
         self.assertEqual(len(self.server.bodies), before)
 
+    def test_completed_resume_during_supervisor_exit_rechecks_results(self):
+        from unittest.mock import patch
+        root = self.create()
+        runtime.launch(root, foreground=True)
+        requests = len(self.server.bodies)
+        # The supervisor publishes "completed" before the OS releases its lock.
+        with runtime.exclusive(root):
+            done = runtime.launch(root, resume=True, foreground=True)
+            self.assertEqual(done["state"], "completed")
+            with self.assertRaisesRegex(ValueError, "Run has ended"):
+                runtime.request_control(root, "stop")
+            with self.assertRaisesRegex(ValueError, "score-only"):
+                runtime.launch(root, resume=True, score_only=True)
+        # The lock may instead disappear between launch() and request_control().
+        with patch.object(runtime, "is_active", side_effect=[True, False, False]):
+            self.assertEqual(runtime.launch(root, resume=True)["state"], "completed")
+        self.assertEqual(len(self.server.bodies), requests)
+        (root / done["cells"][0]["resultPath"]).write_text("{}")
+        with runtime.exclusive(root):
+            with self.assertRaisesRegex(ValueError, "Completed result changed"):
+                runtime.launch(root, resume=True)
+
     def test_pause_freezes_deadline_and_resume_reuses_completed_responses(self):
         root = self.create(); before = len(self.server.bodies)
         runtime.launch(root)

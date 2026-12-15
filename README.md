@@ -38,6 +38,11 @@ See the [suite guide](docs/benchmark-suite.md),
 
 ## Run a test
 
+For [a guided comparison](docs/release-0.1.5.md), use
+`node bin/harnessary-compare.mjs --help`. Check both setups offline before
+spending time on a model run. Compare correct answers, strict output and time
+over three fresh loads per setup. Nothing is submitted automatically.
+
 For a first local check, try a [paired test](docs/paired-tests.md). One changed
 fact should change the answer. List and plan work offline. Run connects to a
 model server you have started on your machine.
@@ -146,9 +151,10 @@ independent authorship, or eligibility for hosted publication.** Imported
 aggregate evidence cannot become task-level verification merely because its
 format is valid. See [verification scope](docs/verification.md).
 
-## Harnessary Bench 0.1.3
+## Harnessary Bench 0.1.5
 
-Run `harnessary ranked plan` to see [three levels of route planning, full
+Use the [16,384-token hard planning test](docs/release-0.1.4.md) to check
+route feasibility, deadlines and totals. Run `harnessary ranked plan` to see [three levels of route planning, full
 ARC-Challenge and the harder public track](docs/release-0.1.3.md). The
 [original three-pass protocols](docs/release-0.1.2.md) remain reproducible. Install the
 [versioned wheel](docs/standalone-bench.md#install-the-reviewed-distribution)
@@ -156,7 +162,7 @@ to switch from an earlier build.
 
 Use the Bench release when reporting a problem or choosing a download.
 `harnessary --version`, `python3 harnessary-test-kit.pyz --version` and
-`harnessary-verify --version` all print **Harnessary Bench 0.1.3**.
+`harnessary-verify --version` all print **Harnessary Bench 0.1.5**.
 
 For exact reproduction, keep the [package versions and checksums](docs/releases.md)
 alongside the task selection, scoring protocol, model, engine, quantization

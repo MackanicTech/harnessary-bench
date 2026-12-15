@@ -235,16 +235,20 @@ def events(run_dir, after=0, limit=500):
                 for r in db.execute("SELECT * FROM events WHERE seq>? ORDER BY seq LIMIT ?", (after, min(2000, max(1, limit))))]
 
 
+class _ControlUnavailable(ValueError):
+    """The supervisor completed or exited before accepting a control."""
+
+
 def request_control(run_dir, action):
     if action not in ("pause", "resume", "stop"):
         raise ValueError("Unknown run control")
     root = _root(run_dir)
     if not is_active(root):
-        raise ValueError("No active supervisor. Use harnessary resume to restart a saved or interrupted run.")
+        raise _ControlUnavailable("No active supervisor. Use harnessary resume to restart a saved or interrupted run.")
     with contextlib.closing(_connect(root)) as db, db:
         state = _get(db)
         if state["state"] in RUN_TERMINAL:
-            raise ValueError("Run has ended; use resume for unfinished work")
+            raise _ControlUnavailable("Run has ended; use resume for unfinished work")
         cursor = db.execute("INSERT INTO controls(action,time) VALUES(?,?)", (action, suite.stamp()))
         return {"accepted": True, "action": action, "requestId": cursor.lastrowid, "runId": state["runId"], "note": "Requested; inspect status for acknowledgment."}
 
@@ -401,7 +405,16 @@ def launch(run_dir, resume=False, foreground=False, score_only=False, retry_fail
         if score_only:
             raise ValueError("Save and stop the active run before score-only recovery; scoring never switches a live generation process silently")
         if resume:
-            return request_control(root, "resume")
+            try:
+                return request_control(root, "resume")
+            except _ControlUnavailable:
+                # A finished supervisor may still hold the lock while writing
+                # reports, or release it between our two lock probes.
+                snapshot = status(root)
+                if snapshot["state"] != "completed":
+                    raise
+                suite.check_plan(suite.read_json(root / "plan.json"))
+                return snapshot
         raise ValueError("Run is already active")
     if foreground:
         return supervise(root, resume=resume, score_only=score_only, retry_failed=retry_failed)

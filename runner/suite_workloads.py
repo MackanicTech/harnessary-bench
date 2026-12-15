@@ -199,7 +199,6 @@ def post_chat(url, payload, timeout, evidence, tag):
     if saved is not None:
         record = saved["record"]
         record["evidenceOrdinal"] = evidence.write(saved["evidence"])
-        record["_replayedElapsedMs"] = record["elapsedMs"]
         return record
     if checkpoint:
         checkpoint.require_inference()
@@ -550,7 +549,7 @@ def attempt_base(case, repeat, mode="default"):
 
 
 def complete_attempt(row, start, calls):
-    row["elapsedMs"] = round((time.monotonic() - start) * 1000 + sum(call.get("_replayedElapsedMs", 0) for call in calls), 3)
+    row["elapsedMs"] = round((time.monotonic() - start) * 1000 + sum(call.get("_clockAdjustmentMs", 0) for call in calls), 3)
     row["requestCount"] = len(calls)
     row["evidenceOrdinals"] = [call["evidenceOrdinal"] for call in calls]
     row["responseSuccessCount"] = sum(call["status"] == "ok" for call in calls)
@@ -681,8 +680,10 @@ def execute_tools(case, repeat, request, max_tokens, model, max_tools, agentic, 
             tool_count += 1
             tool_errors += not valid
             names.append(name)
+            write_started = time.monotonic()
             evidence.write({"type": "fixture-tool", "taskId": case["id"], "repeat": repeat, "name": name,
                             "arguments": args, "result": output, "valid": valid, "elapsedMs": round((time.monotonic() - tool_start) * 1000, 3)})
+            call["_clockAdjustmentMs"] -= (time.monotonic() - write_started) * 1000
             normalized.append({"id": tool["id"], "type": "function", "function": function})
             outputs.append({"role": "tool", "tool_call_id": tool["id"], "content": canonical(output)})
         if malformed:
@@ -849,6 +850,7 @@ def plan_workload(benchmark_id, config):
     selected = cases[:limit]
     settings = {"repeats": repeats, "maxTokens": max_tokens, "timeoutSeconds": timeout, "caseLimit": limit,
                 "availableCases": len(cases), "taskSetSha256": task_digest, "selectedTaskIds": [case["id"] for case in selected],
+                "taskClock": "request-and-processing-v2",
                 "temperature": sampling["temperature"], "concurrency": 1, "transportRetries": 0, "stream": False,
                 "appliedRequestSettings": {**sampling, "max_tokens": max_tokens},
                 "metricSemantics": "Original deterministic Harnessary workload; not an upstream benchmark score"}
@@ -912,7 +914,13 @@ def execute_workload(benchmark_id, config, output_dir):
                         reused += 1
                     else:
                         segment = EvidenceSegment(checkpoint, writer, key)
-                        request = lambda payload, tag: post_chat(url, {**payload, **sampling}, timeout, segment, tag)
+                        def request(payload, tag):
+                            # Reuse the same measured request duration on first execution and replay.
+                            # Journal and evidence writes remain in wall time only, with or without resume.
+                            started = time.monotonic()
+                            call = post_chat(url, {**payload, **sampling}, timeout, segment, tag)
+                            call["_clockAdjustmentMs"] = call["elapsedMs"] - (time.monotonic() - started) * 1000
+                            return call
                         try:
                             if benchmark_id == "conversation":
                                 row = execute_conversation(case, repeat, request, max_tokens, model)

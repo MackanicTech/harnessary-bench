@@ -1,3 +1,4 @@
+import {compareReproduction,metricIdentity} from "../lib/reproduction.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {execFile} from "node:child_process";
@@ -102,4 +103,23 @@ test("real CLI with loopback fixtures separates fenced, capped and malformed rep
   await assert.rejects(collect(4),/Capped runs/);
   reasoning=undefined;
   await assert.rejects(collect(5),/Capped runs/);
+});
+
+test("A newer timestamp or reordered passes alone cannot reproduce repeat-v2 observations",()=>{
+  const reports=fixtures(registry.tasks.find(i=>i.test.id==="coding"));
+  reports.forEach((r,i)=>{r.rows[0][3]+=i});
+  const a=combinePasses(stack,"coding",reports);
+  const metric=metricIdentity(a.metrics[0]);
+  function candidate(){
+    reports.forEach((r,i)=>{r.startedAt=new Date(Date.UTC(2026,3,i+1)).toISOString()});
+    const b=combinePasses(stack,"coding",reports);
+    assert.equal(verifyRun(b).valid,true);
+    return b;
+  }
+  assert.equal(verifyRun(a).valid,true);
+  assert.throws(()=>compareReproduction(a,candidate(),metric,0),/retained observations/);
+  reports.reverse();
+  assert.throws(()=>compareReproduction(a,candidate(),metric,0),/retained observations/);
+  for(const r of reports)r.rows[0][3]+=1;
+  assert.doesNotThrow(()=>compareReproduction(a,candidate(),metric,0));
 });

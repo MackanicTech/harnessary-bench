@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "147a132065f1a644b2cd2edbb7380aa0eb1e6a69",
+  "scope": "Local candidate validation using offline fixtures and retained reports. No model endpoints or accounts required.",
+  "checks": {
+    "nodeTests": {
+      "linuxNode22": 144,
+      "windowsNode24Serial": 144
+    },
+    "linuxPython": {
+      "benchmark_suite": 18,
+      "benchmark_suite_kit": 4,
+      "benchmark_suite_wheel": 5,
+      "portable_kit": 15,
+      "suite_estimates": 13,
+      "suite_performance": 21,
+      "suite_upstream": 32,
+      "suite_workloads": 17,
+      "test_bench_checkpoint": 17,
+      "test_bench_distribution": 2,
+      "test_bench_export": 8,
+      "test_bench_monitor": 16,
+      "test_bench_planning": 15,
+      "test_bench_reprocess": 12,
+      "test_bench_runtime": 12,
+      "test_memory": 3,
+      "test_paired": 6,
+      "test_process_cleanup": 3,
+      "test_release_assets": 10
+    },
+    "standalonePython": [
+      "arc_runner",
+      "external_import",
+      "matrix_runner",
+      "native_import",
+      "runner_smoke",
+      "stream_runner",
+      "tool_runner_smoke"
+    ],
+    "release": "Paired and ranked registries, portable kit, wheel and source manifest rebuilt and verified.",
+    "compatibility": "124 original identities reverified. Checked three repeat formats, including the 16k hard planning format.",
+    "comparison": "Two synthetic setups, six loopback loads and 204 requests. Checked combination and stale budget rejection."
+  },
+  "limitations": "No hardware qualification, new model measurements, publication or independent execution claims."
+}
