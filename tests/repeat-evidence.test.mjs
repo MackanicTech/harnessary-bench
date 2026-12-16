@@ -73,6 +73,28 @@ test("all five pinned protocols keep pairs, strict grades, content, spread and u
     assert.ok(!JSON.stringify(run).includes("NEVER_EXPORT"));
   }
 });
+test("a matched pair earns credit only when both sides pass together",()=>{
+  const reports=fixture("coding");
+  const [first,second]=reports.map(r=>r.tasks[0]);
+  // The fixture's first strict failure is side B. Find A by pair ID, not adjacency.
+  const b=first.cases[0];
+  const a=second.cases.find(c=>c.pairId===b.pairId && c.id!==b.id);
+  assert.equal(b.status,"invalid_output");
+  Object.assign(a,{status:b.status,flags:[...b.flags]});
+  Object.assign(second.summary,{strictPasses:31,pairsPassed:15});
+
+  const run=combinePasses(stack,"coding",reports);
+  assert.equal(verifyRun(run).valid,true);
+  // A only, B only, then both. The other 15 pairs pass all three times.
+  // Pairs: (15*3 + 1)/48 = 46/48. Strict cases: (30*3 + 4)/96 = 94/96.
+  assert.equal(run.metrics.find(m=>m.id==="pair_success").value,95.833333);
+  assert.equal(run.metrics.find(m=>m.id==="task_success").value,97.916667);
+  assert.deepEqual(pairDiagnostics(run).passScores,[93.75,93.75,100]);
+
+  const third=run.evidence.passes[2];
+  third.rows=third.rows.filter(([id])=>id!==a.id);
+  assert.equal(verifyRun(run).valid,false);
+});
 test("reject mismatched model, interrupted, reordered, incomplete or inconsistent reports",()=>{
   for(const edit of [r=>r.pop(),r=>r.reverse(),r=>r[1]=r[0],r=>r[1].model="other",
     r=>r[1].settings.maxTokensPerTurn++,r=>r[0].tasks[0].cases.reverse(),r=>r[1].tasks[0].summary.strictPasses--,
