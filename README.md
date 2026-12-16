@@ -204,9 +204,14 @@ the run order and keep the model revision, engine, and test cases matched.
 
 ## Contributing and support
 
-Use [GitHub issues](https://github.com/MackanicTech/harnessary-bench/issues) for
-reproducible toolkit bugs, adapter requests, and methodology proposals.
-[CONTRIBUTING.md](CONTRIBUTING.md) explains focused local checks and review.
+Anyone can [pick a task](https://github.com/MackanicTech/harnessary-bench/issues?q=is%3Aopen+is%3Aissue+label%3Aavailable+no%3Aassignee),
+check a score or open a pull request. No Harnessary account or invitation is
+required. Only [submitting results](https://harnessary.com/submit) to the
+hosted index requires beta access. See [how to contribute](CONTRIBUTING.md)
+and [what has merged since the last release](CHANGELOG.md).
+
+Discuss features, adapters and methodology in [GitHub issues](https://github.com/MackanicTech/harnessary-bench/issues)
+before implementation. Maintainers handle versions and release packaging.
 GitHub Actions remain manual-only; routine contributions do not require a model
 run, Docker qualification, or paid remote workflow.
 

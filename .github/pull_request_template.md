@@ -1,27 +1,17 @@
-## Problem and resulting behavior
+## What changed?
 
-Describe the concrete issue and what this change makes possible or correct.
+Describe the change and link any related issue. Mention any effect on results.
 
-## Effect on results
+## How did you check it?
 
-For documentation or presentation changes, state whether any behavior changes.
-For changes to measurement, evidence, scoring or comparisons, include the following.
+List the focused local checks, outcomes and any limits. For a bug fix, include
+the reproduction. For docs, checking the changed links or example is enough.
 
-- Proposal and affected protocol, task selection, metric, unit and denominator
-- Example with an expected answer calculated independently of the changed code
-- Baseline and candidate revisions, coverage and failure counts, scores and ranks
-- Compatibility decision, version changes and treatment of existing records
-- Data and dependency requirements, format changes and relevant affiliations
+<!-- Identify new third-party material, notices, co-authors and relevant affiliations
+when applicable. Keep credentials and private data out. Maintainers handle release
+numbers and packages. No remote workflow or model run is expected. -->
 
-## Validation
-
-List focused local checks actually run and relevant untested limits. Do not
-start expensive remote workflows or model runs merely to fill this section.
-For a scoring change, include a boundary case and an inconsistent record that
-should fail. Link the non-author review when available. See the
-[review process](https://github.com/MackanicTech/harnessary-bench/blob/main/docs/governance.md#reviewing-a-change-that-affects-results).
-
-## Source and rights
-
-Identify added third-party code/data and required notices. Use only reviewed,
-shareable fixtures. Omit private inputs, results, credentials and service data.
+<!-- For changes affecting measurements, validation, scoring or standings,
+link the proposal, worked example, boundary and rejection cases, before/after
+comparison and compatibility decision. Follow the review checklist at
+https://github.com/MackanicTech/harnessary-bench/blob/main/docs/governance.md#reviewing-a-change-that-affects-results -->

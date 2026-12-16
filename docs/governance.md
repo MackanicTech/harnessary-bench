@@ -9,6 +9,47 @@ does not imply independent certification, ownership by an upstream benchmark
 organization, or automatic acceptance of a submitted result into the hosted
 index.
 
+## From an issue to a merge
+
+Anyone can review a PR or post a calculation. During the beta the owner keeps
+merge, release and publication permissions. A coordinator can triage issues
+without write access to code. Acknowledge new issues and PRs within two
+business days when possible. Give a reason and a next step when requesting
+changes, deferring or declining work.
+
+Use one status label at a time on the tracking issue. Replace the previous
+status when the work moves. Close completed issues and check that a linked PR
+actually closed its issue. GitHub is the source of truth for assignment.
+
+| Label | Maintainer action |
+| --- | --- |
+| `needs discussion` | Resolve scope, expected behavior and open questions before inviting implementation. |
+| `available` | State the expected outcome, relevant files, local check and limits. Leave unassigned. Add `good first issue` or `help wanted` to feature it on Join. |
+| `in progress` | Acknowledge the volunteer, assign them when possible and remove `available`. If they step away, check in before clearing the assignment and reopening the task to others. |
+| `in review` | Link the PR or calculation and request feedback. Return to `in progress` if further work is needed. |
+
+Use `methodology review` alongside the status for measurement and comparison
+questions. For independent reviews, keep the issue available and unassigned
+while more reviewers are welcome. Record which roles are filled in a comment.
+
+Review independent changes in parallel. Merge one PR at a time against current
+`main`. Check the final diff and run the relevant tests locally. If the base
+changes, review the combined result and rerun affected checks. Investigate
+failures before merging. Keep GitHub Actions manual-only.
+
+| Change | Before approval |
+| --- | --- |
+| Documentation or tests | Check the examples or run the affected tests. Confirm the intended rule independently. |
+| Bug fix | Reproduce it and check the regression test against both revisions. |
+| Feature or adapter | Confirm the agreed scope, prerequisites, data rights, tests and documentation. Start new benchmarks as experimental. |
+| Measurement, grading, validation or ranking | Complete the [results review](#reviewing-a-change-that-affects-results) and record explicit maintainer approval. |
+| Release | Follow the [release checklist](releases.md#maintainer-release-checklist) and preserve the reviewed source and artifact commits. |
+
+Squash ordinary PRs, preserving the author and any co-author trailers. Record a
+short user-facing summary, PR link and contributor credit under
+[Unreleased](../CHANGELOG.md#unreleased) before the next release. For release
+PRs use a merge commit that keeps the original commits reachable from `main`.
+
 ## Methodology changes
 
 A proposal should identify the problem, intended use case, precise protocol,
