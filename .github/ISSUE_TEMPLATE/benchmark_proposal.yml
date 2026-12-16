@@ -1,7 +1,11 @@
 name: Benchmark or adapter proposal
 description: Propose a protocol, adapter, or methodology change.
 title: "[Benchmark] "
+labels: ["needs discussion", "methodology review"]
 body:
+  - type: markdown
+    attributes:
+      value: Agree on the scope with a maintainer before implementation. For an early idea, use the [short form](https://github.com/MackanicTech/harnessary-bench/issues/new?template=idea.yml). Share only public or invented examples.
   - type: textarea
     id: use_case
     attributes:

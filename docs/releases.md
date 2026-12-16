@@ -4,6 +4,28 @@
 number in release notes, installation instructions and support requests.
 All three command-line entry points report the same name with `--version`.
 
+## When to release
+
+Maintainers own version numbers, packaging, tags and publication. Contributions
+merge individually into `main`. A checkout may contain unreleased changes, so
+include its commit ID when reporting results from source. Group changes in
+[Unreleased](../CHANGELOG.md#unreleased) and review the batch every one to two
+weeks. Ship when there is a useful update. An urgent fix can ship sooner.
+
+| Change | Version decision |
+| --- | --- |
+| Tests, docs or repository maintenance alone | Leave release numbers unchanged. |
+| Compatible fix or addition during this beta | Use the next `0.1.x` Bench version and the same Python SDK version. |
+| New package bytes | Give each changed distribution a fresh version. Both kit and core currently embed the release registry, so a Bench bump changes both packages. |
+| Verification or evidence acceptance | Record whether the verifier rules change. Bump `verifierVersion` in `lib/verification.mjs` when they do. Test old evidence. |
+| New measurement or comparison meaning | Assign a distinct protocol or comparison policy. Preserve the old definition, evidence and standings. |
+| Website presentation only | Release the site independently. |
+
+The planned next beta is 0.1.6. Reserve the historical 0.2.0, 0.3.0 and 0.4.0
+identities. The next substantial line is planned as 0.5.0. Before 1.0.0,
+document stable public interfaces, evidence formats and compatibility promises.
+These plans do not designate a published package.
+
 ## Distribution versions
 
 The beta starts at 0.1.0 after the earlier 0.2.0 through 0.4.0 builds.
@@ -32,8 +54,8 @@ the verification rules recorded in reports. Protocols such as paired v3
 change when their measurement or comparison rules change.
 
 For each new release update [the release registry](../registry/bench-release.json),
-the Python project and SDK versions, and the npm package version if the core
-changes. The registry drives the kit and verifier labels. Run `npm test` and
+the Python project and SDK versions, the kit and the npm package version.
+The registry drives the Bench labels printed by the CLIs. Run `npm test` and
 the distribution checks in [CONTRIBUTING.md](../CONTRIBUTING.md) to catch drift.
 
 ## Initial public versions
@@ -102,6 +124,27 @@ denominators, or comparison rules need an explicit protocol/version decision.
 A refactor that preserves semantics should demonstrate that with relevant
 fixtures. Never silently reinterpret an older published score using a changed
 definition.
+
+## Maintainer release checklist
+
+1. Branch from current `main` for a release PR. Reconcile merged PRs with
+   [Unreleased](../CHANGELOG.md#unreleased). Move those entries and credits into
+   a dated version section, keep a new Unreleased heading, and copy credits into
+   the release notes. Link any methodology review and explain compatibility.
+2. Update the registry, packages, release guide and version table together.
+   Commit the reviewed source. Validate that exact checkout, including the
+   [focused checks](../CONTRIBUTING.md#focused-local-validation), distribution
+   builds and historical fixtures. Record checks and limits by source SHA.
+3. Stage and commit the artifacts as described below. Review the release PR
+   and merge with a merge commit. Verify source → artifact → `main` ancestry.
+   Tag the exact artifact commit and verify every asset on the draft.
+4. Coordinate a separate hosted import for changes to runtime behavior, planner,
+   verification or comparison. Confirm acceptance of a valid report, rejection
+   of an inconsistent report, and historical compatibility before promoting any
+   newly supported protocol to GitHub Latest.
+5. Publish and check the tag, asset hashes, site download metadata and older
+   links. Record the hosted verifier separately. If anything needs correcting
+   after publication, ship a new version.
 
 ## Publish the beta and update site downloads
 
@@ -178,10 +221,10 @@ that pin. Keep generated kit artifacts and their source manifests together.
 Changing the site's presentation need not rebuild the benchmark definitions.
 
 The hosted `GET /api/v1/benchmark-release` endpoint publishes the deployed
-toolkit/core provenance and kit identities for inspection. Compare those pins
-with the public release manifests when investigating which definitions the
-service uses. These identities describe code and artifacts; they do not certify
-an individual benchmark execution.
+download release and kit identities for inspection. Compare them with the
+public release manifest. Downloads may advance independently of the deployed
+verifier. Use the reviewed application pin to identify hosted scoring rules.
+These identities describe code and artifacts and cannot certify an execution.
 
 ## Local validation
 

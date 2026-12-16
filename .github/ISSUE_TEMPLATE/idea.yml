@@ -1,0 +1,22 @@
+name: Feature or test idea
+description: Tell us what you want to compare or what would make Bench easier to use.
+title: "[Idea] "
+labels: ["needs discussion"]
+body:
+  - type: markdown
+    attributes:
+      value: Use a small invented example. Leave out private prompts, results and account details. Maintainers can help turn an idea into a full proposal.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task or decision and where you get stuck today.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What would a good outcome look like?
+      description: For a test, give an example of a good answer and one that should fail.
+    validations:
+      required: true

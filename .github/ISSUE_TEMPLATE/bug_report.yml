@@ -9,7 +9,7 @@ body:
     id: version
     attributes:
       label: Release or commit
-      description: Include kit/SDK/core and protocol versions relevant to the problem.
+      description: Start with the Bench version from `harnessary --version` or the checkout commit. Include the protocol and any relevant package versions if known.
     validations:
       required: true
   - type: textarea

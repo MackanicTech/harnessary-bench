@@ -1,26 +1,60 @@
 # Contributing to Harnessary Bench
 
-Contributions to measurement accuracy, hardware/engine compatibility, evidence
-validation, benchmark adapters, and clear documentation are welcome. Start with
-an issue for a new protocol or a change that affects how results compare.
+Anyone can improve Bench. You don't need an invitation, a Harnessary account,
+repository membership or a GPU to review a score, improve the docs or add a test.
+During the beta, submitting a measurement to the hosted index requires an
+invitation or an approved access request. You can always
+[run a test locally](https://harnessary.com/test) and keep the results private.
 
 ## Pick a first task
 
-You can help without a GPU, Harnessary account or repository membership.
+- **Pick up an [available issue](https://github.com/MackanicTech/harnessary-bench/issues?q=is%3Aissue+is%3Aopen+label%3Aavailable+no%3Aassignee).**
+  Check the latest comments and linked PRs. Describe your approach and wait for
+  a maintainer to confirm the assignment before starting substantial work. If
+  you need to step away, leave a comment so someone else can take over.
+- **Check a score.** A comment with the public result link, your counts,
+  calculation and any disagreement is enough. Independent reviews can happen
+  in parallel. For a fresh measurement, see
+  [reproduction requests](https://harnessary.com/reproductions).
+- **Have a small fix, documentation improvement or regression test?** If nobody
+  is already working on it, a focused pull request is welcome without a prior
+  issue. [PR #10](https://github.com/MackanicTech/harnessary-bench/pull/10)
+  shows a test with hand-calculated expectations.
+- **Suggest a feature or a test** with [a short example](https://github.com/MackanicTech/harnessary-bench/issues/new?template=idea.yml).
+  For a new benchmark, adapter or change to scoring or comparisons, agree on
+  the [proposal](https://github.com/MackanicTech/harnessary-bench/issues/new?template=benchmark_proposal.yml)
+  with a maintainer before implementation. For website feedback, use
+  [Join](https://harnessary.com/join).
 
-- [Explain a timeout in a worked example](https://github.com/MackanicTech/harnessary-bench/issues/4).
-- [Check a public ARC score](https://github.com/MackanicTech/harnessary-bench/issues/5).
-  We welcome two independent reviews, including disagreements.
-- [Test paired scoring across passes](https://github.com/MackanicTech/harnessary-bench/issues/6).
+## Send a pull request
 
-Comment on the issue with your calculation or approach. For a patch, fork the
-repository, branch from current main in your fork, and open a pull request
-against this repository's main. Browse [open tasks](https://github.com/MackanicTech/harnessary-bench/issues?q=is%3Aissue+is%3Aopen)
-or [propose a benchmark](https://github.com/MackanicTech/harnessary-bench/issues/new?template=benchmark_proposal.yml).
-For a website idea, use [Join](https://harnessary.com/join). For a fresh run,
-check [reproduction requests](https://harnessary.com/reproductions) or
-[plan a local test](https://harnessary.com/test). Share results only after
-reviewing the export and choosing to submit.
+1. Fork this repository, sync your fork with `main` and make a branch for
+   one change. Open the PR against `MackanicTech/harnessary-bench:main`.
+2. Describe what changes, link the issue if there is one and show how to check
+   the result. For a bug fix, show how to reproduce it and add a regression
+   test. Follow the [extra review steps](docs/governance.md#reviewing-a-change-that-affects-results)
+   only if the change can affect results.
+3. Run the relevant local checks below. Include the commands, outcomes and any
+   limits. If an unrelated test fails, report it and, if practical, compare
+   with unchanged `main`. A documentation fix can be checked by reading the
+   rendered text and following the affected links or examples.
+
+**Maintainers handle release versions, the changelog, tags and packages.**
+Leave these out of ordinary PRs. For methodology work, include the agreed
+protocol or comparison identity and compatibility fixtures in the change.
+
+## What happens next
+
+We aim to acknowledge a new issue or PR within two business days. A maintainer
+may ask for changes, explain a decision to decline, or approve the PR. Push
+updates to the same branch and report which checks you reran. We review in
+parallel and merge one PR at a time, usually by squashing the commits. Please
+identify any co-authors so we can preserve their credit.
+
+A merge puts the change on `main`. We credit contributors in the
+[changelog](CHANGELOG.md) and group changes into [reviewed releases](docs/releases.md).
+There is no guaranteed ship date. Website updates and publication of submitted
+results have separate reviews.
 
 ## Development setup
 
@@ -30,23 +64,26 @@ reviewing the export and choosing to submit.
 - A model endpoint is needed only when you explicitly run a measurement.
 
 ```sh
-git clone https://github.com/MackanicTech/harnessary-bench.git
+# After forking, replace YOUR-USERNAME with your GitHub username.
+git clone https://github.com/YOUR-USERNAME/harnessary-bench.git
 cd harnessary-bench
+git switch -c my-change
 python3 runner/harnessary.py --help
 node bin/harnessary-verify.mjs --help
 ```
 
-Keep changes focused.
-Describe the observed problem, the resulting behavior, and the checks actually
-run. If a check needs unavailable hardware, data, or credentials, say so rather
-than reporting it as tested.
+On Windows, use `py -3` in place of `python3`. For a JavaScript test change
+you can start with Node alone.
 
 ## Focused local validation
 
-Choose the checks that cover your change:
+Choose the checks that cover your change. For example, the first command runs
+the tests for three-pass evidence.
 
 ```sh
-# Public validators, calculations, and comparison policy
+node --test tests/repeat-evidence.test.mjs
+
+# Wider changes to public validators, calculations or comparison policy
 npm test
 
 # Standalone portable release and drift check
