@@ -19,6 +19,14 @@ offline verification and browser previews still work without an account.
 If you already have a result, you can use it without rerunning the benchmark.
 The same steps apply to older reports that mention an invitation.
 
+## Windows evidence files
+
+On Windows, local workload and performance runs could write two bytes for
+each line ending while counting and hashing only one. New JSONL files use a
+single LF on every platform. The checksum and byte count now describe the
+file exactly. Keep older evidence with its original report. This change
+does not rewrite it or alter any score.
+
 ## Downloads and compatibility
 
 The [release assets](https://github.com/MackanicTech/harnessary-bench/releases/tag/v0.1.6)

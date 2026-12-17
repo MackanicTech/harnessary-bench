@@ -4,6 +4,12 @@
 
 ## [0.1.6](docs/release-0.1.6.md) — 2026-12-16
 
+### Windows evidence files
+
+- Fixed a checksum and byte-count mismatch in local workload and performance
+  evidence. The writer now saves the same UTF-8 bytes it hashes on every
+  platform. Existing files and scores are unchanged.
+
 ### Sharing results and contributing
 
 - [@alecmack](https://github.com/alecmack) updated the starter instructions,

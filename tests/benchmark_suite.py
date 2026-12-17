@@ -252,8 +252,10 @@ class SuiteTests(unittest.TestCase):
                   "attempts": [], "artifacts": [], "stages": [{"argv": [private + "/python", private + "/evaluate.py"], "cwd": private}],
                   "provenance": {"resolved": prepared["resolved"], "providerConfig": {"path": private}}}
         run = suite.normalized_run(plan, cell, result)
-        self.assertIn(private, json.dumps(result))
-        self.assertNotIn(private, json.dumps(run))
+        # JSON escapes backslashes in Windows paths, including path prefixes.
+        encoded_private = json.dumps(private)[1:-1]
+        self.assertIn(encoded_private, json.dumps(result))
+        self.assertNotIn(encoded_private, json.dumps(run))
         self.assertNotIn("FIXTURE_API_KEY", json.dumps(run))
         self.assertNotIn("stages", run["evidence"]["result"])
         self.assertNotIn("provenance", run["evidence"]["result"])
