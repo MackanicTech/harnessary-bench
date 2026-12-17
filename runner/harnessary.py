@@ -119,7 +119,7 @@ def main():
     u.add_argument("path")
     u.add_argument("--url",required=True)
     u.add_argument("--confirm-public",action="store_true",required=True,help="Confirm the manifest contains only publishable data")
-    c=s.add_parser("contribute",help="Stage a reviewed run with an invited contributor token")
+    c=s.add_parser("contribute",help="Submit a run for review using HARNESSARY_CONTRIBUTOR_TOKEN")
     c.add_argument("path")
     c.add_argument("--url",required=True)
     c.add_argument("--confirm-public",action="store_true",required=True,help="Consent to publication after operator review")

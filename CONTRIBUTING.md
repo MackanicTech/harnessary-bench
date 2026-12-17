@@ -1,10 +1,24 @@
 # Contributing to Harnessary Bench
 
-Anyone can improve Bench. You don't need an invitation, a Harnessary account,
-repository membership or a GPU to review a score, improve the docs or add a test.
-During the beta, submitting a measurement to the hosted index requires an
-invitation or an approved access request. You can always
-[run a test locally](https://harnessary.com/test) and keep the results private.
+Anyone can improve Bench. You don't need a Harnessary account, repository
+membership or a GPU to review a score, improve the docs or add a test.
+You can also [run a test locally](https://harnessary.com/test) and keep the
+results private.
+
+## Share a score
+
+1. [Preview your result](https://harnessary.com/submit#sub-prepare) in your
+   browser. Check the JSON for anything you don't want to share.
+2. [Create an account](https://harnessary.com/sign-up) and verify your email,
+   or [sign in](https://harnessary.com/sign-in). No invitation is needed.
+3. Validate the result with Harnessary. To submit it for review, read the
+   publication terms, give consent and select **Submit my result**. Your
+   receipt stays private. A reviewer decides whether to publish the score.
+
+If you use the [CLI](https://harnessary.com/developers#cli), sign in with
+your verified email and enter the pairing code from your own terminal on
+the [connection page](https://harnessary.com/connect#cli). Leave the
+invitation token blank.
 
 ## Pick a first task
 

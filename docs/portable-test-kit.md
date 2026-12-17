@@ -62,11 +62,20 @@ harnessary-results-YYYYMMDD-HHMMSS-<random>/
   report.md
 ```
 
-Read both files, then optionally open <https://harnessary.com/submit#sub-prepare>
-and upload `result.json` or paste its JSON. Local benchmarking and verification
-work without an account. Hosted submission requires the service's current
-account/access requirements and explicit consent; public listing follows its
-review policy. Running a benchmark does not upload it.
+## Share a result for review (optional)
+
+Local tests, verification and preview work without an account. The kit
+does not upload your results.
+
+1. Read both files. On the [submission page](https://harnessary.com/submit#sub-prepare),
+   select **Choose JSON file** and open `result.json`, or select **Paste JSON**.
+   The preview stays in your browser.
+2. [Create an account](https://harnessary.com/sign-up) and verify your email,
+   or sign in. You can skip the invitation instructions in older reports.
+3. Check the preview for private information. **Validate with Harnessary**
+   sends the result to the service for checks without submitting it for review.
+4. If you agree to the publication terms, give consent and select
+   **Submit my result**. Harnessary reviews the score before publication.
 
 ## Inspect before running
 
