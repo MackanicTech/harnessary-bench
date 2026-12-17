@@ -1,6 +1,6 @@
 # Releases and provenance
 
-**Harnessary Bench 0.1.5** is the release name for this checkout. Use that
+**Harnessary Bench 0.1.6** is the release name for this checkout. Use that
 number in release notes, installation instructions and support requests.
 All three command-line entry points report the same name with `--version`.
 
@@ -21,7 +21,7 @@ weeks. Ship when there is a useful update. An urgent fix can ship sooner.
 | New measurement or comparison meaning | Assign a distinct protocol or comparison policy. Preserve the old definition, evidence and standings. |
 | Website presentation only | Release the site independently. |
 
-The planned next beta is 0.1.6. Reserve the historical 0.2.0, 0.3.0 and 0.4.0
+The next available patch is 0.1.7. Reserve the historical 0.2.0, 0.3.0 and 0.4.0
 identities. The next substantial line is planned as 0.5.0. Before 1.0.0,
 document stable public interfaces, evidence formats and compatibility promises.
 These plans do not designate a published package.
@@ -39,6 +39,7 @@ portable kit 3.1.0 belongs to Bench 0.4.0.
 
 | Bench release and Python SDK | Portable kit | JavaScript core |
 | --- | --- | --- |
+| [0.1.6](release-0.1.6.md) | 3.5.1 | 0.8.1 |
 | [0.1.5](release-0.1.5.md) | 3.5.0 | 0.8.0 |
 | [0.1.4](release-0.1.4.md) | 3.4.0 | 0.7.0 |
 | [0.1.3](release-0.1.3.md) | 3.3.0 | 0.6.0 |
@@ -79,7 +80,7 @@ python3 scripts/build-python-package.py --check
 ```
 
 This offline deterministic builder emits
-`dist/python/harnessary-0.1.5-py3-none-any.whl` and
+`dist/python/harnessary-0.1.6-py3-none-any.whl` and
 `dist/python/python-release-manifest.json`. It does not publish to a package
 registry. A standard Python build frontend may also use `pyproject.toml`.
 
