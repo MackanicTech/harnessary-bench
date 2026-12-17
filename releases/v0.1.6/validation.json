@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "dd2b65a62befe1d0e0531e63222ae2150d516740",
+  "scope": "Local Windows release checks with synthetic loopback fixtures and retained public distributions.",
+  "checks": {
+    "nodeTests": {
+      "node": "24.13.0",
+      "passed": 145
+    },
+    "windowsPython312": {
+      "portable_kit": 15,
+      "benchmark_suite_kit": 4,
+      "benchmark_suite_wheel": 5,
+      "test_paired": 6,
+      "test_bench_distribution": 2,
+      "test_release_assets": 10
+    },
+    "windowsPython313": {
+      "benchmark_suite": 18,
+      "suite_estimates": 13,
+      "suite_performance": 21,
+      "suite_workloads": 18,
+      "test_memory": 3
+    },
+    "msys2Python315": {
+      "test_bench_checkpoint": 17,
+      "suite_upstream": 32
+    },
+    "standalonePython": [
+      "arc_runner",
+      "external_import",
+      "matrix_runner",
+      "native_import",
+      "runner_smoke",
+      "stream_runner",
+      "tool_runner_smoke"
+    ],
+    "windowsRegression": "Reproduced CRLF evidence drift and a checkpoint flush error before the fixes. Confirmed exact UTF-8/LF evidence hashes and lengths. Repeated nine checkpoint tests with native Windows Python 3.13, including snapshot, resume and scoring-only recovery.",
+    "release": "Verified paired and ranked generators, 86 canonical source entries, all CLI release versions, license files, wheel and kit rebuilds, and all 58 checksums in retained SHA256SUMS files.",
+    "core": "Packed offline with npm 11.19.1. Restored git executable modes for compare and verify in the Windows tar headers, updating tar checksums and recompressing with Node gzip level 9 and portable header. Reproduced core 0.8.0 byte for byte. All 100 paths and modes match 0.8.0. Only README.md, package.json and the release registry differ in content.",
+    "compatibility": "Cores 0.8.0 and 0.8.1 with verifier 0.1.4 accepted a historical example, reports from kits 3.5.0 and 3.5.1 and a new workload with a failed attempt. Both rejected inconsistent copies. No scoring, protocol or verification rule changes."
+  },
+  "limitations": "Offline and loopback validation only. No live model measurements, hardware qualification, upstream data downloads, container runs or public score submissions. Linux and macOS were not tested."
+}

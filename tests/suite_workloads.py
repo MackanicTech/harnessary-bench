@@ -125,6 +125,20 @@ class SuiteWorkloadsTest(unittest.TestCase):
         config = {**self.config, "settings": {**self.config["settings"], **settings}}
         return w.execute_workload(benchmark, config, Path(self.temp.name) / benchmark)
 
+    def test_evidence_hash_covers_exact_utf8_bytes_with_lf_on_every_platform(self):
+        writer = w.EvidenceWriter(self.temp.name, "records.jsonl")
+        try:
+            writer.write({"text": "café\nline"})
+            writer.write({"ok": True})
+        finally:
+            writer.close()
+        expected = b'{"text":"caf\xc3\xa9\\nline"}\n{"ok":true}\n'
+        self.assertEqual(writer.path.read_bytes(), expected)
+        artifact = writer.artifact()
+        self.assertEqual(artifact["sha256"], hashlib.sha256(expected).hexdigest())
+        self.assertEqual(artifact["bytes"], len(expected))
+        self.assertEqual(artifact["records"], 2)
+
     def test_all_pinned_fixtures_score_and_hash(self):
         for identifier in w.SUPPORTED_WORKLOAD_IDS:
             with self.subTest(identifier=identifier):

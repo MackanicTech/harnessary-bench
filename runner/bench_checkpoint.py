@@ -254,7 +254,8 @@ class Checkpoint:
             target.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
             shutil.copyfile(path, target)
             os.chmod(target, 0o600)
-            with target.open("rb") as stream:
+            # Windows requires write access to flush the copied snapshot.
+            with target.open("r+b") as stream:
                 sha = hashlib.file_digest(stream, "sha256").hexdigest() if hasattr(hashlib, "file_digest") else hashlib.sha256(stream.read()).hexdigest()
                 os.fsync(stream.fileno())
             inventory.append({"path": relative, "sha256": sha, "bytes": size})

@@ -117,7 +117,7 @@ class EvidenceWriter:
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
         self.path = directory / filename
-        self.file = self.path.open("x", encoding="utf-8")
+        self.file = self.path.open("xb")
         self.hash = hashlib.sha256()
         self.bytes = 0
         self.count = 0
@@ -128,7 +128,7 @@ class EvidenceWriter:
         if key and key in value:
             raise ValueError("Endpoint echoed the configured request credential; evidence was not saved")
         raw = value.encode("utf-8")
-        self.file.write(value)
+        self.file.write(raw)
         self.file.flush()
         os.fsync(self.file.fileno())
         self.hash.update(raw)

@@ -45,7 +45,7 @@ task selections, or protocol versions may require separate comparison groups.
 
 ## Native task timing
 
-Bench 0.1.5 records `settings.taskClock = request-and-processing-v2` for
+Since 0.1.5, Bench records `settings.taskClock = request-and-processing-v2` for
 native diagnostic workloads. This setting and the runner digest are part
 of the protocol identity. Each attempt counts the original measured request
 durations once and includes local task processing, repairs and tool execution.
