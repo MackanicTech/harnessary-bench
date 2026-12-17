@@ -4,11 +4,13 @@
 
 ## [0.1.6](docs/release-0.1.6.md) — 2026-12-16
 
-### Windows evidence files
+### Windows evidence and recovery
 
 - Fixed a checksum and byte-count mismatch in local workload and performance
   evidence. The writer now saves the same UTF-8 bytes it hashes on every
   platform. Existing files and scores are unchanged.
+- Fixed an error when saving upstream checkpoints on Windows. Bench can now
+  flush the copied files before recording their checksums in the journal.
 
 ### Sharing results and contributing
 
