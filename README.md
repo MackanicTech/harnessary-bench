@@ -205,10 +205,15 @@ the run order and keep the model revision, engine, and test cases matched.
 ## Contributing and support
 
 Anyone can [pick a task](https://github.com/MackanicTech/harnessary-bench/issues?q=is%3Aopen+is%3Aissue+label%3Aavailable+no%3Aassignee),
-check a score or open a pull request. No Harnessary account or invitation is
-required. Only [submitting results](https://harnessary.com/submit) to the
-hosted index requires beta access. See [how to contribute](CONTRIBUTING.md)
-and [what has merged since the last release](CHANGELOG.md).
+check a score or open a pull request without a Harnessary account.
+See [how to contribute](CONTRIBUTING.md) and
+[what has merged since the last release](CHANGELOG.md).
+
+To share a score, [create an account](https://harnessary.com/sign-up) and
+verify your email, or [sign in](https://harnessary.com/sign-in). You can
+[preview a result](https://harnessary.com/submit#sub-prepare) locally before
+signing in. You choose whether to submit it for review. Each score needs
+approval before publication.
 
 Discuss features, adapters and methodology in [GitHub issues](https://github.com/MackanicTech/harnessary-bench/issues)
 before implementation. Maintainers handle versions and release packaging.

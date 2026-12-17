@@ -281,8 +281,14 @@ def report_text(args, identity, results):
             "Task success uses exact answers after trimming ASCII space, tab, CR, and LF. Failures count against success. "
             "Tool success also requires the requested record. Timing is client wall time; token usage is the endpoint's report, "
             "and a token rate is not decode throughput. The configured timeout applies to blocking socket operations, not a hard total duration.\n\n"
-            "## Next click\n\nOpen " + SUBMIT_URL + " and choose **Upload result.json** (or paste its JSON). "
-            "Preparation works before sign-in; sending requires an invitation and consent. Publication follows review.\n\n"
+            "## Share a result for review (optional)\n\n"
+            "1. Open " + SUBMIT_URL + " and select **Choose JSON file** for `result.json` or **Paste JSON**. "
+            "The preview stays in your browser and needs no account.\n"
+            "2. [Create an account](https://harnessary.com/sign-up) and verify your email, or sign in.\n"
+            "3. Check for private information before selecting **Validate with Harnessary**. "
+            "This sends the result for checks.\n"
+            "4. To submit for review, read the publication terms, give consent and select **Submit my result**. "
+            "Harnessary reviews the score before publication.\n\n"
             "## Exact plan and recorded outcomes\n\n```json\n" + rendered + "\n```\n")
 
 
@@ -327,7 +333,8 @@ def run_and_save(args, identity, destination):
         total = len(result["evidence"]["attempts"])
         print(result["benchmark"]["taskSet"] + ": " + str(success) + "% task success; " + str(valid) + "/" + str(total) + " valid responses.")
     print("Review both files. No upload occurred.")
-    print("Next: open " + SUBMIT_URL + " and select the result.json file above.")
+    print("To preview the result locally, open " + SUBMIT_URL + " and select the result.json file above.")
+    print("To submit for review, sign in or create an account and verify your email. See report.md for steps.")
     print("For a plain JSON copy, run this kit with --print-json followed by the quoted result.json path.")
     return 0
 

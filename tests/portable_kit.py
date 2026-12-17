@@ -220,6 +220,16 @@ class PortableKitTests(unittest.TestCase):
         self.assertIn("/submit#sub-prepare", result.stdout)
         report = (self.directory / "result/report.md").read_text()
         self.assertIn("## Result summary", report)
+        instructions = (ROOT / "dist/release" / ("public" + MANIFEST["instructionsUrl"])).read_text(encoding="utf-8")
+        for name, text in (("GETTING_STARTED.txt", instructions), ("report.md", report)):
+            with self.subTest(document=name):
+                self.assertIn("https://harnessary.com/submit#sub-prepare", text)
+                self.assertIn("https://harnessary.com/sign-up", text)
+                self.assertIn("verify your email", text)
+                self.assertIn("before publication", text)
+                self.assertNotRegex(text, r"(?i)invit(?:e|ation)[- ]only|requires an invitation|invitation is needed")
+                self.assertLess(text.index("Choose JSON file"), text.index("Validate with Harnessary"))
+                self.assertLess(text.index("give consent"), text.index("Submit my result"))
         for content in (result.stdout, result.stderr, report, json.dumps(value)):
             self.assertNotIn(key, content)
         self.validate_submission(value)
