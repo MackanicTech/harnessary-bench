@@ -1,0 +1,64 @@
+{
+  "format": "harnessary-local-v4-pilot-3",
+  "revision": "v4-pilot-3",
+  "panelSha256": "d162b3f5983cf453244497e43ba63f77af7bdacfc0ea449838519eb525f9cca2",
+  "scorerSha256": "30be92d53cde71d06483f2b1c0834b73d3d0e27830ced1f91b3320bf73e7c148",
+  "previous": {
+    "registrySha256": "7643f933961de29403f996cfc0cb1a57d4f199743c541a9379c4fb93d11c1dba",
+    "cases": 160,
+    "warmups": 10,
+    "requests": 176,
+    "bodyBytes": 302668,
+    "maxBodyBytes": 2316,
+    "referenceAnswerBytes": 9746,
+    "maxCompletionTokens": 1441792
+  },
+  "full": {
+    "cases": 160,
+    "requests": 176,
+    "warmups": 10,
+    "bodyBytes": 243785,
+    "maxBodyBytes": 1621,
+    "referenceAnswerBytes": 7336,
+    "maxCompletionTokens": 1441792
+  },
+  "adapterSha256": "51f69c53956b3926fb9150e00528b74ff9563fbf12760fa1e1b087ada10bb096",
+  "folds": [
+    {
+      "cases": 40,
+      "requests": 44,
+      "warmups": 10,
+      "bodyBytes": 60922,
+      "maxBodyBytes": 1621,
+      "referenceAnswerBytes": 1830,
+      "maxCompletionTokens": 360448
+    },
+    {
+      "cases": 40,
+      "requests": 44,
+      "warmups": 10,
+      "bodyBytes": 60942,
+      "maxBodyBytes": 1621,
+      "referenceAnswerBytes": 1835,
+      "maxCompletionTokens": 360448
+    },
+    {
+      "cases": 40,
+      "requests": 44,
+      "warmups": 10,
+      "bodyBytes": 60976,
+      "maxBodyBytes": 1621,
+      "referenceAnswerBytes": 1835,
+      "maxCompletionTokens": 360448
+    },
+    {
+      "cases": 40,
+      "requests": 44,
+      "warmups": 10,
+      "bodyBytes": 60945,
+      "maxBodyBytes": 1621,
+      "referenceAnswerBytes": 1836,
+      "maxCompletionTokens": 360448
+    }
+  ]
+}

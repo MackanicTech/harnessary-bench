@@ -1,4 +1,4 @@
-"""Second local v4 candidate. Each fold uses one fresh pair per task and scenario."""
+"""Local v4 candidates with disjoint samples of one pair per task and scenario."""
 import argparse
 import json
 from pathlib import Path
@@ -9,15 +9,19 @@ if __name__ == "__main__" and sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ranked_panel_v4 as base
 
-MANIFEST = base.ROOT / "registry/ranked-panel-v4-pilot-r2.json"
-VERSION = "harnessary-local-v4-pilot-2"
+REVISIONS = (2, 3)
 FOLDS = range(1, 5)
 
 
-def panel():
-    src = "import {panel} from './lib/ranked-v4/r2/panel.mjs'; console.log(JSON.stringify(panel()))"
+def panel(revision):
+    if revision not in REVISIONS:
+        raise ValueError("Unsupported revision")
+    src = f"import {{panel}} from './lib/ranked-v4/r{revision}/panel.mjs'; console.log(JSON.stringify(panel()))"
     raw = subprocess.check_output(["node", "--input-type=module", "-e", src], cwd=base.ROOT)
-    return base.engine.parse(raw.decode("utf-8"))
+    data = base.engine.parse(raw.decode("utf-8"))
+    if data["revision"] != f"v4-pilot-{revision}":
+        raise ValueError("Unexpected panel revision")
+    return data
 
 
 def view(data, fold):
@@ -28,7 +32,8 @@ def view(data, fold):
 def identity(data):
     meta = base.identity(view(data, 1))
     del meta["pilot"]
-    meta.update(format=VERSION, panelSha256=base.engine.digest(base.engine.encode(data, True)),
+    meta.update(format="harnessary-local-" + data["revision"],
+                panelSha256=base.engine.digest(base.engine.encode(data, True)),
                 adapterSha256=base.engine.digest(Path(__file__).read_text(encoding="utf-8")),
                 folds=[base.workload(view(data, i), True) for i in FOLDS])
     return meta
@@ -36,6 +41,7 @@ def identity(data):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--revision", type=int, choices=REVISIONS, required=True)
     actions = ap.add_subparsers(dest="action", required=True)
     actions.add_parser("plan")
     export = actions.add_parser("prompts", help="Export blind first turns only")
@@ -49,9 +55,10 @@ def main():
         p.add_argument("--fold", type=int, choices=FOLDS, help="40 cases, omit for all 160")
         p.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
-    data = panel()
+    data = panel(args.revision)
     meta = identity(data)
-    if meta != base.engine.parse(MANIFEST.read_bytes()):
+    manifest = base.ROOT / f"registry/ranked-panel-v4-pilot-r{args.revision}.json"
+    if meta != base.engine.parse(manifest.read_bytes()):
         raise ValueError("Candidate changed. Review and freeze a new identity before measuring.")
     if args.action == "plan":
         print(json.dumps(meta, indent=2))
@@ -71,7 +78,7 @@ def main():
         result = base.replay(selected, sample, args.model, inputs)
     else:
         result = base.loopback(selected, sample, args.model, args.port)
-    result.update(format=VERSION, protocol=meta, fold=args.fold)
+    result.update(format=meta["format"], protocol=meta, fold=args.fold)
     with args.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
         f.write("\n")
