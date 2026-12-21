@@ -8,10 +8,14 @@ import {join} from "node:path";
 import {promisify} from "node:util";
 import {panel} from "../lib/ranked-v4/panel.mjs";
 import manifest from "../registry/ranked-panel-v4-pilot.json" with {type:"json"};
+import {panel as secondPanel} from "../lib/ranked-v4/r2/panel.mjs";
+import secondManifest from "../registry/ranked-panel-v4-pilot-r2.json" with {type:"json"};
 
 const python=process.env.PYTHON || (process.platform==="win32"?"python":"python3");
-const cli=(...args)=>promisify(execFile)(python,["-IB","runner/ranked_panel_v4.py",...args],
+const runner=script=>(...args)=>promisify(execFile)(python,["-IB",script,...args],
   {windowsHide:true,timeout:45000});
+const cli=runner("runner/ranked_panel_v4.py");
+const secondCli=runner("runner/ranked_panel_v4_r2.py");
 const read=async path=>JSON.parse(await readFile(path,"utf8"));
 async function scratch(t) {
   const dir=await mkdtemp(join(tmpdir(),"harnessary-v4-"));
@@ -42,7 +46,10 @@ test("v4 freezes five balanced tasks and a stratified pilot before scoring",asyn
   }
 });
 
-test("all 160 cases use fresh contexts and fit the pinned v3 workload over loopback",async t=>{
+test("v4 R1 fits the pinned v3 workload over loopback",t=>checkLoopback(t,cli,panel,manifest));
+test("v4 R2 fits the pinned v3 workload over loopback",t=>checkLoopback(t,secondCli,secondPanel,secondManifest));
+
+async function checkLoopback(t,cli,panel,manifest) {
   const dir=await scratch(t);
   const {tasks}=panel();
   const queue=[];
@@ -90,8 +97,9 @@ test("all 160 cases use fresh contexts and fit the pinned v3 workload over loopb
   assert.equal(report.scores.strict,100);
   assert.equal(report.scores.cases,160);
   assert.equal(report.source,"loopback");
+  assert.deepEqual(report.protocol,manifest);
   assert.ok(report.rows.every(r=>r.ms>=0 && !("answer" in r) && !("input" in r)));
-});
+}
 
 test("a miss costs the pair, a failed lookup ends the case, and a missing reply invalidates a run",async t=>{
   const dir=await scratch(t);

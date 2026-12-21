@@ -51,6 +51,21 @@ python runner/ranked_panel_v4.py grade --pilot --model MODEL --responses respons
 
 Each pair counts only when both cases pass. Strict score is the equal-weight mean of the five task pair percentages. Keep the case counts and failure breakdown alongside it. A pilot has four pairs per task, so a single pair moves the overall score by five points. A single load or transcript is calibration evidence only.
 
+## Second revision
+
+The [second manifest](../registry/ranked-panel-v4-pilot-r2.json) freezes new cases, the same strict scorer, and four disjoint samples of 20 pairs. For calibration, select the first sample before testing and reserve the other samples. Each covers every scenario, including one refresh pair per workflow and one scheduling pair with a deferral. Aiming for roughly half the pairs solved by a reference model is a design goal. It never affects scoring.
+
+The second panel adds six-site Python repairs with stateful traces, five-job scheduling with travel and handoffs, effective dates and nested reversals in benefits decisions, and two deliveries linked by a clearance time across vans. Inventory uses new inputs with its original rules. The full panel needs 220,655 reference request bytes, at most 1,514 in one request. Case, turn and completion limits match the first revision.
+
+~~~sh
+python runner/ranked_panel_v4_r2.py plan
+python runner/ranked_panel_v4_r2.py prompts --fold 1 --output blind-r2
+python runner/ranked_panel_v4_r2.py grade --fold 1 --model MODEL --responses replies-r2.json --output result-r2.json
+python runner/ranked_panel_v4_r2.py run --fold 1 --model MODEL --port 8000 --output load-r2.json
+~~~
+
+Omit `--fold` for one load of the whole panel. Individual folds have their own warmups and use file numbers 01 through 40. Keep the selected revision, fold number and transcript together. Never pool different revisions.
+
 ## Before considering promotion
 
 Review prompt clarity and answer keys independently. Use three fresh loads of the full panel with matching hardware, models, reasoning, context and server settings on both versions. Compare wall time including startup, warmups and shutdown, output tokens, cutoffs, pair stability and frequency of tool failures. Preserve seeds and score identities for completed runs. Freeze a new revision for prompt, budget or scoring changes. Public standings require separate verification and release work.

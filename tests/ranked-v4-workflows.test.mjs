@@ -147,7 +147,7 @@ function shipments(state) {
 
 test("inventory balances both depots, charges the move and honors ties", () => {
   const directions = new Set(), linked = new Set(), ties = new Set();
-  for (const c of inventory().cases) {
+  for (const c of [...inventory().cases,...inventory("v4-r2-inventory").cases]) {
     const state = replay(c);
     assert.ok(state.fee > 0);
     const [a,b] = [...state.link].map(Number);

@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {panel} from "../lib/ranked-v4/r2/panel.mjs";
+import {panel as previous} from "../lib/ranked-v4/panel.mjs";
+import manifest from "../registry/ranked-panel-v4-pilot-r2.json" with {type:"json"};
+import first from "../registry/ranked-panel-v4-pilot.json" with {type:"json"};
+
+test("R2 keeps the scorer and workload ceilings, with four disjoint balanced samples",()=>{
+  const data=panel();
+  assert.equal(manifest.scorerSha256,first.scorerSha256);
+  assert.deepEqual(manifest.previous,first.previous);
+  for (const [k,v] of Object.entries(manifest.full)) assert.ok(v<=manifest.previous[k],k);
+  for (const fold of manifest.folds) {
+    assert.equal(fold.cases,40);
+    assert.equal(fold.requests,44);
+  }
+  const old=new Set(previous().tasks.flatMap(t=>t.cases.map(c=>c.input)));
+  assert.equal(data.tasks.length,5);
+  assert.equal(new Set(data.tasks.flatMap(t=>t.cases.map(c=>c.id))).size,160);
+  for (const t of data.tasks) {
+    const all=t.samples.flat();
+    assert.equal(t.samples.length,4);
+    assert.equal(all.length,16);
+    assert.deepEqual(new Set(all),new Set(t.cases.map(c=>c.pairId)));
+    assert.ok(t.cases.every(c=>!old.has(c.input)));
+    for (const ids of t.samples) {
+      const group=t.cases.filter(c=>ids.includes(c.pairId));
+      assert.equal(group.length,8);
+      assert.equal(new Set(group.map(c=>c.scenario)).size,4);
+      const workflow=["v4-inventory","v4-reschedule"].includes(t.id);
+      assert.equal(group.filter(c=>c.steps?.length).length,workflow?2:0);
+      assert.equal(group.filter(c=>c.answer.plan==="WAIT").length,t.id==="v4-reschedule"?1:0);
+    }
+  }
+});
+
+// Derive the fixed point of the void relationships by enumerating surviving
+// sets, independently of the generator's reverse publication pass.
+function claim(input) {
+  const [claimLine,header,...body]=input.split("\n");
+  const [,area,,units,,loss,,file,,appeal]=claimLine.split(" ");
+  assert.equal(header,"ID pub from thru area rank rate cap void");
+  const rows=body.map(line=>{
+    const [id,pub,start,end,scope,rank,rate,cap,voids]=line.split(" ");
+    return {id,pub:+pub,start:+start,end:+end,scope,rank:+rank,rate:+rate,cap:+cap,voids};
+  });
+  assert.equal(new Set(rows.map(row=>row.pub)).size,10);
+  assert.equal(new Set(rows.map(row=>row.id)).size,10);
+  for (const row of rows) {
+    if (row.voids==="-") continue;
+    for (const id of row.voids) assert.ok(rows.some(r=>r.id===id && r.pub<row.pub));
+  }
+  function settle(at) {
+    const eligible=rows.filter(r=>r.pub<=at && r.start<=loss && r.end>=loss && [area,"*"].includes(r.scope));
+    const consistent=[];
+    for (let mask=0;mask<2**eligible.length;mask++) {
+      const live=eligible.filter((_,i)=>mask&(1<<i));
+      const voids=live.map(r=>r.voids).join("");
+      if (eligible.every(r=>live.includes(r)!==voids.includes(r.id))) consistent.push(live);
+    }
+    assert.equal(consistent.length,1);
+    const sorted=consistent[0].sort((a,b)=>b.rank-a.rank ||
+      Number(b.scope===area)-Number(a.scope===area) || b.pub-a.pub);
+    const rate=sorted.find(r=>Number.isFinite(r.rate)), cap=sorted.find(r=>Number.isFinite(r.cap));
+    return {pay:Math.min(units*rate.rate,cap.cap),ids:rate.id+cap.id};
+  }
+  const a=settle(+file), b=settle(+appeal);
+  return {file:a.pay,appeal:b.pay,cite:a.ids+b.ids};
+}
+
+test("all printed R2 notices yield exactly one award at each cutoff",()=>{
+  const {cases}=panel().tasks.find(t=>t.id==="v4-evidence");
+  for (const [a,b] of Map.groupBy(cases,c=>c.pairId).values()) {
+    const left=a.input.split(/\s+/), right=b.input.split(/\s+/);
+    assert.equal(left.length,right.length);
+    assert.equal(left.filter((s,i)=>right[i]!==s).length,1);
+    assert.ok(a.answer.file!==b.answer.file || a.answer.appeal!==b.answer.appeal);
+    for (const c of [a,b]) assert.deepEqual(claim(c.input),c.answer,c.id);
+  }
+});
