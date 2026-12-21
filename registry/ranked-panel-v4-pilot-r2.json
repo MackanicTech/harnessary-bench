@@ -22,7 +22,7 @@
     "referenceAnswerBytes": 6864,
     "maxCompletionTokens": 1441792
   },
-  "adapterSha256": "51f69c53956b3926fb9150e00528b74ff9563fbf12760fa1e1b087ada10bb096",
+  "adapterSha256": "25f1781c82f384f9d8973e612db734693174ccd641180241827b7fbd8bf5ce5a",
   "folds": [
     {
       "cases": 40,

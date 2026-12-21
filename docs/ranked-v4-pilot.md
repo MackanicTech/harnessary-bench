@@ -1,8 +1,8 @@
 # Ranked v4 calibration pilot
 
-This experimental panel runs from a source checkout with Python 3.10+ and Node.js 22.12+. Keep results local. The public ranking, release kit and v3 runner have separate identities. Standard ranked commands do not select this candidate.
+The current local candidate is [revision 4](#mixed-calibration-panel). Run from a source checkout with Python 3.10+ and Node.js 22.12+. Keep results local. The public ranking, release kit and v3 runner have separate identities. Standard ranked commands do not select this candidate.
 
-## Scope and workload
+## First revision and workload
 
 The full panel uses 16 pairs in each of five tasks. A pair changes one fact that changes the correct decision. Within each task, cases have a fixed shuffled order and start with empty conversation history. Each of the four scenario families contributes four pairs per task. The short pilot selects one predetermined pair per family and exercises one lookup pair in each workflow. It covers 40 cases and can use at most 44 measured turns.
 
@@ -61,13 +61,19 @@ The [third manifest](../registry/ranked-panel-v4-pilot-r3.json) keeps that sampl
 
 The third panel uses 243,785 reference request bytes, at most 1,621 in one request, and 7,336 reference answer bytes. The v3 guard still applies to all seven workload dimensions. These byte totals cannot predict reasoning tokens or elapsed time.
 
-Use the following commands for revision 3. For revision 2, use `--revision 2` and separate paths. Both share the same adapter. Its hash changed when the selector was introduced. Revision 2's case and scorer hashes remain fixed.
+## Mixed calibration panel
+
+The [fourth manifest](../registry/ranked-panel-v4-pilot-r4.json) freezes a balanced mix of the two preceding designs. It uses every pair in folds 2 and 3 of revisions 2 and 3 exactly once. Both initial calibration samples (fold 1) and both final reserves (fold 4) are excluded. Each new fold takes alternating scenario positions from the two sources, with the complementary positions in the next fold. Each task has two pairs from each source in every sample. Coding covers eight families across the full panel. In the three tasks with different instructions the shared brevity request comes first. Original rules, inputs, answers and lookup steps stay together. No model scores enter the selection.
+
+The mixed panel still uses 160 cases, up to 176 measured requests, 10 warmups and at most 8,192 completion tokens per turn. It has 232,450 reference request bytes, a peak of 1,623 bytes and 7,102 reference answer bytes. These are workload bounds for the reference conversation. Measure real elapsed time before promotion.
+
+To replay earlier candidates, use `--revision 2` or `--revision 3` with separate paths. Adding a revision changes the shared adapter hash. Earlier panel and scorer hashes remain fixed.
 
 ~~~sh
-python runner/ranked_panel_v4_folds.py --revision 3 plan
-python runner/ranked_panel_v4_folds.py --revision 3 prompts --fold 1 --output blind-r3
-python runner/ranked_panel_v4_folds.py --revision 3 grade --fold 1 --model MODEL --responses replies-r3.json --output result-r3.json
-python runner/ranked_panel_v4_folds.py --revision 3 run --fold 1 --model MODEL --port 8000 --output load-r3.json
+python runner/ranked_panel_v4_folds.py --revision 4 plan
+python runner/ranked_panel_v4_folds.py --revision 4 prompts --fold 1 --output blind-r4
+python runner/ranked_panel_v4_folds.py --revision 4 grade --fold 1 --model MODEL --responses replies-r4.json --output result-r4.json
+python runner/ranked_panel_v4_folds.py --revision 4 run --fold 1 --model MODEL --port 8000 --output load-r4.json
 ~~~
 
 Omit `--fold` for one load of the whole panel. Individual folds have their own warmups and use file numbers 01 through 40. Keep the selected revision, fold number and transcript together. Never pool different revisions.

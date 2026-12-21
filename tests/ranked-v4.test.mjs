@@ -12,6 +12,8 @@ import {panel as secondPanel} from "../lib/ranked-v4/r2/panel.mjs";
 import secondManifest from "../registry/ranked-panel-v4-pilot-r2.json" with {type:"json"};
 import {panel as thirdPanel} from "../lib/ranked-v4/r3/panel.mjs";
 import thirdManifest from "../registry/ranked-panel-v4-pilot-r3.json" with {type:"json"};
+import {panel as fourthPanel} from "../lib/ranked-v4/r4/panel.mjs";
+import fourthManifest from "../registry/ranked-panel-v4-pilot-r4.json" with {type:"json"};
 
 const python=process.env.PYTHON || (process.platform==="win32"?"python":"python3");
 const runner=script=>(...args)=>promisify(execFile)(python,["-IB",script,...args],
@@ -20,6 +22,7 @@ const cli=runner("runner/ranked_panel_v4.py");
 const folds=runner("runner/ranked_panel_v4_folds.py");
 const secondCli=(...args)=>folds("--revision","2",...args);
 const thirdCli=(...args)=>folds("--revision","3",...args);
+const fourthCli=(...args)=>folds("--revision","4",...args);
 const read=async path=>JSON.parse(await readFile(path,"utf8"));
 async function scratch(t) {
   const dir=await mkdtemp(join(tmpdir(),"harnessary-v4-"));
@@ -53,17 +56,21 @@ test("v4 freezes five balanced tasks and a stratified pilot before scoring",asyn
 test("v4 R1 fits the pinned v3 workload over loopback",t=>checkLoopback(t,cli,panel,manifest));
 test("v4 R2 fits the pinned v3 workload over loopback",t=>checkLoopback(t,secondCli,secondPanel,secondManifest));
 test("v4 R3 fits the pinned v3 workload over loopback",t=>checkLoopback(t,thirdCli,thirdPanel,thirdManifest));
+test("v4 R4 fits the pinned v3 workload over loopback",t=>checkLoopback(t,fourthCli,fourthPanel,fourthManifest));
 
-test("each R3 export and transcript selects exactly its pinned pairs, with no carryover",async t=>{
+test("each R3 export and transcript selects exactly its pinned pairs",t=>checkFolds(t,thirdCli,thirdPanel,thirdManifest));
+test("each R4 export and transcript selects exactly its pinned pairs",t=>checkFolds(t,fourthCli,fourthPanel,fourthManifest));
+
+async function checkFolds(t,cli,panel,manifest) {
   const dir=await scratch(t);
-  const {tasks}=thirdPanel();
+  const {tasks}=panel();
   const seen=new Set();
   for (let fold=1;fold<=4;fold++) {
     const flags=["--fold",String(fold)];
     const blind=join(dir,"blind-"+fold);
     const responses=join(dir,fold+"-responses.json");
     const report=join(dir,fold+"-result.json");
-    await thirdCli("prompts",...flags,"--output",blind);
+    await cli("prompts",...flags,"--output",blind);
     const pairs=tasks.flatMap(task=>task.cases.filter(c=>task.samples[fold-1].includes(c.pairId))
       .map(c=>({task,c})));
     const replies={};
@@ -77,17 +84,17 @@ test("each R3 export and transcript selects exactly its pinned pairs, with no ca
     // One wrong decision must cost exactly one of the 20 pairs.
     replies["01"]=["{}"];
     await writeFile(responses,JSON.stringify(replies));
-    await thirdCli("grade",...flags,"--responses",responses,"--model","fixture","--output",report);
+    await cli("grade",...flags,"--responses",responses,"--model","fixture","--output",report);
     const result=await read(report);
     assert.equal(result.fold,fold);
-    assert.deepEqual(result.protocol,thirdManifest);
+    assert.deepEqual(result.protocol,manifest);
     assert.deepEqual(result.rows.map(r=>r.case),pairs.map(({c})=>c.id));
     assert.equal(result.scores.cases,39);
     assert.equal(result.scores.strict,95);
     assert.equal(result.scores.requests,44);
   }
   assert.equal(seen.size,160);
-});
+}
 
 async function checkLoopback(t,cli,panel,manifest) {
   const dir=await scratch(t);

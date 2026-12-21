@@ -9,7 +9,7 @@ if __name__ == "__main__" and sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ranked_panel_v4 as base
 
-REVISIONS = (2, 3)
+REVISIONS = (2, 3, 4)
 FOLDS = range(1, 5)
 
 

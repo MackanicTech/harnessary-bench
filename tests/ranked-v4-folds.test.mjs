@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {panel} from "../lib/ranked-v4/r2/panel.mjs";
 import {panel as next} from "../lib/ranked-v4/r3/panel.mjs";
+import {panel as mixed} from "../lib/ranked-v4/r4/panel.mjs";
+import fourth from "../registry/ranked-panel-v4-pilot-r4.json" with {type:"json"};
 import {panel as previous} from "../lib/ranked-v4/panel.mjs";
 import manifest from "../registry/ranked-panel-v4-pilot-r2.json" with {type:"json"};
 import third from "../registry/ranked-panel-v4-pilot-r3.json" with {type:"json"};
@@ -9,6 +11,29 @@ import first from "../registry/ranked-panel-v4-pilot.json" with {type:"json"};
 
 test("R2 keeps the frozen scorer and four fresh balanced samples",()=>check(panel(),manifest,[previous()]));
 test("R3 keeps the frozen scorer and four fresh balanced samples",()=>check(next(),third,[previous(),panel()]));
+
+test("R4 includes every reserved pair once with equal source weights and unchanged answers",()=>{
+  const data=mixed(), sources=[panel(),next()];
+  check(data,fourth,[previous()]);
+  for (const task of data.tasks) {
+    const originals=sources.map(s=>s.tasks.find(t=>t.id===task.id));
+    const expected=originals.flatMap(o=>o.samples.slice(1,3).flat());
+    assert.deepEqual(new Set(task.samples.flat()),new Set(expected));
+    for (const ids of task.samples) {
+      for (const o of originals) {
+        const pairs=o.samples.flat().filter(id=>ids.includes(id));
+        assert.equal(pairs.length,2);
+        for (const c of o.cases.filter(c=>pairs.includes(c.pairId))) {
+          const current=task.cases.find(v=>v.id===c.id);
+          assert.ok(current.input.endsWith(c.input));
+          assert.deepEqual({...current,input:c.input},c);
+          const printed=task.instructions+"\n\n"+current.input;
+          for (const rule of o.instructions.split("\n")) assert.ok(printed.includes(rule));
+        }
+      }
+    }
+  }
+});
 
 function check(data,manifest,earlier) {
   assert.equal(manifest.scorerSha256,first.scorerSha256);
