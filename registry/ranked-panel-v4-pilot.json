@@ -1,0 +1,34 @@
+{
+  "format": "harnessary-local-v4-pilot-1",
+  "revision": "v4-pilot-1",
+  "panelSha256": "ab795557a13a18f9a718f68eddd2e39766a46082a6a01b3225ecab8492770a66",
+  "scorerSha256": "30be92d53cde71d06483f2b1c0834b73d3d0e27830ced1f91b3320bf73e7c148",
+  "previous": {
+    "registrySha256": "7643f933961de29403f996cfc0cb1a57d4f199743c541a9379c4fb93d11c1dba",
+    "cases": 160,
+    "warmups": 10,
+    "requests": 176,
+    "bodyBytes": 302668,
+    "maxBodyBytes": 2316,
+    "referenceAnswerBytes": 9746,
+    "maxCompletionTokens": 1441792
+  },
+  "full": {
+    "cases": 160,
+    "requests": 176,
+    "warmups": 10,
+    "bodyBytes": 200796,
+    "maxBodyBytes": 1483,
+    "referenceAnswerBytes": 6484,
+    "maxCompletionTokens": 1441792
+  },
+  "pilot": {
+    "cases": 40,
+    "requests": 44,
+    "warmups": 10,
+    "bodyBytes": 50175,
+    "maxBodyBytes": 1463,
+    "referenceAnswerBytes": 1619,
+    "maxCompletionTokens": 360448
+  }
+}
