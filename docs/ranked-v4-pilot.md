@@ -24,9 +24,11 @@ python runner/ranked_panel_v4_folds.py --revision 4 run --model MODEL --port 800
 Omitting `--fold` runs all 160 cases. The runner uses temperature zero,
 two warmups per task and an 8,192-token output limit per turn. The
 [temperature 1.0 follow-ups](ranked-v4-standings.md#comparison-design)
-changed the temperature at the server boundary. The default command
-reproduces the first-pass request settings. The earlier revisions below
-document the development of the panel.
+changed the temperature at the server boundary. For Glimmer 128K we also
+set top-p to 0.95 and top-k to 64 at that boundary, including for warmups,
+and allocated 131,072 tokens on the server. The default command reproduces
+the first-pass request settings. The earlier revisions below document the
+development of the panel.
 
 ## First revision and workload
 

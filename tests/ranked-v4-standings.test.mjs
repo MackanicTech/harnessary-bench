@@ -19,8 +19,13 @@ function time(seconds) {
 test("v4 standings match the published first passes and separate follow-ups", () => {
   assert.deepEqual(rows.map(r => [r.temperature, r.setup, r.pairs, r.correctCases]), [
     [0, "Glimmer 1.5", 52, 123], [0, "NemoChonk High", 36, 95], [0, "Qwen4", 6, 25],
-    [1, "Glimmer 1.5", 57, 133], [1, "NemoChonk Max", 42, 111], [1, "NemoChonk High", 37, 98],
+    [1, "Glimmer 1.5", 57, 133],
+    [1, "Glimmer 1.5 128K", 47, 123],
+    [1, "NemoChonk Max", 42, 111],
+    [1, "NemoChonk High", 37, 98],
   ]);
+  assert.match(report, /131,072 tokens allocated/);
+  assert.match(report, /top-p 0[.]95 and top-k 64/);
   for (const r of rows) {
     assert.equal(r.revision, panel.revision);
     assert.equal(r.caseCount, panel.full.cases);
@@ -31,12 +36,14 @@ test("v4 standings match the published first passes and separate follow-ups", ()
     assert.equal(r.strictPercent, 100 * r.pairs / r.pairCount);
     assert.equal(r.outputTokensPerSecond, Number((r.outputTokens / r.requestSeconds).toFixed(1)));
     assert.equal(r.correctPairsPerMinute, Number((60 * r.pairs / r.clientSeconds).toFixed(2)));
-    const score = [r.setup, r.pairs + "/80", r.strictPercent + "%", r.correctCases + "/160", time(r.clientSeconds)];
+    const setup = r.setup === "Glimmer 1.5" ? "Glimmer 1.5 32K" : r.setup;
+    const temp = r.temperature === 0 ? "0" : "1.0";
+    const score = [setup, r.pairs + "/80", r.strictPercent + "%", r.correctCases + "/160", time(r.clientSeconds)];
     const line = fields => "| " + fields.join(" | ") + " |";
     assert.ok(readme.includes(line(score)));
     assert.ok(report.includes(line([...score, r.outputTokensPerSecond, r.correctPairsPerMinute.toFixed(2)])));
-    assert.ok(report.includes(line([r.setup, r.temperature, ...tasks])));
-    assert.ok(report.includes(line([r.setup, r.temperature, r.cutoffs, r.invalid, r.wrongLookups,
+    assert.ok(report.includes(line([setup, temp, ...tasks])));
+    assert.ok(report.includes(line([setup, temp, r.cutoffs, r.invalid, r.wrongLookups,
       r.startupSeconds.toFixed(1), r.peakVramGiB.toFixed(2), r.peakRamGiB.toFixed(2)])));
   }
 });

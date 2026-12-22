@@ -29,20 +29,23 @@ finished fastest. Each row represents one full pass of `v4-pilot-4`.
 
 | First pass · temperature 0 | Pairs | Strict score | Cases | Elapsed |
 | --- | ---: | ---: | ---: | ---: |
-| Glimmer 1.5 | 52/80 | 65% | 123/160 | 40m 08s |
+| Glimmer 1.5 32K | 52/80 | 65% | 123/160 | 40m 08s |
 | NemoChonk High | 36/80 | 45% | 95/160 | 1h 04m 43s |
 | Qwen4 | 6/80 | 7.5% | 25/160 | 30m 44s |
 
 | Follow-ups · temperature 1.0 | Pairs | Strict score | Cases | Elapsed |
 | --- | ---: | ---: | ---: | ---: |
-| Glimmer 1.5 | 57/80 | 71.25% | 133/160 | 48m 32s |
+| Glimmer 1.5 32K | 57/80 | 71.25% | 133/160 | 48m 32s |
+| Glimmer 1.5 128K | 47/80 | 58.75% | 123/160 | 53m 44s |
 | NemoChonk Max | 42/80 | 52.5% | 111/160 | 1h 45m 56s |
 | NemoChonk High | 37/80 | 46.25% | 98/160 | 59m 30s |
 
-The two first-pass leaders ran again at temperature 1.0. NemoChonk Max
-was an additional tuning experiment. These pilot results are separate
-from Ranked v2. Run v4 from source with Python 3.10+ and Node.js 22.12+.
-The 0.1.6 download still uses Ranked v2.
+The two first-pass leaders ran again at temperature 1.0. We also tested
+NemoChonk Max and Glimmer 128K. The 128K run used Meta’s recommended
+sampling and a larger server allocation. The cases and 8,192-token output
+limit stayed the same. All other rows used 32K. These pilot results are
+separate from Ranked v2. Run v4 from source with Python 3.10+ and Node.js
+22.12+. The 0.1.6 download still uses Ranked v2.
 
 Check the frozen panel offline without starting a model.
 
