@@ -16,6 +16,40 @@ and deterministic verification code they use.
 [Memory comparisons](docs/memory.md) · [Methodology](docs/methodology.md) · [Contribute](CONTRIBUTING.md) ·
 [Research and citation](#research-and-citation) · [License](LICENSE)
 
+## Ranked v4 standings
+
+[Compare all five tasks on Harnessary](https://harnessary.com/) ·
+[Run revision 4](docs/ranked-v4-pilot.md#run-the-current-panel) ·
+[Settings and measurements](docs/ranked-v4-standings.md) ·
+[Aggregate JSON](docs/ranked-v4-rtx-5090.json)
+
+**One RTX 5090, 21–22 December 2026.** Each pair changes one fact. Both
+answers must pass for the pair to count. Glimmer led on accuracy and Qwen4
+finished fastest. Each row represents one full pass of `v4-pilot-4`.
+
+| First pass · temperature 0 | Pairs | Strict score | Cases | Elapsed |
+| --- | ---: | ---: | ---: | ---: |
+| Glimmer 1.5 | 52/80 | 65% | 123/160 | 40m 08s |
+| NemoChonk High | 36/80 | 45% | 95/160 | 1h 04m 43s |
+| Qwen4 | 6/80 | 7.5% | 25/160 | 30m 44s |
+
+| Follow-ups · temperature 1.0 | Pairs | Strict score | Cases | Elapsed |
+| --- | ---: | ---: | ---: | ---: |
+| Glimmer 1.5 | 57/80 | 71.25% | 133/160 | 48m 32s |
+| NemoChonk Max | 42/80 | 52.5% | 111/160 | 1h 45m 56s |
+| NemoChonk High | 37/80 | 46.25% | 98/160 | 59m 30s |
+
+The two first-pass leaders ran again at temperature 1.0. NemoChonk Max
+was an additional tuning experiment. These pilot results are separate
+from Ranked v2. Run v4 from source with Python 3.10+ and Node.js 22.12+.
+The 0.1.6 download still uses Ranked v2.
+
+Check the frozen panel offline without starting a model.
+
+```sh
+python runner/ranked_panel_v4_folds.py --revision 4 plan
+```
+
 ## What's included
 
 | Layer | Scope |

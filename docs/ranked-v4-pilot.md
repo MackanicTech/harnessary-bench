@@ -1,6 +1,32 @@
-# Ranked v4 calibration pilot
+# Ranked v4 pilot
 
-The current local candidate is [revision 4](#mixed-calibration-panel). Run from a source checkout with Python 3.10+ and Node.js 22.12+. Keep results local. The public ranking, release kit and v3 runner have separate identities. Standard ranked commands do not select this candidate.
+The [RTX 5090 standings](ranked-v4-standings.md) use the full [revision 4 panel](#mixed-calibration-panel).
+The pilot runs from a source checkout with Python 3.10+ and Node.js 22.12+.
+It writes results locally. The standard ranked command and the 0.1.6 kit use Ranked v2.
+
+## Run the current panel
+
+From the repository root, validate the frozen manifest and run the offline tests.
+
+~~~sh
+python runner/ranked_panel_v4_folds.py --revision 4 plan
+node --test --test-concurrency=1 tests/ranked-v4*.test.mjs
+~~~
+
+For one first pass, start an OpenAI-compatible model server on loopback.
+Set a 32,768-token context, leave reasoning to the server and use the server's
+model identifier and port in this command. Choose a new output file for each pass.
+
+~~~sh
+python runner/ranked_panel_v4_folds.py --revision 4 run --model MODEL --port 8000 --output v4-first-pass.json
+~~~
+
+Omitting `--fold` runs all 160 cases. The runner uses temperature zero,
+two warmups per task and an 8,192-token output limit per turn. The
+[temperature 1.0 follow-ups](ranked-v4-standings.md#comparison-design)
+changed the temperature at the server boundary. The default command
+reproduces the first-pass request settings. The earlier revisions below
+document the development of the panel.
 
 ## First revision and workload
 
@@ -25,7 +51,7 @@ The [manifest](../registry/ranked-panel-v4-pilot.json) pins the earlier registry
 
 For scheduling and inventory, eight cases per task withhold one field until the model requests a refresh. This candidate tests JSON decisions through text messages. It does not measure native function-calling compatibility. Only an exact request reveals the result. Every other case takes one turn. Each scored turn ends in a single JSON object. Extra keys, incorrect types, duplicate keys, explanations, fences, cutoffs and wrong actions earn no credit. No retries. The coding edit string has no separators and payment values are integers. Some valid-looking formatting variants still fail exact comparison. Check these separately when calibrating the instructions.
 
-## Running the candidate
+## Running the first revision
 
 From the repository root, preview the pinned budgets and test every case with a simulated model.
 
@@ -78,6 +104,6 @@ python runner/ranked_panel_v4_folds.py --revision 4 run --fold 1 --model MODEL -
 
 Omit `--fold` for one load of the whole panel. Individual folds have their own warmups and use file numbers 01 through 40. Keep the selected revision, fold number and transcript together. Never pool different revisions.
 
-## Before considering promotion
+## Before promoting the pilot into the standard kit
 
-Review prompt clarity and answer keys independently. Use three fresh loads of the full panel with matching hardware, models, reasoning, context and server settings on both versions. Compare wall time including startup, warmups and shutdown, output tokens, cutoffs, pair stability and frequency of tool failures. Preserve seeds and score identities for completed runs. Freeze a new revision for prompt, budget or scoring changes. Public standings require separate verification and release work.
+Review prompt clarity and answer keys independently. Use three fresh loads of the full panel with matching hardware, models, reasoning, context and server settings on both versions. Compare wall time including startup, warmups and shutdown, output tokens, cutoffs, pair stability and frequency of tool failures. Preserve seeds and score identities for completed runs. Freeze a new revision for prompt, budget or scoring changes. Standard kit integration and report submission require separate verification and release work.
