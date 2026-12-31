@@ -34,6 +34,21 @@ its schema/evidence checks and normalized content/protocol identities, with
 rejected records (`1`), and usage or input failures (`2`). Use `--help` for
 supported options and input limits.
 
+## Why one timeout gives 91.667%
+
+In `smoke-run.json`, 11 of the 12 scheduled attempts succeed. The remaining
+attempt times out. It still counts toward the total, so the success rate is
+11 / 12 × 100 = 91.667% (rounded to three decimal places). Dropping the
+timeout would give 11 / 11 = 100% and hide the failed attempt.
+
+The verifier exits with code `0` for this example because the reported score
+agrees with the recorded attempts. In `smoke-run-tampered.json`, the changed
+score still fits the schema, but it disagrees with the score computed from
+those same attempts. The verifier exits with code `1`.
+
+Both records are constructed examples. A passing check establishes internal
+consistency. It cannot prove that the original execution took place.
+
 ## What a successful check means
 
 The record conforms to the supported schema and passes the registered checks
